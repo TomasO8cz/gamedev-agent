@@ -3,7 +3,7 @@ import { clamp } from '../core/util.js';
 // Flashlight battery model. Brightness levels 1..3 drain faster. Hand crank recharges slowly
 // (and is noisy - the game posts a noise event while cranking).
 export const BRIGHTNESS = [0, 0.55, 1.0, 1.6];
-export const DRAIN_PER_SEC = [0, 0.35, 0.6, 1.1]; // % per second at each level
+export const DRAIN_PER_SEC = [0, 0.175, 0.3, 0.55]; // % per second at each level (halved in 0.9.1: battery lasts twice as long)
 export const CRANK_PER_SEC = 4.5;
 export const LOW_BATTERY = 15;
 

@@ -30,12 +30,12 @@ repository settings, and open `https://<user>.github.io/<repo>/`.
 ## Android APK (Capacitor) — included
 
 The repository contains a ready Capacitor 7 Android project in `android/` and a prebuilt debug APK
-at `dist/android/BlackFrequency-0.9.0.apk` (package `com.blackfrequency.game`, min Android 6.0 /
+at `dist/android/BlackFrequency-0.9.1.apk` (package `com.blackfrequency.game`, min Android 6.0 /
 API 23, target API 35, landscape, full-screen, screen kept awake).
 
 ### Install on a phone
 
-1. Download `BlackFrequency-0.9.0.apk` to the phone.
+1. Download `BlackFrequency-0.9.1.apk` to the phone.
 2. Open it; allow *Install unknown apps* for the browser / file manager when Android asks.
 3. Launch *Black Frequency*. Headphones recommended.
 

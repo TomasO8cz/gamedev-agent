@@ -71,7 +71,7 @@ interference and drifts the tuning — a warning. A powered radio is itself a sm
 8 slots, stacking per item (battery 3, painkillers 2, bottle 3). Items: battery, medical kit (+60),
 painkillers (+25), empty bottle (throwable distraction, 15 m noise), generator fuse, wrench, gate
 key, access card, Level 2 keycard, Hale's tape, unlabelled tape, demolition charges. Items can be
-inspected in 3D, used, thrown. Flashlight: 3 brightness levels (0.35/0.6/1.1 % per second), flickers
+inspected in 3D, used, thrown. Flashlight: 3 brightness levels (0.175/0.3/0.55 % per second: about 9.5 / 5.5 / 3 minutes per battery), flickers
 below 15 %, battery replacement, noisy hand crank (+4.5 %/s).
 
 ## The Listener

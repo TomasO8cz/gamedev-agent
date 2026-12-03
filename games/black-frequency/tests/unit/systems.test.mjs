@@ -126,3 +126,9 @@ test('save system: round trip, backup fallback, migration and refusing newer sav
   assert.equal(ss.read('slot3').ok, false);
   assert.equal(ss.latest().slot, 'slot1');
 });
+
+test('a full battery lasts at least 3 minutes even at the brightest level', async () => {
+  const { DRAIN_PER_SEC } = await import('../../src/inventory/flashlight.js');
+  assert.ok(100 / DRAIN_PER_SEC[3] >= 180, 'level 3 battery life');
+  assert.ok(100 / DRAIN_PER_SEC[1] >= 540, 'level 1 battery life');
+});
