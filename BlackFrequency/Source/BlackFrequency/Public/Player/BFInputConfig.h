@@ -38,6 +38,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Contexts")
 	TObjectPtr<UInputMappingContext> MenuContext;
 
+	/** Inventory screen: menu navigation + inspect + close. The world keeps running. */
+	UPROPERTY(EditAnywhere, Category = "Contexts")
+	TObjectPtr<UInputMappingContext> InventoryContext;
+
 	// --- Gameplay actions -------------------------------------------------------------------
 
 	/** Axis2D. X = right, Y = forward. */
@@ -66,7 +70,38 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Gameplay")
 	TObjectPtr<UInputAction> InspectBack;
 
-	/** Opens/closes the pause menu. Present in both contexts; triggers while paused. */
+	UPROPERTY(EditAnywhere, Category = "Gameplay|Flashlight")
+	TObjectPtr<UInputAction> Flashlight;
+
+	UPROPERTY(EditAnywhere, Category = "Gameplay|Flashlight")
+	TObjectPtr<UInputAction> FlashlightBrightness;
+
+	/** Hold to crank the flashlight dynamo. */
+	UPROPERTY(EditAnywhere, Category = "Gameplay|Flashlight")
+	TObjectPtr<UInputAction> FlashlightCrank;
+
+	/** Handheld power, or the station's while operating it. */
+	UPROPERTY(EditAnywhere, Category = "Gameplay|Radio")
+	TObjectPtr<UInputAction> RadioToggle;
+
+	/** Axis1D in band steps: mouse wheel notches, or repeating pulses from held keys/D-pad. */
+	UPROPERTY(EditAnywhere, Category = "Gameplay|Radio")
+	TObjectPtr<UInputAction> RadioTune;
+
+	UPROPERTY(EditAnywhere, Category = "Gameplay|Radio")
+	TObjectPtr<UInputAction> RadioMarkBearing;
+
+	UPROPERTY(EditAnywhere, Category = "Gameplay|Radio")
+	TObjectPtr<UInputAction> RadioRespond;
+
+	UPROPERTY(EditAnywhere, Category = "Gameplay|Radio")
+	TObjectPtr<UInputAction> RadioPlayback;
+
+	/** Opens/closes the inventory. Present in the gameplay and inventory contexts. */
+	UPROPERTY(EditAnywhere, Category = "Gameplay")
+	TObjectPtr<UInputAction> Inventory;
+
+	/** Opens/closes the pause menu. Present in all contexts; triggers while paused. */
 	UPROPERTY(EditAnywhere, Category = "Gameplay")
 	TObjectPtr<UInputAction> Pause;
 
@@ -89,4 +124,8 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Menu")
 	TObjectPtr<UInputAction> MenuBack;
+
+	/** Inventory: inspect the selected item. */
+	UPROPERTY(EditAnywhere, Category = "Menu")
+	TObjectPtr<UInputAction> MenuInspect;
 };

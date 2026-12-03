@@ -5,12 +5,15 @@
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Player/BFFlashlightComponent.h"
 #include "Player/BFInputConfig.h"
+#include "Player/BFVitalsComponent.h"
+#include "Story/BFStoryFlagSubsystem.h"
 
 ABFPlayerController::ABFPlayerController()
 {
 	bShowMouseCursor = false;
-	// Mouse hover/click on the canvas pause menu (AHUD hit boxes).
+	// Mouse hover/click on the canvas menus (AHUD hit boxes).
 	bEnableClickEvents = true;
 	bEnableMouseOverEvents = true;
 }
@@ -58,12 +61,14 @@ void ABFPlayerController::SetupInputComponent()
 	}
 
 	Input->BindAction(Config->Pause, ETriggerEvent::Started, this, &ABFPlayerController::HandlePause);
+	Input->BindAction(Config->Inventory, ETriggerEvent::Started, this, &ABFPlayerController::HandleInventory);
 	Input->BindAction(Config->MenuUp, ETriggerEvent::Started, this, &ABFPlayerController::HandleMenuUp);
 	Input->BindAction(Config->MenuDown, ETriggerEvent::Started, this, &ABFPlayerController::HandleMenuDown);
 	Input->BindAction(Config->MenuLeft, ETriggerEvent::Started, this, &ABFPlayerController::HandleMenuLeft);
 	Input->BindAction(Config->MenuRight, ETriggerEvent::Started, this, &ABFPlayerController::HandleMenuRight);
 	Input->BindAction(Config->MenuConfirm, ETriggerEvent::Started, this, &ABFPlayerController::HandleMenuConfirm);
 	Input->BindAction(Config->MenuBack, ETriggerEvent::Started, this, &ABFPlayerController::HandleMenuBack);
+	Input->BindAction(Config->MenuInspect, ETriggerEvent::Started, this, &ABFPlayerController::HandleMenuInspect);
 }
 
 void ABFPlayerController::RefreshInputContexts()
@@ -76,37 +81,65 @@ void ABFPlayerController::RefreshInputContexts()
 	}
 	const UBFInputConfig* Config = GetInputConfig();
 	Subsystem->ClearAllMappings();
-	Subsystem->AddMappingContext(bPauseMenuOpen ? Config->MenuContext : Config->GameplayContext, 0);
+	switch (UIMode)
+	{
+	case EBFUIMode::PauseMenu: Subsystem->AddMappingContext(Config->MenuContext, 0); break;
+	case EBFUIMode::Inventory: Subsystem->AddMappingContext(Config->InventoryContext, 0); break;
+	default:                   Subsystem->AddMappingContext(Config->GameplayContext, 0); break;
+	}
+}
+
+void ABFPlayerController::SetUIMode(EBFUIMode NewMode)
+{
+	if (UIMode == NewMode)
+	{
+		return;
+	}
+	UIMode = NewMode;
+	SetPause(NewMode == EBFUIMode::PauseMenu);
+	bShowMouseCursor = NewMode != EBFUIMode::Gameplay;
+	if (NewMode == EBFUIMode::Gameplay)
+	{
+		SetInputMode(FInputModeGameOnly());
+	}
+	else
+	{
+		FInputModeGameAndUI Mode;
+		Mode.SetHideCursorDuringCapture(false);
+		SetInputMode(Mode);
+	}
+	RefreshInputContexts();
+	OnUIModeChanged.Broadcast(NewMode);
+	OnPauseMenuChanged.Broadcast(NewMode == EBFUIMode::PauseMenu);
 }
 
 void ABFPlayerController::OpenPauseMenu()
 {
-	if (bPauseMenuOpen)
-	{
-		return;
-	}
-	bPauseMenuOpen = true;
-	SetPause(true);
-	bShowMouseCursor = true;
-	FInputModeGameAndUI Mode;
-	Mode.SetHideCursorDuringCapture(false);
-	SetInputMode(Mode);
-	RefreshInputContexts();
-	OnPauseMenuChanged.Broadcast(true);
+	SetUIMode(EBFUIMode::PauseMenu);
 }
 
 void ABFPlayerController::ClosePauseMenu()
 {
-	if (!bPauseMenuOpen)
+	if (UIMode == EBFUIMode::PauseMenu)
 	{
-		return;
+		SetUIMode(EBFUIMode::Gameplay);
 	}
-	bPauseMenuOpen = false;
-	OnPauseMenuChanged.Broadcast(false);
-	bShowMouseCursor = false;
-	SetInputMode(FInputModeGameOnly());
-	RefreshInputContexts();
-	SetPause(false);
+}
+
+void ABFPlayerController::OpenInventory()
+{
+	if (UIMode == EBFUIMode::Gameplay)
+	{
+		SetUIMode(EBFUIMode::Inventory);
+	}
+}
+
+void ABFPlayerController::CloseInventory()
+{
+	if (UIMode == EBFUIMode::Inventory)
+	{
+		SetUIMode(EBFUIMode::Gameplay);
+	}
 }
 
 void ABFPlayerController::QuitToDesktop()
@@ -116,13 +149,26 @@ void ABFPlayerController::QuitToDesktop()
 
 void ABFPlayerController::HandlePause()
 {
-	if (bPauseMenuOpen)
+	// From the inventory, Pause goes straight to the pause menu; closing it returns to gameplay.
+	if (UIMode == EBFUIMode::PauseMenu)
 	{
 		ClosePauseMenu();
 	}
 	else
 	{
 		OpenPauseMenu();
+	}
+}
+
+void ABFPlayerController::HandleInventory()
+{
+	if (UIMode == EBFUIMode::Inventory)
+	{
+		CloseInventory();
+	}
+	else
+	{
+		OpenInventory();
 	}
 }
 
@@ -133,3 +179,30 @@ void ABFPlayerController::HandleMenuLeft() { OnMenuCommand.Broadcast(EBFMenuComm
 void ABFPlayerController::HandleMenuRight() { OnMenuCommand.Broadcast(EBFMenuCommand::Right); }
 void ABFPlayerController::HandleMenuConfirm() { OnMenuCommand.Broadcast(EBFMenuCommand::Confirm); }
 void ABFPlayerController::HandleMenuBack() { OnMenuCommand.Broadcast(EBFMenuCommand::Back); }
+void ABFPlayerController::HandleMenuInspect() { OnMenuCommand.Broadcast(EBFMenuCommand::Inspect); }
+
+// --- Cheats ---------------------------------------------------------------------------------------
+
+void ABFPlayerController::BFDamage(float Amount)
+{
+	if (UBFVitalsComponent* Vitals = GetPawn() ? GetPawn()->FindComponentByClass<UBFVitalsComponent>() : nullptr)
+	{
+		Vitals->ApplyDamage(Amount);
+	}
+}
+
+void ABFPlayerController::BFSetFlag(FName Flag, int32 Value)
+{
+	if (UBFStoryFlagSubsystem* Flags = UBFStoryFlagSubsystem::Get(this))
+	{
+		Flags->SetFlag(Flag, Value);
+	}
+}
+
+void ABFPlayerController::BFBattery(float Charge)
+{
+	if (UBFFlashlightComponent* Flashlight = GetPawn() ? GetPawn()->FindComponentByClass<UBFFlashlightComponent>() : nullptr)
+	{
+		Flashlight->SetCharge(Charge);
+	}
+}

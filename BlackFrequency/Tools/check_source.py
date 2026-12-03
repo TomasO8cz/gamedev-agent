@@ -35,14 +35,14 @@ LAYERS: dict[str, set[str]] = {
     "Audio": {"Core", "Logic"},
     "SaveSystem": {"Core", "Logic"},
     "Inventory": {"Core", "Logic", "SaveSystem"},
-    "Interaction": {"Core", "Logic", "Inventory", "Audio"},
-    "Radio": {"Core", "Logic", "Interaction", "Inventory", "Audio", "SaveSystem"},
-    "Story": {"Core", "Logic", "Inventory", "Radio", "SaveSystem"},
+    "Story": {"Core", "Logic", "Inventory", "SaveSystem"},
+    "Interaction": {"Core", "Logic", "Inventory", "Audio", "SaveSystem"},
+    "Radio": {"Core", "Logic", "Interaction", "Inventory", "Audio", "SaveSystem", "Story"},
     "EnemyAI": {"Core", "Logic", "Interaction", "Audio"},
     "HorrorDirector": {"Core", "Logic", "Story", "EnemyAI", "Radio", "Audio", "Interaction"},
-    "Player": {"Core", "Logic", "Interaction", "Inventory", "Audio", "Radio"},
+    "Player": {"Core", "Logic", "Interaction", "Inventory", "Audio", "Radio", "SaveSystem", "Story"},
     "World": {"Core", "Logic", "Interaction", "Inventory", "Radio", "Audio"},
-    "UI": {"Core", "Logic", "Player", "Interaction", "Inventory", "Radio", "Story"},
+    "UI": {"Core", "Logic", "Player", "Interaction", "Inventory", "Radio", "Story", "SaveSystem"},
     "Tests": None,  # tests may include anything
 }
 # Composition roots wire the layers together and may include any folder.

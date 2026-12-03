@@ -3,9 +3,10 @@
 Singleplayer first-person psychological horror for Unreal Engine 5 (C++ with Blueprint
 integration). Windows first; PlayStation 5 and Xbox Series X|S are future targets.
 
-**Status:** the project foundation (Prompt 0) is done, and the first playable prototype
-(Prompt 1) is written but **not yet compiled or playtested**: Unreal Engine was not available
-where this code was written. Start with
+**Status:** the project foundation (Prompt 0) is done. The player/interaction prototype
+(Prompt 1) and the radio, inventory, flashlight and save prototype (Prompt 2) are written but
+**not yet compiled or playtested**: Unreal Engine was not available where this code was
+written, and Prompt 2 was started before Prompt 1's test gate at the user's request. Start with
 [Documentation/DEVELOPMENT_PLAN.md](Documentation/DEVELOPMENT_PLAN.md).
 
 | Document | Purpose |

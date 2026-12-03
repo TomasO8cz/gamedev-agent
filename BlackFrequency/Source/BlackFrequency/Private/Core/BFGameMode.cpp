@@ -1,9 +1,13 @@
 #include "Core/BFGameMode.h"
 
 #include "BlackFrequency.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
 #include "EngineUtils.h"
+#include "TimerManager.h"
 #include "Player/BFPlayerCharacter.h"
 #include "Player/BFPlayerController.h"
+#include "SaveSystem/BFSaveSubsystem.h"
 #include "UI/BFHUD.h"
 #include "World/BFTestStationBuilder.h"
 
@@ -49,4 +53,24 @@ AActor* ABFGameMode::ChoosePlayerStart_Implementation(AController* Player)
 	}
 	Station->BuildIfNeeded();
 	return Station->GetPlayerSpawnPoint();
+}
+
+void ABFGameMode::StartPlay()
+{
+	Super::StartPlay();
+
+	// A load reopened this level: restore the player once it has been spawned and possessed.
+	UBFSaveSubsystem* Saves = GetGameInstance() ? GetGameInstance()->GetSubsystem<UBFSaveSubsystem>() : nullptr;
+	if (Saves && Saves->HasPendingLoad())
+	{
+		TWeakObjectPtr<UBFSaveSubsystem> WeakSaves = Saves;
+		TWeakObjectPtr<UWorld> WeakWorld = GetWorld();
+		GetWorldTimerManager().SetTimerForNextTick([WeakSaves, WeakWorld]()
+		{
+			if (WeakSaves.IsValid() && WeakWorld.IsValid())
+			{
+				WeakSaves->ApplyPendingLoad(WeakWorld.Get());
+			}
+		});
+	}
 }

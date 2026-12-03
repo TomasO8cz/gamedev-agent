@@ -14,7 +14,8 @@ public class BlackFrequency : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"InputCore",
-			"EnhancedInput"
+			"EnhancedInput",
+			"DeveloperSettings" // UBFRadioSettings (Project Settings page)
 		});
 
 		// Added by later milestones, not before they are needed:

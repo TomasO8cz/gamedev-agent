@@ -4,18 +4,24 @@
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Core/BFGameUserSettings.h"
 #include "EnhancedInputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "InputActionValue.h"
 #include "Interaction/BFInspectionComponent.h"
 #include "Interaction/BFInteractionComponent.h"
+#include "Interaction/BFItemInspectProxy.h"
 #include "Inventory/BFInventoryComponent.h"
 #include "Logic/BFMovementMath.h"
+#include "Player/BFFlashlightComponent.h"
 #include "Player/BFFootstepComponent.h"
 #include "Player/BFHeadBobComponent.h"
 #include "Player/BFInputConfig.h"
 #include "Player/BFPlayerController.h"
+#include "Player/BFVitalsComponent.h"
+#include "Radio/BFRadioOperatorComponent.h"
+#include "Radio/BFRadioReceiverComponent.h"
 
 ABFPlayerCharacter::ABFPlayerCharacter()
 {
@@ -54,6 +60,31 @@ ABFPlayerCharacter::ABFPlayerCharacter()
 	Inventory = CreateDefaultSubobject<UBFInventoryComponent>(TEXT("Inventory"));
 	HeadBob = CreateDefaultSubobject<UBFHeadBobComponent>(TEXT("HeadBob"));
 	Footsteps = CreateDefaultSubobject<UBFFootstepComponent>(TEXT("Footsteps"));
+
+	FlashlightBeam = CreateDefaultSubobject<USpotLightComponent>(TEXT("FlashlightBeam"));
+	FlashlightBeam->SetupAttachment(Camera);
+	FlashlightBeam->SetRelativeLocation(FVector(10.0f, 18.0f, -12.0f)); // held low and to the right
+	FlashlightBeam->SetInnerConeAngle(12.0f);
+	FlashlightBeam->SetOuterConeAngle(26.0f);
+	FlashlightBeam->SetAttenuationRadius(2500.0f);
+	FlashlightBeam->SetVisibility(false);
+	Flashlight = CreateDefaultSubobject<UBFFlashlightComponent>(TEXT("Flashlight"));
+
+	HandheldRadio = CreateDefaultSubobject<UBFRadioReceiverComponent>(TEXT("HandheldRadio"));
+	HandheldRadio->SetupAttachment(Camera);
+	HandheldRadio->Sensitivity = 1.0f;
+	HandheldRadio->Directivity = 0.6f;
+	HandheldRadio->bHasTapeDeck = false;
+	RadioOperator = CreateDefaultSubobject<UBFRadioOperatorComponent>(TEXT("RadioOperator"));
+
+	Vitals = CreateDefaultSubobject<UBFVitalsComponent>(TEXT("Vitals"));
+}
+
+void ABFPlayerCharacter::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	Flashlight->SetLight(FlashlightBeam);
+	RadioOperator->SetHandheld(HandheldRadio);
 }
 
 void ABFPlayerCharacter::BeginPlay()
@@ -64,6 +95,7 @@ void ABFPlayerCharacter::BeginPlay()
 	HeadBob->SetReferenceSpeed(WalkSpeed);
 	HeadBob->OnFootPlant.AddUObject(Footsteps.Get(), &UBFFootstepComponent::HandleFootPlant);
 	Inspection->OnInspectionStateChanged.AddDynamic(this, &ABFPlayerCharacter::HandleInspectionStateChanged);
+	RadioOperator->OnOperatingChanged.AddUObject(this, &ABFPlayerCharacter::HandleOperatingChanged);
 
 	if (UBFGameUserSettings* Settings = UBFGameUserSettings::Get())
 	{
@@ -140,13 +172,28 @@ void ABFPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	Input->BindAction(Config->Crouch, ETriggerEvent::Completed, this, &ABFPlayerCharacter::HandleCrouchCompleted);
 	Input->BindAction(Config->Interact, ETriggerEvent::Started, this, &ABFPlayerCharacter::HandleInteract);
 	Input->BindAction(Config->InspectBack, ETriggerEvent::Started, this, &ABFPlayerCharacter::HandleInspectBack);
+	Input->BindAction(Config->Flashlight, ETriggerEvent::Started, this, &ABFPlayerCharacter::HandleFlashlight);
+	Input->BindAction(Config->FlashlightBrightness, ETriggerEvent::Started, this, &ABFPlayerCharacter::HandleFlashlightBrightness);
+	Input->BindAction(Config->FlashlightCrank, ETriggerEvent::Started, this, &ABFPlayerCharacter::HandleCrankStarted);
+	Input->BindAction(Config->FlashlightCrank, ETriggerEvent::Completed, this, &ABFPlayerCharacter::HandleCrankCompleted);
+	Input->BindAction(Config->FlashlightCrank, ETriggerEvent::Canceled, this, &ABFPlayerCharacter::HandleCrankCompleted);
+	Input->BindAction(Config->RadioToggle, ETriggerEvent::Started, this, &ABFPlayerCharacter::HandleRadioToggle);
+	Input->BindAction(Config->RadioTune, ETriggerEvent::Triggered, this, &ABFPlayerCharacter::HandleRadioTune);
+	Input->BindAction(Config->RadioMarkBearing, ETriggerEvent::Started, this, &ABFPlayerCharacter::HandleRadioMarkBearing);
+	Input->BindAction(Config->RadioRespond, ETriggerEvent::Started, this, &ABFPlayerCharacter::HandleRadioRespond);
+	Input->BindAction(Config->RadioPlayback, ETriggerEvent::Started, this, &ABFPlayerCharacter::HandleRadioPlayback);
 }
 
 // --- Input handlers -----------------------------------------------------------------------------
 
+bool ABFPlayerCharacter::IsBodyLocked() const
+{
+	return Inspection->IsInspecting() || RadioOperator->IsOperating();
+}
+
 void ABFPlayerCharacter::HandleMove(const FInputActionValue& Value)
 {
-	if (Inspection->IsInspecting())
+	if (IsBodyLocked())
 	{
 		LastMoveInput = FVector2D::ZeroVector;
 		return;
@@ -233,6 +280,11 @@ void ABFPlayerCharacter::HandleInteract()
 		Inspection->ConfirmInspection();
 		return;
 	}
+	if (RadioOperator->IsOperating())
+	{
+		RadioOperator->EndOperating(); // E again steps away from the set
+		return;
+	}
 	Interaction->TryInteract();
 }
 
@@ -242,16 +294,71 @@ void ABFPlayerCharacter::HandleInspectBack()
 	{
 		Inspection->CancelInspection();
 	}
+	else if (RadioOperator->IsOperating())
+	{
+		RadioOperator->EndOperating();
+	}
 }
 
-void ABFPlayerCharacter::HandleInspectionStateChanged(bool bIsInspecting)
+void ABFPlayerCharacter::RefreshInteractionEnabled()
 {
-	Interaction->SetInteractionEnabled(!bIsInspecting);
-	if (bIsInspecting)
+	Interaction->SetInteractionEnabled(!IsBodyLocked());
+	if (IsBodyLocked())
 	{
 		LastMoveInput = FVector2D::ZeroVector;
 		bWantsSprint = false;
 	}
+}
+
+void ABFPlayerCharacter::HandleInspectionStateChanged(bool bIsInspecting)
+{
+	RefreshInteractionEnabled();
+}
+
+void ABFPlayerCharacter::HandleOperatingChanged(bool bOperating)
+{
+	RefreshInteractionEnabled();
+}
+
+void ABFPlayerCharacter::HandleFlashlight() { Flashlight->Toggle(); }
+void ABFPlayerCharacter::HandleFlashlightBrightness() { Flashlight->CycleBrightness(); }
+void ABFPlayerCharacter::HandleCrankStarted() { Flashlight->SetCranking(!Inspection->IsInspecting()); }
+void ABFPlayerCharacter::HandleCrankCompleted() { Flashlight->SetCranking(false); }
+void ABFPlayerCharacter::HandleRadioToggle() { RadioOperator->TogglePower(); }
+void ABFPlayerCharacter::HandleRadioMarkBearing() { RadioOperator->MarkBearing(); }
+void ABFPlayerCharacter::HandleRadioRespond() { RadioOperator->Respond(); }
+void ABFPlayerCharacter::HandleRadioPlayback() { RadioOperator->CyclePlayback(); }
+
+void ABFPlayerCharacter::HandleRadioTune(const FInputActionValue& Value)
+{
+	const float Steps = Value.Get<float>();
+	if (!FMath::IsNearlyZero(Steps) && !Inspection->IsInspecting())
+	{
+		RadioOperator->Tune(FMath::Sign(Steps)); // one band step per wheel notch / pulse
+	}
+}
+
+bool ABFPlayerCharacter::InspectInventoryItem(FName ItemId)
+{
+	const FBFItemData* Item = Inventory->FindItem(ItemId);
+	FVector ViewLocation;
+	FRotator ViewRotation;
+	if (!Item || !GetController() || Inspection->IsInspecting())
+	{
+		return false;
+	}
+	GetController()->GetPlayerViewPoint(ViewLocation, ViewRotation);
+	const FTransform Transform(ViewRotation, ViewLocation + ViewRotation.Vector() * 40.0f);
+	ABFItemInspectProxy* Proxy = ABFItemInspectProxy::Spawn(GetWorld(), *Item, Transform);
+	if (!Proxy || !Inspection->BeginInspection(Proxy))
+	{
+		if (Proxy)
+		{
+			Proxy->Destroy();
+		}
+		return false;
+	}
+	return true;
 }
 
 // --- Per-frame ----------------------------------------------------------------------------------
@@ -259,6 +366,12 @@ void ABFPlayerCharacter::HandleInspectionStateChanged(bool bIsInspecting)
 void ABFPlayerCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	// A menu took the input context while the crank was held: its release never arrives.
+	const ABFPlayerController* PC = Cast<ABFPlayerController>(GetController());
+	if (Flashlight->IsCranking() && PC && PC->GetUIMode() != EBFUIMode::Gameplay)
+	{
+		Flashlight->SetCranking(false);
+	}
 	UpdateGait();
 	UpdateCamera(DeltaSeconds);
 }

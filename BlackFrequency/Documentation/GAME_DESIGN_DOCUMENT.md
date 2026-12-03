@@ -90,15 +90,37 @@ frequency puzzles, signal triangulation. Signals are data-driven: ID, frequency,
 strength, story conditions, discovery state, optional response. Story events can modify
 transmissions.
 
-*Draft* details for Prompt 2:
+*Implemented* in Prompt 2 (prototype; untested in engine — see DEVELOPMENT_PLAN.md):
 
-- Band 87.5–108.0 MHz FM plus a hidden "black" band reached by modifying the radio in Chapter 4.
-- Tuning by continuous knob (analog stick / mouse drag); signals have a width and strength
-  falloff, so the player hears them fade in through static.
-- **Triangulation:** signal strength depends on the radio's position and facing; walking towards
-  a source raises strength. Two bearings marked on the station map locate a source.
-- THE LISTENER's presence causes interference proportional to its proximity — the radio is
-  also a warning device, and turning it off makes the player quieter but blind.
+- **Band** 87.5–108.0 MHz in 0.05 MHz steps (mouse wheel, `[` `]` or the D-pad; held keys
+  repeat). A hidden "black" band reached by modifying the radio in Chapter 4 is still planned.
+- **Two receivers.** The *station set* (`ABFRadio`) is sensitive and omnidirectional and has a
+  tape deck; the player stands at it and works the dial until they step away. The *handheld
+  receiver* (a key item found in the closet) goes everywhere but is weaker and directional:
+  it hears what it points at.
+- **Reception.** Each signal has a width (half-bandwidth) and fades in through static with a
+  cos² falloff. Ranged signals also fall off with distance and antenna direction. Interference
+  (the generator now, THE LISTENER from Prompt 3) drowns signals and raises static.
+- **Display.** Frequency readout, a band needle, five strength bars, an INTERFERENCE warning,
+  the signal's name (a category label such as "Number sequence" until it is discovered) and a
+  subtitle that is garbled in proportion to signal strength: weak signals are partly unreadable.
+- **Discovery.** Holding a clear ("locked") signal for 1.5 s logs it. Logged voice transmissions
+  and tapes can be replayed on the station's tape deck.
+- **Responses.** Some signals can be answered while locked. Answering sets a story flag (endings
+  read these) and is loud: from Prompt 3 it is a noise event THE LISTENER can hear.
+- **Story changes transmissions.** A signal can appear, vanish, move or change its content when
+  flags change (e.g. the technician's live log changes after the player answers the unknown
+  carrier).
+- **Frequency puzzles.** "Hold these frequencies, in order": sweeping across a wrong target is
+  harmless, deliberately holding one resets the sequence.
+- **Triangulation.** Take a bearing with the handheld while locked, move at least ~15° around
+  the source, take a second: the two bearings are intersected and, if the estimate is within
+  4 m, the source is marked as located with a distance and compass direction.
+
+The test station demonstrates the loop: the cassette says "91.7" → the station set clears the
+technician's weak log on 91.7 → it points to the number station on 94.1 → its numbers open the
+closet → the handheld receiver inside lets the player triangulate the unknown carrier on 101.7
+(and answer it).
 
 ## Inventory and flashlight
 
@@ -106,9 +128,22 @@ transmissions.
 medical supplies, tools, quest items. Flashlight with battery consumption, recharge, battery
 replacement, adjustable brightness, flicker at low battery.
 
-*Draft:* 8 slots; batteries stack to 4; key and quest items do not take normal slots in the
-final version (to avoid soft-locks); a hand-crank recharges slowly and noisily (noise vs. light
-trade-off).
+*Implemented* in Prompt 2:
+
+- **8 slots**, one item type per slot up to its stack size (batteries 4, bandages 3). Adding is
+  all-or-nothing. **Key and quest items go to a separate, unlimited pouch** so a full
+  inventory can never block progress.
+- **Inventory screen** (Tab / I / Select): list with quantities, description, why an item can't
+  be used right now; *Use* and *Inspect* (rotate the item in front of the camera). The world
+  keeps running while it is open — the inventory is not a safe room.
+- **Categories:** generic, key, battery, medical, tool, quest. Use effects: battery, medical,
+  flashlight toggle, radio toggle, play recording.
+- **Flashlight:** needs the flashlight item. A full battery lasts 5 minutes at the brightest of
+  3 levels (longer when dimmer). Below 20 % it flickers more and more and the HUD warns. A
+  hand-crank (hold H / LB) recharges slowly and makes noise every half second — light against
+  stealth. Batteries replace the charge.
+- **Health** exists so medical items work; damage arrives with THE LISTENER (Prompt 3) and
+  death with checkpoints (Prompt 4/5). Until then health cannot drop below 1.
 
 ## THE LISTENER
 

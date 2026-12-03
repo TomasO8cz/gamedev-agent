@@ -1,60 +1,13 @@
-// Engine-independent unit tests for Source/BlackFrequency/Public/Logic/*.h.
-// Build and run: see Tools/LogicTests/README.md. Exit code 0 = all tests passed.
+// Engine-independent unit tests for Source/BlackFrequency/Public/Logic/*.h (Prompt 1 rules + main).
+// Build and run: see Documentation/TESTING_PLAN.md. Exit code 0 = all tests passed.
 
 #include "Logic/BFDoorMath.h"
 #include "Logic/BFMovementMath.h"
 #include "Logic/BFSettingsMath.h"
 
-#include <cmath>
-#include <cstdio>
-#include <functional>
-#include <string>
-#include <vector>
+#include "TestHarness.h"
 
-namespace
-{
-	int GFailures = 0;
-	int GChecks = 0;
-
-	void Check(bool bCondition, const char* Expr, const char* File, int Line)
-	{
-		++GChecks;
-		if (!bCondition)
-		{
-			++GFailures;
-			std::printf("    FAILED: %s (%s:%d)\n", Expr, File, Line);
-		}
-	}
-
-	bool Near(float A, float B, float Tolerance = 1e-4f)
-	{
-		return std::fabs(A - B) <= Tolerance;
-	}
-
-	struct FTestCase
-	{
-		std::string Name;
-		std::function<void()> Body;
-	};
-
-	std::vector<FTestCase>& Registry()
-	{
-		static std::vector<FTestCase> Tests;
-		return Tests;
-	}
-
-	struct FRegistrar
-	{
-		FRegistrar(const char* Name, std::function<void()> Body) { Registry().push_back({Name, std::move(Body)}); }
-	};
-}
-
-#define CHECK(Expr) Check((Expr), #Expr, __FILE__, __LINE__)
-#define TEST(Name) \
-	static void Name(); \
-	static FRegistrar Name##_Registrar(#Name, Name); \
-	static void Name()
-
+using BFTest::Near;
 using namespace BFLogic;
 
 // --- Gait -----------------------------------------------------------------------------------
@@ -275,15 +228,15 @@ TEST(Menu_WrapIndex)
 int main()
 {
 	int FailedTests = 0;
-	for (const FTestCase& Test : Registry())
+	for (const BFTest::FTestCase& Test : BFTest::Registry())
 	{
-		const int Before = GFailures;
+		const int Before = BFTest::Failures();
 		Test.Body();
-		const bool bPassed = GFailures == Before;
+		const bool bPassed = BFTest::Failures() == Before;
 		FailedTests += bPassed ? 0 : 1;
 		std::printf("[%s] %s\n", bPassed ? "PASS" : "FAIL", Test.Name.c_str());
 	}
 	std::printf("\n%zu tests, %d checks, %d failed checks, %d failed tests\n",
-		Registry().size(), GChecks, GFailures, FailedTests);
+		BFTest::Registry().size(), BFTest::Checks(), BFTest::Failures(), FailedTests);
 	return FailedTests == 0 ? 0 : 1;
 }

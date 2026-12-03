@@ -1,6 +1,6 @@
 # BLACK FREQUENCY — Project Architecture
 
-Status: **established in Prompt 0**, applied by the Prompt 1 prototype code. Engine target: Unreal
+Status: **established in Prompt 0**, applied by the Prompt 1 and Prompt 2 prototype code. Engine target: Unreal
 Engine 5.8 (`EngineAssociation` in `BlackFrequency.uproject`). Nothing here has been compiled
 with Unreal yet: see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
@@ -15,6 +15,7 @@ with Unreal yet: see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 - [Interaction architecture](#interaction-architecture)
 - [Settings](#settings)
 - [Save architecture](#save-architecture)
+- [Radio architecture](#radio-architecture)
 - [Platform abstraction](#platform-abstraction)
 - [Testing strategy](#testing-strategy)
 
@@ -51,17 +52,17 @@ so promotion is a move, not a rewrite.
 
 | Folder | Owns | Status |
 |---|---|---|
-| `Logic/` | Engine-independent rules (gait, head bob, footsteps, doors, setting ranges). Plain C++17, unit-tested outside Unreal. | Prompt 1 |
+| `Logic/` | Engine-independent rules (gait, head bob, footsteps, doors, setting ranges, radio reception, triangulation, frequency puzzle, battery, inventory capacity, flag comparison). Plain C++17, unit-tested outside Unreal. | Prompts 1–2 |
 | `Core/` | Module log categories, collision channels, game mode, user settings, message channel. | Prompt 1 |
-| `Player/` | Character, controller, input config, head bob, footsteps. | Prompt 1 |
-| `Interaction/` | `IBFInteractable`, `IBFInspectable`, trace + inspection components, door, switch, pickup. | Prompt 1 |
-| `Inventory/` | Item data, inventory component (minimal in Prompt 1). | Prompt 1 (minimal), Prompt 2 |
-| `Radio/` | Analog radio, signal data, tuning, triangulation. | Placeholder only, Prompt 2 |
+| `Player/` | Character, controller (UI modes, cheats), input config, head bob, footsteps, flashlight, vitals. | Prompts 1–2 |
+| `Interaction/` | `IBFInteractable`, `IBFInspectable`, trace + inspection components, door, switch, pickup, inventory inspection proxy. | Prompts 1–2 |
+| `Inventory/` | Item data, inventory component (slots + key pouch), `IBFItemUser`. | Prompt 2 |
+| `Radio/` | Signal subsystem, receiver, operator, station radio, sources, interference, frequency puzzle. | Prompt 2 |
 | `EnemyAI/` | THE LISTENER: controller, BT/blackboard, perception, phases, debug. | Prompt 3 |
 | `HorrorDirector/` | Context-aware event scheduler. | Prompt 4 |
-| `World/` | Environment systems (power, elevators, weather) and, for now, the graybox test station. | Prompt 1 (test station), Prompt 4 |
-| `Story/` | Chapters, objectives, flags, documents, choices, endings. | Prompt 5 |
-| `SaveSystem/` | Save game objects, slots, checkpoints. | Prompt 2/5 |
+| `World/` | Environment systems (power, elevators, weather) and, for now, the graybox test station and its prototype item/signal definitions. | Prompts 1–2 (test station), Prompt 4 |
+| `Story/` | Story flags (Prompt 2); chapters, objectives, documents, choices, endings. | Prompt 2/5 |
+| `SaveSystem/` | Save game object, save/load, world state; slots and checkpoints later. | Prompt 2/5 |
 | `Audio/` | Mixes, sound classes, ambience, radio audio. | Prompts 2–4 |
 | `UI/` | HUD and menus. Canvas prototype now, UMG/CommonUI in Prompt 5. | Prompt 1 (prototype) |
 
@@ -71,7 +72,7 @@ contract. No placeholder classes are created before they are needed.
 ## Module dependencies and layering
 
 Engine modules (`BlackFrequency.Build.cs`): `Core`, `CoreUObject`, `Engine`, `InputCore`,
-`EnhancedInput`. Later milestones add `AIModule`, `NavigationSystem`, `GameplayTasks`
+`EnhancedInput`, `DeveloperSettings` (Prompt 2, for `UBFRadioSettings`). Later milestones add `AIModule`, `NavigationSystem`, `GameplayTasks`
 (Prompt 3) and `UMG`, `Slate`, `SlateCore`, `CommonUI` (Prompt 5). Add a module only in the
 milestone that needs it.
 
@@ -84,14 +85,14 @@ enforces this table; change both together.
 | Core | Logic |
 | Audio, SaveSystem | Core, Logic |
 | Inventory | Core, Logic, SaveSystem |
-| Interaction | Core, Logic, Inventory, Audio |
-| Radio | Core, Logic, Interaction, Inventory, Audio, SaveSystem |
-| Story | Core, Logic, Inventory, Radio, SaveSystem |
+| Story | Core, Logic, Inventory, SaveSystem |
+| Interaction | Core, Logic, Inventory, Audio, SaveSystem |
+| Radio | Core, Logic, Interaction, Inventory, Audio, SaveSystem, Story |
 | EnemyAI | Core, Logic, Interaction, Audio |
 | HorrorDirector | Core, Logic, Story, EnemyAI, Radio, Audio, Interaction |
-| Player | Core, Logic, Interaction, Inventory, Audio, Radio |
+| Player | Core, Logic, Interaction, Inventory, Audio, Radio, SaveSystem, Story |
 | World | Core, Logic, Interaction, Inventory, Radio, Audio |
-| UI | Core, Logic, Player, Interaction, Inventory, Radio, Story |
+| UI | Core, Logic, Player, Interaction, Inventory, Radio, Story, SaveSystem |
 | Tests | anything |
 
 Rules behind the table:
@@ -105,6 +106,11 @@ Rules behind the table:
 - **`Core/BFGameMode` is the composition root** and may include any folder: it chooses the
   concrete pawn, controller and HUD classes.
 - **Logic stays engine-free** so its rules are unit-testable on any machine and CI.
+- **Story sits below Radio** (Prompt 2 change): story flags are the base state that radio
+  signals, puzzles and later the Horror Director read. Nothing in Story includes Radio.
+- **Item effects live with their owners.** The inventory never knows what a battery does: it
+  asks `IBFItemUser` components on its owner (`UBFFlashlightComponent`, `UBFVitalsComponent`,
+  `UBFRadioOperatorComponent`). A new kind of item adds a component, not an inventory branch.
 
 ## Naming conventions
 
@@ -174,8 +180,10 @@ scratch, never referenced by shipping content).
   either authored as `DA_InputConfig` and assigned on the controller, or built in code by
   `UBFInputConfig::CreateDefaultConfig()` (what the prototype uses, because no input assets
   exist yet). Both paths produce identical action names (`IA_Move`, `IMC_Gameplay`, ...).
-- **Two contexts, one active at a time:** `IMC_Gameplay` and `IMC_Menu`. The controller swaps
-  them (`RefreshInputContexts`). Menu actions and `IA_Pause` set `bTriggerWhenPaused`.
+- **Three contexts, one active at a time:** `IMC_Gameplay`, `IMC_Menu` (pause menu; the game is
+  paused) and `IMC_Inventory` (menu navigation + `IA_MenuInspect` + `IA_Inventory`; the world
+  keeps running). The controller's `EBFUIMode` selects one (`RefreshInputContexts`) and
+  broadcasts `OnUIModeChanged`. Menu actions and `IA_Pause` set `bTriggerWhenPaused`.
 - **Ownership:** the controller binds pause and menu actions and broadcasts menu commands; the
   character binds gameplay verbs. Contexts are (re)applied in `PawnClientRestart`, so they
   survive respawn and possession changes.
@@ -184,9 +192,21 @@ scratch, never referenced by shipping content).
   mapping so positive = up; "Invert Look Y" flips it in code.
 - **Device detection** for prompt glyphs is currently inferred from which look action fired.
   CommonUI's input-type tracking replaces this in Prompt 5.
-- **Default bindings** (keyboard / gamepad): Move WASD+arrows / left stick; Look mouse / right
-  stick; Sprint Left Shift / L3 (hold); Crouch Left Ctrl or C / R3 (hold or toggle, a setting);
-  Interact E / A; Put back RMB or Q / B; Pause Esc or P / Start.
+- **Default bindings** (keyboard / gamepad):
+
+  | Action | Keyboard / mouse | Gamepad |
+  |---|---|---|
+  | Move / look | WASD + arrows / mouse | Left / right stick |
+  | Sprint (hold) / crouch | Left Shift / Left Ctrl or C | L3 / R3 |
+  | Interact, take, step away from a radio | E | A |
+  | Put back, step away from a radio | RMB or Q | B |
+  | Flashlight / brightness / crank (hold) | F / V / H | D-pad up / D-pad down / LB |
+  | Radio power | R | Y |
+  | Tune (`IA_RadioTune`, Axis1D; held keys repeat via a Pulse trigger) | Mouse wheel, `[` `]` | D-pad left / right |
+  | Mark bearing / respond / tape | G / T / X | X / RB / RT |
+  | Inventory | Tab or I | Select (View) |
+  | Inventory: use / inspect / close | E or Enter / F / Q, Tab | A / Y / B, Select |
+  | Pause | Esc or P | Start (Menu) |
 - **Remapping** (Prompt 5) uses Enhanced Input User Settings with Player Mappable Key Settings
   on the authored `IA_` assets. Never edit the `IMC_` asset at runtime.
 
@@ -217,24 +237,59 @@ broadcasts `OnSettingsChanged`; the character re-applies settings live.
 
 ## Save architecture
 
-Designed now, implemented in Prompt 2 (inventory, radio discoveries) and Prompt 5 (full).
+Implemented in Prompt 2 for one manual slot; Prompt 5 adds slots, checkpoints, autosave and
+async writes on top of the same design.
 
 - **Two kinds of persistence:** user settings → `UBFGameUserSettings` (per machine, never in a
-  save slot); game progress → `USaveGame` objects (per slot).
-- **`UBFSaveSubsystem`** (`UGameInstanceSubsystem`) owns save/load, slot naming
-  (`Slot_0`..`Slot_N`, `Checkpoint`, `Autosave`), async writes (`AsyncSaveGameToSlot`) and a
-  `SaveVersion` integer with explicit migration functions per version bump.
-- **`UBFSaveGame`** holds plain data only: chapter, player transform, inventory slots
-  (item IDs + quantities, never object pointers), story flags (`TMap<FName, int32>`),
-  discovered signal IDs, completed objective IDs, and world-state records.
-- **World state** is collected through an `IBFSaveable` interface (`WriteSaveData` /
-  `ReadSaveData` into an `FBFActorSaveRecord` keyed by a stable `FName` `SaveId` set on each
-  placed actor). Destroyed pickups are recorded by ID so they stay gone.
-- **Load order:** load the map → restore story flags → restore world actors → restore inventory
-  → place the player → let systems (Horror Director, AI phase) re-derive state from flags.
-  Derived state is not saved twice.
+  save slot); game progress → `UBFSaveGame` (per slot, `UGameplayStatics` save APIs only).
+- **Participants, not a central schema.** Anything with saved state implements
+  `IBFSaveParticipant` (`GetLoadOrder`, `WriteSaveData`, `ReadSaveData`) and writes its own
+  `USTRUCT` into `UBFSaveGame::Records` under a stable key. Records are serialized as tagged
+  properties (`FObjectAndNameAsStringProxyArchive`), so adding or removing a field does not
+  break old saves, and SaveSystem never includes the systems it saves (no folder cycles).
+  `UBFSaveGame::SaveVersion` plus `UBFSaveSubsystem::MigrateToCurrent` handle real format
+  changes.
+- **Participants today** (load order in brackets): `UBFStoryFlagSubsystem` (0),
+  `UBFWorldStateSubsystem` (10, taken pickups by `PickupSaveId`), `UBFRadioSignalSubsystem` (20,
+  discovered / located / answered signals), `UBFInventoryComponent` (30),
+  `UBFFlashlightComponent`, `UBFVitalsComponent`, `UBFRadioOperatorComponent` (40), and the
+  player transform written by the subsystem itself. Item definitions are saved inline in the
+  inventory record until item data tables exist (KNOWN_LIMITATIONS.md).
+- **Derived state is not saved twice.** A frequency puzzle stores nothing: it reads its
+  `SolvedFlag` on BeginPlay and on `OnFlagsRestored` and (re)locks or unlocks its doors. Radio
+  variants likewise follow the flags.
+- **Load sequence** (`UBFSaveSubsystem::LoadGame`): read and migrate the slot → restore the
+  game-instance participants (they survive the level change) → `OpenLevel` the saved map →
+  `ABFGameMode::StartPlay` calls `ApplyPendingLoad` on the next tick, which restores the
+  pawn's components in load order and places the player. A level that does not exist as a
+  package (an unsaved editor level) is restored in place instead; pickups are hidden rather
+  than destroyed when taken so that an in-place load can bring them back.
 - **Platform:** all I/O goes through `UGameplayStatics` save APIs, which map to the platform's
   save service on consoles. No direct file I/O anywhere in gameplay code.
+
+## Radio architecture
+
+```text
+UBFRadioSignalSubsystem (GameInstance)          what exists and what has been found
+  ├─ signals: DT_RadioSignals (Project Settings → Game → BLACK FREQUENCY Radio) + RegisterSignal
+  ├─ sources:  UBFSignalSourceComponent       (ranged signals need one in the level)
+  ├─ emitters: UBFRadioInterferenceComponent  (generators; THE LISTENER in Prompt 3)
+  └─ Evaluate(location, facing, frequency, sensitivity, directivity) → FBFRadioReception
+UBFRadioReceiverComponent                        a dial + speaker: handheld (on the camera) or station
+UBFRadioOperatorComponent (player)               verbs: power, tune, respond, tape, bearings
+ABFRadio / ABFFrequencyPuzzle                    world objects built on the above
+```
+
+- **Data-driven signals:** `FBFRadioSignalDefinition` (a table row) has ID, type, frequency,
+  bandwidth, strength, range, audio, subtitle, availability conditions, story variants, an
+  optional response, a discovered-flag and replayability. All reception math is in
+  `Logic/BFRadioMath.h` and unit-tested.
+- **Story changes transmissions without code:** the first variant whose flag conditions pass
+  replaces the audio/subtitle/strength or moves the frequency.
+- **Discovery:** staying locked on a signal for 1.5 s logs it (saved, sets `DiscoveredFlag`,
+  reveals the display name, makes recordings replayable on the tape deck).
+- **Triangulation:** the handheld is directional. Two locked bearings from places at least 15°
+  apart are intersected in 2D; an estimate within 400 cm of the source marks it located.
 
 ## Platform abstraction
 

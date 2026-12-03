@@ -1,8 +1,9 @@
 # BLACK FREQUENCY — Asset Requirements
 
-**No project assets exist yet.** There is no `Content/` folder. The Prompt 1 prototype runs on
+**No project assets exist yet.** There is no `Content/` folder. The Prompt 1 and 2 prototypes run on
 engine primitives (`/Engine/BasicShapes/Cube`, `BasicShapeMaterial`) and code-built input
-actions, and every sound slot is optional and currently empty.
+actions, signals and items defined in code, and every sound slot is optional and currently
+empty (the radio works visually without audio: the HUD panel shows strength and subtitles).
 
 Naming and folders follow [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md#naming-conventions).
 All binary assets go through Git LFS (`.gitattributes`).
@@ -31,22 +32,32 @@ Status values: **Missing** (needed, not made), **Placeholder** (engine stand-in 
 | Door | `SM_Door_Interior_01` (98 × 8 × 210 cm, pivot at hinge edge or offset under `LeafPivot`), `SM_DoorFrame_01` | `ABFDoor` | Placeholder cube |
 | Light switch | `SM_LightSwitch_01` | `ABFLightSwitch` | Placeholder cube |
 | Cassette | `SM_Cassette_01` | `ABFPickup` (test item) | Placeholder cube |
-| Radio (placeholder) | `SM_Radio_Placeholder` | `ABFRadioPlaceholder` | Placeholder cube |
 | Footsteps | `MS_Footstep_Walk`, `MS_Footstep_Run`, `MS_Footstep_Crouch` (concrete; 6+ variations each) | `UBFFootstepComponent` | Missing |
 | Door audio | `SC_Door_Open`, `SC_Door_Close`, `SC_Door_Locked`, `SC_Door_Unlock` | `ABFDoor` | Missing |
 | Switch / pickup audio | `SC_LightSwitch_Toggle`, `SC_Pickup_Generic` | `ABFLightSwitch`, `ABFPickup` | Missing |
-| Radio static | `SW_Radio_Static_Loop` | `ABFRadioPlaceholder` | Missing |
 | Focus outline | `M_PP_InteractOutline` (custom depth stencil 1) | Focus highlight | Missing |
 
 ## Prompt 2 — radio and inventory
 
-- `SM_Radio_Analog_01` with separate tuning knob, volume knob and needle (or `SK_` if animated),
-  frequency dial material with emissive scale, signal meter.
-- Radio audio: static layers (3+), interference sweeps, tuning clicks, 10+ voice recordings,
-  5+ unknown transmissions, number stations; `DT_RadioSignals` data table.
-- Item meshes and icons (`T_Icon_*`, 256 × 256): battery, medkit/bandage, screwdriver, fuse,
-  keys (3+), access cards (3), cassette tapes (6+), documents.
-- Flashlight: `SM_Flashlight_01`, light function / IES profile, flicker curve, click sounds.
+Needed to finish the Prompt 2 prototype (code slots exist for all of these):
+
+| Asset | Name | Used by | Status |
+|---|---|---|---|
+| Input actions (11 more) | `IA_Flashlight`, `IA_FlashlightBrightness`, `IA_FlashlightCrank`, `IA_RadioToggle`, `IA_RadioTune` (Axis1D), `IA_RadioMarkBearing`, `IA_RadioRespond`, `IA_RadioPlayback`, `IA_Inventory`, `IA_MenuInspect` | `UBFInputConfig` | Placeholder (built in code) |
+| Mapping context | `IMC_Inventory` | `UBFInputConfig` | Placeholder (built in code) |
+| Signal table | `DT_RadioSignals` (row struct `FBFRadioSignalDefinition`), assigned in Project Settings → Game → BLACK FREQUENCY Radio | `UBFRadioSignalSubsystem` | Missing — the test station registers its 5 signals from code (`World/BFPrototypeContent`) |
+| Station radio | `SM_Radio_Station_01` (tuning knob, needle, tape deck) | `ABFRadio` | Placeholder cube |
+| Radio static | `SW_Radio_Static_Loop` (seamless, normalised) | `UBFRadioReceiverComponent::StaticLoop` | Missing |
+| Radio power | `SC_Radio_PowerOn`, `SC_Radio_PowerOff` | `UBFRadioReceiverComponent` | Missing |
+| Signal audio | `SW_Sig_Weather`, `SW_Sig_Numbers`, `SW_Sig_Technician`, `SW_Sig_Technician_Answered`, `SW_Sig_Unknown`, `SW_Tape_Technician_Day6` | `FBFRadioSignalDefinition::Audio` / variants | Missing (subtitles only) |
+| Puzzle audio | `SC_Relay_Click`, `SC_Bolt_Open` | `ABFFrequencyPuzzle` | Missing |
+| Flashlight | `SM_Flashlight_01`, `SC_Flashlight_Click`, `SC_Flashlight_Crank`, optional IES profile | `UBFFlashlightComponent`, pickup | Placeholder cube, no sound |
+| Items | `SM_Battery_01`, `SM_Bandage_01`, `SM_Screwdriver_01`, `SM_Radio_Handheld_01`, `SM_Cassette_01` | `FBFItemData::InspectMesh` | Placeholder scaled cubes |
+
+For the full game: an animated analog radio (`SK_` with knob, needle and dial emissive), static
+layers (3+), interference sweeps, tuning clicks, 10+ voice recordings, 5+ unknown transmissions,
+number stations, item icons (`T_Icon_*`, 256 × 256) for the final UMG inventory, keys (3+),
+access cards (3), cassette tapes (6+), fuses and documents.
 
 ## Prompt 3 — THE LISTENER
 

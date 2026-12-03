@@ -4,6 +4,7 @@
 #include "InputCoreTypes.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
+#include "InputTriggers.h"
 
 namespace
 {
@@ -30,6 +31,20 @@ namespace
 			Swizzle->Order = EInputAxisSwizzle::YXZ;
 			Mapping.Modifiers.Add(Swizzle);
 		}
+		if (bNegate)
+		{
+			Mapping.Modifiers.Add(NewObject<UInputModifierNegate>(Context));
+		}
+	}
+
+	/** A held digital key that repeats like a keyboard: one step now, then a step every Interval. */
+	void MapPulse(UInputMappingContext* Context, const UInputAction* Action, const FKey& Key, bool bNegate)
+	{
+		FEnhancedActionKeyMapping& Mapping = Context->MapKey(Action, Key);
+		UInputTriggerPulse* Pulse = NewObject<UInputTriggerPulse>(Context);
+		Pulse->bTriggerOnStart = true;
+		Pulse->Interval = 0.08f;
+		Mapping.Triggers.Add(Pulse);
 		if (bNegate)
 		{
 			Mapping.Modifiers.Add(NewObject<UInputModifierNegate>(Context));
@@ -68,6 +83,16 @@ UBFInputConfig* UBFInputConfig::CreateDefaultConfig(UObject* Outer)
 	Config->MenuRight = MakeAction(Config, TEXT("IA_MenuRight"), EInputActionValueType::Boolean, true);
 	Config->MenuConfirm = MakeAction(Config, TEXT("IA_MenuConfirm"), EInputActionValueType::Boolean, true);
 	Config->MenuBack = MakeAction(Config, TEXT("IA_MenuBack"), EInputActionValueType::Boolean, true);
+	Config->MenuInspect = MakeAction(Config, TEXT("IA_MenuInspect"), EInputActionValueType::Boolean, false);
+	Config->Flashlight = MakeAction(Config, TEXT("IA_Flashlight"), EInputActionValueType::Boolean, false);
+	Config->FlashlightBrightness = MakeAction(Config, TEXT("IA_FlashlightBrightness"), EInputActionValueType::Boolean, false);
+	Config->FlashlightCrank = MakeAction(Config, TEXT("IA_FlashlightCrank"), EInputActionValueType::Boolean, false);
+	Config->RadioToggle = MakeAction(Config, TEXT("IA_RadioToggle"), EInputActionValueType::Boolean, false);
+	Config->RadioTune = MakeAction(Config, TEXT("IA_RadioTune"), EInputActionValueType::Axis1D, false);
+	Config->RadioMarkBearing = MakeAction(Config, TEXT("IA_RadioMarkBearing"), EInputActionValueType::Boolean, false);
+	Config->RadioRespond = MakeAction(Config, TEXT("IA_RadioRespond"), EInputActionValueType::Boolean, false);
+	Config->RadioPlayback = MakeAction(Config, TEXT("IA_RadioPlayback"), EInputActionValueType::Boolean, false);
+	Config->Inventory = MakeAction(Config, TEXT("IA_Inventory"), EInputActionValueType::Boolean, false);
 
 	// --- Gameplay context -------------------------------------------------------------------
 	UInputMappingContext* Gameplay = NewObject<UInputMappingContext>(Config, TEXT("IMC_Gameplay"), RF_Transient);
@@ -109,6 +134,33 @@ UBFInputConfig* UBFInputConfig::CreateDefaultConfig(UObject* Outer)
 	Map(Gameplay, Config->Pause, EKeys::P);
 	Map(Gameplay, Config->Pause, EKeys::Gamepad_Special_Right);
 
+	// Flashlight: F / V / hold H; D-pad up / down / hold LB.
+	Map(Gameplay, Config->Flashlight, EKeys::F);
+	Map(Gameplay, Config->Flashlight, EKeys::Gamepad_DPad_Up);
+	Map(Gameplay, Config->FlashlightBrightness, EKeys::V);
+	Map(Gameplay, Config->FlashlightBrightness, EKeys::Gamepad_DPad_Down);
+	Map(Gameplay, Config->FlashlightCrank, EKeys::H);
+	Map(Gameplay, Config->FlashlightCrank, EKeys::Gamepad_LeftShoulder);
+
+	// Radio: R power, wheel or [ ] tune, G bearing, T respond, X tape; Y / D-pad L-R / X / RB / RT.
+	Map(Gameplay, Config->RadioToggle, EKeys::R);
+	Map(Gameplay, Config->RadioToggle, EKeys::Gamepad_FaceButton_Top);
+	Map(Gameplay, Config->RadioTune, EKeys::MouseWheelAxis);
+	MapPulse(Gameplay, Config->RadioTune, EKeys::RightBracket, false);
+	MapPulse(Gameplay, Config->RadioTune, EKeys::LeftBracket, true);
+	MapPulse(Gameplay, Config->RadioTune, EKeys::Gamepad_DPad_Right, false);
+	MapPulse(Gameplay, Config->RadioTune, EKeys::Gamepad_DPad_Left, true);
+	Map(Gameplay, Config->RadioMarkBearing, EKeys::G);
+	Map(Gameplay, Config->RadioMarkBearing, EKeys::Gamepad_FaceButton_Left);
+	Map(Gameplay, Config->RadioRespond, EKeys::T);
+	Map(Gameplay, Config->RadioRespond, EKeys::Gamepad_RightShoulder);
+	Map(Gameplay, Config->RadioPlayback, EKeys::X);
+	Map(Gameplay, Config->RadioPlayback, EKeys::Gamepad_RightTrigger);
+
+	Map(Gameplay, Config->Inventory, EKeys::Tab);
+	Map(Gameplay, Config->Inventory, EKeys::I);
+	Map(Gameplay, Config->Inventory, EKeys::Gamepad_Special_Left);
+
 	// --- Menu context -----------------------------------------------------------------------
 	UInputMappingContext* Menu = NewObject<UInputMappingContext>(Config, TEXT("IMC_Menu"), RF_Transient);
 	Config->MenuContext = Menu;
@@ -141,11 +193,26 @@ UBFInputConfig* UBFInputConfig::CreateDefaultConfig(UObject* Outer)
 	Map(Menu, Config->Pause, EKeys::P);
 	Map(Menu, Config->Pause, EKeys::Gamepad_Special_Right);
 
+	// --- Inventory context: the menu bindings plus inspect and close ---------------------------
+	UInputMappingContext* InventoryContext = NewObject<UInputMappingContext>(Config, TEXT("IMC_Inventory"), RF_Transient);
+	Config->InventoryContext = InventoryContext;
+	for (const FEnhancedActionKeyMapping& Mapping : Menu->GetMappings())
+	{
+		InventoryContext->MapKey(Mapping.Action, Mapping.Key);
+	}
+	Map(InventoryContext, Config->MenuInspect, EKeys::F);
+	Map(InventoryContext, Config->MenuInspect, EKeys::Gamepad_FaceButton_Top);
+	Map(InventoryContext, Config->Inventory, EKeys::Tab);
+	Map(InventoryContext, Config->Inventory, EKeys::I);
+	Map(InventoryContext, Config->Inventory, EKeys::Gamepad_Special_Left);
+
 	return Config;
 }
 
 bool UBFInputConfig::IsComplete() const
 {
 	return GameplayContext && MenuContext && Move && LookMouse && LookGamepad && Sprint && Crouch && Interact
-		&& InspectBack && Pause && MenuUp && MenuDown && MenuLeft && MenuRight && MenuConfirm && MenuBack;
+		&& InspectBack && Pause && MenuUp && MenuDown && MenuLeft && MenuRight && MenuConfirm && MenuBack
+		&& InventoryContext && MenuInspect && Flashlight && FlashlightBrightness && FlashlightCrank && RadioToggle
+		&& RadioTune && RadioMarkBearing && RadioRespond && RadioPlayback && Inventory;
 }

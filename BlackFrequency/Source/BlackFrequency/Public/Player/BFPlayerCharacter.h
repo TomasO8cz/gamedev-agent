@@ -5,12 +5,17 @@
 #include "Player/BFMovementTypes.h"
 #include "BFPlayerCharacter.generated.h"
 
+class UBFFlashlightComponent;
 class UBFFootstepComponent;
 class UBFHeadBobComponent;
 class UBFInspectionComponent;
 class UBFInteractionComponent;
 class UBFInventoryComponent;
+class UBFRadioOperatorComponent;
+class UBFRadioReceiverComponent;
+class UBFVitalsComponent;
 class UCameraComponent;
+class USpotLightComponent;
 struct FInputActionValue;
 
 /**
@@ -27,6 +32,7 @@ public:
 	ABFPlayerCharacter();
 
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void PostInitializeComponents() override;
 	virtual void PawnClientRestart() override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 	virtual void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;
@@ -43,6 +49,13 @@ public:
 	UBFInteractionComponent* GetInteraction() const { return Interaction; }
 	UBFInspectionComponent* GetInspection() const { return Inspection; }
 	UBFInventoryComponent* GetInventory() const { return Inventory; }
+	UBFFlashlightComponent* GetFlashlight() const { return Flashlight; }
+	UBFRadioOperatorComponent* GetRadioOperator() const { return RadioOperator; }
+	UBFVitalsComponent* GetVitals() const { return Vitals; }
+
+	/** Shows an inventory item in the inspection view (from the inventory screen). */
+	UFUNCTION(BlueprintCallable, Category = "BlackFrequency|Player")
+	bool InspectInventoryItem(FName ItemId);
 
 protected:
 	virtual void BeginPlay() override;
@@ -59,9 +72,23 @@ protected:
 	void HandleCrouchCompleted();
 	void HandleInteract();
 	void HandleInspectBack();
+	void HandleFlashlight();
+	void HandleFlashlightBrightness();
+	void HandleCrankStarted();
+	void HandleCrankCompleted();
+	void HandleRadioToggle();
+	void HandleRadioTune(const FInputActionValue& Value);
+	void HandleRadioMarkBearing();
+	void HandleRadioRespond();
+	void HandleRadioPlayback();
 
 	UFUNCTION()
 	void HandleInspectionStateChanged(bool bIsInspecting);
+
+	void HandleOperatingChanged(bool bOperating);
+	/** Movement and look-around are suspended while inspecting or operating a station radio. */
+	bool IsBodyLocked() const;
+	void RefreshInteractionEnabled();
 
 	void ApplyLook(const FVector2D& Delta);
 	void UpdateGait();
@@ -84,6 +111,22 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BlackFrequency|Player")
 	TObjectPtr<UBFFootstepComponent> Footsteps;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BlackFrequency|Player")
+	TObjectPtr<USpotLightComponent> FlashlightBeam;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BlackFrequency|Player")
+	TObjectPtr<UBFFlashlightComponent> Flashlight;
+
+	/** The handheld radio; points where the camera looks (directional antenna). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BlackFrequency|Player")
+	TObjectPtr<UBFRadioReceiverComponent> HandheldRadio;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BlackFrequency|Player")
+	TObjectPtr<UBFRadioOperatorComponent> RadioOperator;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BlackFrequency|Player")
+	TObjectPtr<UBFVitalsComponent> Vitals;
 
 	// --- Tuning -----------------------------------------------------------------------------
 

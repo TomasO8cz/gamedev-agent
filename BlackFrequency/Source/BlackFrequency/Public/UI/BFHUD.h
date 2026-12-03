@@ -7,8 +7,9 @@
 #include "BFHUD.generated.h"
 
 /**
- * Prototype HUD drawn on the canvas, so it needs no widget assets:
- * minimal crosshair, interaction prompt, inspection overlay, short messages and the pause menu.
+ * Prototype HUD drawn on the canvas, so it needs no widget assets: minimal crosshair,
+ * interaction prompt, inspection overlay, short messages, radio panel, flashlight battery,
+ * inventory screen and the pause menu.
  * Prompt 5 replaces it with UMG/CommonUI widgets; the menu model (FBFPauseMenu) carries over.
  */
 UCLASS()
@@ -26,6 +27,12 @@ public:
 
 	/** Bound to ABFPlayerController::OnMenuCommand. */
 	void HandleMenuCommand(EBFMenuCommand Command);
+
+	/** Bound to ABFPlayerController::OnUIModeChanged. */
+	void HandleUIModeChanged(EBFUIMode Mode);
+
+	/** Replaces letters with noise; Intelligibility 1 = clean, 0 = unreadable. Deterministic per Seed. */
+	static FString GarbleText(const FString& Text, float Intelligibility, int32 Seed);
 
 	/** Crosshair opacity when nothing is focused (0 hides it). */
 	UPROPERTY(EditAnywhere, Category = "BlackFrequency|HUD", meta = (ClampMin = "0", ClampMax = "1"))
@@ -46,6 +53,14 @@ private:
 	void DrawInspection(float Scale);
 	void DrawMessages(float Scale);
 	void DrawPauseMenu(float Scale);
+	void DrawRadioPanel(float Scale);
+	void DrawStatus(float Scale);
+	void DrawInventory(float Scale);
+	void HandleInventoryCommand(EBFMenuCommand Command);
+	/** Item IDs in display order: slots, then the key pouch. */
+	TArray<FName> GetInventoryEntries() const;
+	FName GetSelectedInventoryItem() const;
+	class ABFPlayerCharacter* GetCharacter() const;
 	void DrawCenteredText(const FString& Text, float CenterX, float Y, const FLinearColor& Color, UFont* Font, float Scale);
 	void HandleMessagePosted(const FText& Message, float Duration);
 	void ExecuteMenuResult(EBFMenuResult Result);
@@ -54,8 +69,11 @@ private:
 
 	FBFPauseMenu PauseMenu;
 	bool bPauseMenuOpen = false;
+	bool bInventoryOpen = false;
+	int32 InventoryIndex = 0;
 	TArray<FActiveMessage> Messages;
 	FDelegateHandle MessageHandle;
 	FDelegateHandle PauseMenuHandle;
 	FDelegateHandle MenuCommandHandle;
+	FDelegateHandle UIModeHandle;
 };

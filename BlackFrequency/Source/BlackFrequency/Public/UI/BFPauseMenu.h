@@ -13,6 +13,8 @@ enum class EBFMenuResult : uint8
 {
 	None,
 	Resume,
+	SaveGame,
+	LoadGame,
 	QuitToDesktop
 };
 
@@ -51,6 +53,8 @@ private:
 	enum class EItem : uint8
 	{
 		Resume,
+		SaveGame,
+		LoadGame,
 		OpenSettings,
 		Quit,
 		MouseSensitivity,

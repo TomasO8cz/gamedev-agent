@@ -5,6 +5,9 @@ anti-repetition, and conditions on chapter, location, previous events, story fla
 progression. No context-free jumpscares.
 
 Hooks already available: `ABFDoor::OnLockedAttempt`, `ABFLightSwitch::OnToggled`,
-`ABFRadioPlaceholder::OnPowerChanged`, `ABFInteractableActor::OnInteracted`.
+`ABFInteractableActor::OnInteracted`, `UBFRadioReceiverComponent::OnPowerChanged`,
+`UBFRadioSignalSubsystem::OnSignalDiscovered` / `OnSignalLocated`,
+`UBFStoryFlagSubsystem::OnFlagChanged`, `UBFVitalsComponent::OnHealthChanged`, and the
+flashlight state (`UBFFlashlightComponent::IsOn` / `IsLow`).
 
 May include: Core, Logic, Story, EnemyAI, Radio, Audio, Interaction.

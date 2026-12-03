@@ -15,7 +15,7 @@ TArray<FBFPauseMenu::EItem> FBFPauseMenu::GetItems() const
 {
 	if (Page == EBFMenuPage::Main)
 	{
-		return {EItem::Resume, EItem::OpenSettings, EItem::Quit};
+		return {EItem::Resume, EItem::SaveGame, EItem::LoadGame, EItem::OpenSettings, EItem::Quit};
 	}
 	return {EItem::MouseSensitivity, EItem::GamepadSensitivity, EItem::InvertLookY, EItem::HeadBob,
 		EItem::FieldOfView, EItem::CrouchMode, EItem::WindowMode, EItem::VSync, EItem::ResetDefaults, EItem::BackToMain};
@@ -58,6 +58,10 @@ EBFMenuResult FBFPauseMenu::Confirm()
 	{
 	case EItem::Resume:
 		return EBFMenuResult::Resume;
+	case EItem::SaveGame:
+		return EBFMenuResult::SaveGame;
+	case EItem::LoadGame:
+		return EBFMenuResult::LoadGame;
 	case EItem::OpenSettings:
 		SetPage(EBFMenuPage::Settings);
 		return EBFMenuResult::None;
@@ -160,6 +164,8 @@ FText FBFPauseMenu::GetLabel(EItem Item) const
 	switch (Item)
 	{
 	case EItem::Resume:             return LOCTEXT("Resume", "Resume");
+	case EItem::SaveGame:           return LOCTEXT("SaveGame", "Save Game");
+	case EItem::LoadGame:           return LOCTEXT("LoadGame", "Load Game");
 	case EItem::OpenSettings:       return LOCTEXT("OpenSettings", "Settings");
 	case EItem::Quit:               return LOCTEXT("Quit", "Quit to Desktop");
 	case EItem::MouseSensitivity:   return LOCTEXT("MouseSens", "Mouse Sensitivity");
