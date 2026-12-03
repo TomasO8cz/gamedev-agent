@@ -26,6 +26,7 @@ import { SaveSystem, safeLocalStorage } from './save/saveSystem.js';
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, QUALITY } from './config/settings.js';
 import { AudioEngine, Voice } from './audio/audio.js';
 import { UI } from './ui/ui.js';
+import { Minimap } from './ui/minimap.js';
 import { clamp, wrapAngle } from './core/util.js';
 import { makeRng } from './core/rng.js';
 
@@ -68,7 +69,10 @@ export class Game {
     this.scene.add(this.camera);
     this.hemi = new THREE.HemisphereLight(0x223044, 0x050505, 0.5);
     this.scene.add(this.hemi);
-    this.spot = new THREE.SpotLight(0xfff1d8, 0, 26, 0.5, 0.55, 1.4);
+    // Soft fill so rooms are readable outside the flashlight cone (players asked for more visibility).
+    this.fill = new THREE.AmbientLight(0x9aa4b8, 0.5);
+    this.scene.add(this.fill);
+    this.spot = new THREE.SpotLight(0xfff1d8, 0, 34, 0.5, 0.55, 1.2);
     this.spot.position.set(0.15, -0.1, 0);
     this.spot.target.position.set(0, -0.2, -5);
     this.camera.add(this.spot, this.spot.target);
@@ -82,6 +86,7 @@ export class Game {
     this.input = new Input(this.canvas);
     this.uiRoot = document.createElement('div'); this.uiRoot.className = 'ui'; container.appendChild(this.uiRoot);
     this.ui = new UI(this.uiRoot, this);
+    this.minimap = new Minimap(this.uiRoot.querySelector('.minimap'));
     this.touch = new TouchControls(this.uiRoot, this.input);
     this.player = new Player();
     this.story = new Story();
@@ -129,10 +134,11 @@ export class Game {
     const s = this.settings, q = QUALITY[s.quality];
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * q.pixelRatio * s.resolutionScale);
     this.camera.fov = s.fov; this.camera.far = q.drawDistance; this.camera.updateProjectionMatrix();
-    this.renderer.toneMappingExposure = 0.9 * s.brightness;
+    this.renderer.toneMappingExposure = 1.35 * s.brightness;
     this.input.sens = { mouse: s.mouseSensitivity, touch: s.touchSensitivity, pad: s.gamepadSensitivity, invertY: s.invertY };
     this.uiRoot.classList.toggle('grain-on', s.filmGrain);
     this.uiRoot.classList.toggle('lefty', s.leftHanded);
+    this.minimap.canvas.hidden = !s.minimap;
     this.uiRoot.style.setProperty('--grain', `url(${this.grainUrl ||= TEX.grain()})`);
     this.voice.enabled = s.voices; this.voice.volume = s.voice;
     if (this.pool.length !== q.lights) this.buildLightPool(q.lights);
@@ -173,7 +179,7 @@ export class Game {
 
   // ---------------------------------------------------------------------------------------
   // Game flow
-  freshWorld() { return { doors: {}, lights: {}, picked: [], triggers: [], used: [], hidden: [] }; }
+  freshWorld() { return { doors: {}, lights: {}, picked: [], triggers: [], used: [], hidden: [], explored: {} }; }
   confirmNewGame() {
     if (this.saves.latest()) this.ui.confirm('Start a new game? Your checkpoint will be replaced when you reach the next one. Manual save slots are kept.', 'new-confirm', 'New Game');
     else this.newGame();
@@ -270,12 +276,14 @@ export class Game {
 
   // ---------------------------------------------------------------------------------------
   // Zones (level streaming: one zone is resident at a time)
+  storeExplored() { if (this.minimap?.grid && this.minimapZone && this.minimapWorld === this.world) this.world.explored[this.minimapZone] = this.minimap.exploredString(); }
   isObjVisible(o) {
     if (this.world.picked.includes(o.id)) return false;
     if (!o.when) return true;
     return conditionMet(o.when, this.story, this.zoneId);
   }
   loadZone(id, spawnId, pos) {
+    this.storeExplored();
     if (this.view) { this.view.dispose(); this.view = null; }
     this.projectiles.forEach((p) => p.mesh.removeFromParent()); this.projectiles = [];
     const zone = ZONES[id];
@@ -311,6 +319,8 @@ export class Game {
       if ((o.blocking || BLOCKING_TYPES.has(o.type) || (o.type === 'transition' && o.model !== 'hatch' && o.model !== 'gate'))) this.grid.setBlocker(o.x, o.z, () => true);
       if (v?.hit) { v.hit.userData.objId = o.id; this.hits.push(v.hit); }
     }
+    this.minimap.setZone(this.grid, zone.objects, this.world.explored?.[id], (o) => this.isObjVisible(o));
+    this.minimapZone = id; this.minimapWorld = this.world;
     for (const l of zone.lights) if (this.world.lights[l.id] === undefined) this.world.lights[l.id] = l.on;
     this.refreshLights();
 
@@ -363,6 +373,7 @@ export class Game {
   // ---------------------------------------------------------------------------------------
   // Save / load
   serialize() {
+    this.storeExplored();
     return {
       story: this.story.toJSON(), player: this.player.toJSON(), inventory: this.inventory.toJSON(),
       flashlight: this.flashlight.toJSON(), radio: this.radio.toJSON(), world: this.world,
@@ -976,7 +987,7 @@ export class Game {
       if (!f) { l.intensity = 0; return; }
       l.position.set(f.wx, f.wy, f.wz);
       l.color.copy(f.baseColor);
-      l.intensity = (f.post ? 40 : f.lantern ? 14 : 28) * f.k;
+      l.intensity = (f.post ? 60 : f.lantern ? 24 : 45) * f.k;
       l.distance = f.post ? 14 : 10;
     });
   }
@@ -1008,13 +1019,14 @@ export class Game {
       a.needsUpdate = true;
       this.rain.position.set(this.player.x, 0, this.player.z);
     }
-    let hemi = this.baseHemi * this.settings.brightness * 0.6;
+    let hemi = this.baseHemi * this.settings.brightness * 2.4;
     if (this.zone.lightning && raining) {
       this.lightningT -= dt;
       if (this.lightningT <= 0) { this.lightningT = 18 + Math.random() * 25; this.flashT = 0.35; setTimeout(() => this.audio.play('thunder'), 1200 + Math.random() * 1500); }
       if (this.flashT > 0) { this.flashT -= dt; if (Math.sin(this.flashT * 60) > 0) hemi += 3.5; }
     }
     this.hemi.intensity = hemi;
+    this.fill.intensity = 1.3 * this.settings.brightness;
     const tension = this.brain.state === 'chase' ? 1 : this.brain.state === 'manifest' || this.brain.state === 'investigate' ? 0.6 : this.story.chapter / 10;
     this.audio.setAmbience({
       drone: 0.22, rain: raining ? 1 : 0, wind: this.zone.rain ? 0.7 : 0.15, indoor,
@@ -1156,8 +1168,8 @@ export class Game {
     this.flashlight.update(dt);
     if (ok && !this.flashlight.on) { this.ui.toast('Your flashlight died. Use a battery or crank it (Inventory).'); }
     const out = this.flashlight.output(this.time);
-    this.spot.intensity = out * 38;
-    this.spot.angle = 0.42 + (3 - this.flashlight.level) * 0.05;
+    this.spot.intensity = out * 75;
+    this.spot.angle = 0.55 + (3 - this.flashlight.level) * 0.05;
 
     // Doors animate toward their state
     for (const id in this.objs) { const r = this.objs[id]; if (r.def.type === 'door' && r.view) this.poseDoor(r, 1 - Math.exp(-dt * 8)); }
@@ -1205,6 +1217,7 @@ export class Game {
 
     // HUD
     this.ui.setMeters(this.flashlight.battery, p.stamina, p.breath / 7 * 100, this.flashlight.on);
+    this.minimap.update(dt, p, this.world, (id) => this.world.doors[id]);
     this.ui.setMiniRadio(this.radio.on && this.radio.mode === 'portable' && screen !== 'radio', this.radio.freq, this.radioRes?.strength || 0);
     const fear = chase ? 1 : b.visible ? 0.5 : 0;
     this.ui.setVignette(p.health, hidden, p.holdingBreath, fear);

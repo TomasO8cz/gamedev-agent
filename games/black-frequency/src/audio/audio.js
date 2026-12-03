@@ -199,6 +199,7 @@ export class AudioEngine {
   }
   updateListener(x, y, z, fx, fz) {
     if (!this.ctx) return;
+    if (![x, y, z, fx, fz].every(Number.isFinite)) return;
     const L = this.ctx.listener, t = this.ctx.currentTime;
     if (L.positionX) {
       L.positionX.setValueAtTime(x, t); L.positionY.setValueAtTime(y, t); L.positionZ.setValueAtTime(z, t);

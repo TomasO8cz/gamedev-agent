@@ -17,6 +17,6 @@ try {
   showError(e.message);
 }
 
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && document.querySelector('link[rel=manifest]')) {
+if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost' && !location.hostname.endsWith('claude.ai') && document.querySelector('link[rel=manifest]')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

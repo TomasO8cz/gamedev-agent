@@ -9,7 +9,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); f
 #app { position: fixed; inset: 0; }
 .game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .ui { position: absolute; inset: 0; pointer-events: none; }
-.ui button, .ui input, .ui select, .ui .screen, .ui .t-zone, .ui .pausebtn { pointer-events: auto; }
+.ui button, .ui input, .ui select, .ui .screen, .ui .t-zone, .ui .pausebtn, .ui .minimap { pointer-events: auto; }
 button { font: inherit; color: inherit; background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 6px; padding: 12px 18px; min-height: 44px; cursor: pointer; }
 button:hover, button:focus-visible { background: rgba(200, 53, 42, 0.25); border-color: var(--accent); outline: none; }
 button:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
@@ -48,7 +48,9 @@ button[disabled] { opacity: 0.35; cursor: default; }
 .meter.low i { background: var(--accent); }
 .meter.off i { opacity: 0.35; }
 .meter.hidden { visibility: hidden; }
-.miniradio { position: absolute; top: calc(52px + var(--safe-t)); right: calc(14px + var(--safe-r)); font: 13px var(--mono); color: var(--accent2); display: flex; gap: 8px; align-items: flex-end; text-shadow: 0 0 6px rgba(111,255,176,0.5); }
+.minimap { position: absolute; top: calc(8px + var(--safe-t)); right: calc(10px + var(--safe-r)); width: 118px; height: 118px; border: 1px solid rgba(255,255,255,0.22); border-radius: 6px; touch-action: none; z-index: 2; }
+.minimap.big { top: calc(8px + var(--safe-t)); right: auto; left: 50%; transform: translateX(-50%); width: min(92vw, 150vh); height: calc(100% - 16px - var(--safe-t) - var(--safe-b)); z-index: 5; }
+.miniradio { position: absolute; top: calc(134px + var(--safe-t)); right: calc(14px + var(--safe-r)); font: 13px var(--mono); color: var(--accent2); display: flex; gap: 8px; align-items: flex-end; text-shadow: 0 0 6px rgba(111,255,176,0.5); }
 .mr-bars { display: flex; gap: 2px; align-items: flex-end; }
 .mr-bars i { width: 4px; background: rgba(111,255,176,0.2); }
 .mr-bars i.on { background: var(--accent2); }
@@ -181,6 +183,7 @@ button[disabled] { opacity: 0.35; cursor: default; }
 .portrait .t-btns { transform: scale(0.9); transform-origin: bottom right; }
 .fatal { position: fixed; inset: auto 10px 10px 10px; background: #300; color: #fdd; padding: 12px; font: 13px var(--mono); z-index: 99; border-radius: 6px; }
 @media (max-height: 420px) {
+  .minimap { width: 96px; height: 96px; } .miniradio { top: calc(112px + var(--safe-t)); }
   .islot { aspect-ratio: auto; min-height: 46px; flex-direction: row; } .inv-detail { min-height: 0; } .panel h2 { font-size: 17px; }
   .panel { padding: 14px; } .menu { gap: 6px; } button { min-height: 40px; padding: 8px 14px; }
   .settings-grid { grid-template-columns: 1fr 1fr; }

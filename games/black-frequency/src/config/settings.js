@@ -1,9 +1,9 @@
 // Player settings with defaults, quality presets and persistence.
 export const QUALITY = {
-  low:    { pixelRatio: 0.6, lights: 3, rain: 300, drawDistance: 26, trees: 0.7 },
-  medium: { pixelRatio: 0.85, lights: 4, rain: 700, drawDistance: 32, trees: 1 },
-  high:   { pixelRatio: 1.0, lights: 6, rain: 1200, drawDistance: 40, trees: 1 },
-  ultra:  { pixelRatio: 1.5, lights: 8, rain: 2000, drawDistance: 48, trees: 1 },
+  low:    { pixelRatio: 0.6, lights: 3, rain: 300, drawDistance: 32, trees: 0.7 },
+  medium: { pixelRatio: 0.85, lights: 4, rain: 700, drawDistance: 40, trees: 1 },
+  high:   { pixelRatio: 1.0, lights: 6, rain: 1200, drawDistance: 46, trees: 1 },
+  ultra:  { pixelRatio: 1.5, lights: 8, rain: 2000, drawDistance: 54, trees: 1 },
 };
 
 export const DEFAULT_SETTINGS = {
@@ -27,6 +27,7 @@ export const DEFAULT_SETTINGS = {
   difficulty: 'normal',
   aiDebug: false,
   showFps: false,
+  minimap: true,
   leftHanded: false,
 };
 

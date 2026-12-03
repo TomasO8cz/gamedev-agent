@@ -27,17 +27,40 @@ npm run campaign     # full scripted playthrough, all 4 endings
 Copy the contents of `dist/pwa/` to a `docs/` folder or a `gh-pages` branch, enable Pages in the
 repository settings, and open `https://<user>.github.io/<repo>/`.
 
-## Store builds (Android / iOS) with Capacitor
+## Android APK (Capacitor) — included
 
-Requires a machine with Android Studio (Android) or macOS + Xcode (iOS).
+The repository contains a ready Capacitor 7 Android project in `android/` and a prebuilt debug APK
+at `dist/android/BlackFrequency-0.9.0.apk` (package `com.blackfrequency.game`, min Android 6.0 /
+API 23, target API 35, landscape, full-screen, screen kept awake).
+
+### Install on a phone
+
+1. Download `BlackFrequency-0.9.0.apk` to the phone.
+2. Open it; allow *Install unknown apps* for the browser / file manager when Android asks.
+3. Launch *Black Frequency*. Headphones recommended.
+
+The APK is signed with the Android **debug** key. It is fine for personal sideloading but cannot
+be uploaded to Google Play.
+
+### Rebuild
+
+Requirements: JDK 21, Android SDK (platform 35, build-tools 35), `ANDROID_HOME` set.
 
 ```bash
-npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
-npx cap init "Black Frequency" com.yourstudio.blackfrequency --web-dir dist/pwa
-npx cap add android && npx cap add ios
-npm run build && npx cap sync
-npx cap open android   # build a signed AAB in Android Studio
-npx cap open ios       # archive in Xcode
+npm install
+export ANDROID_HOME=$HOME/android-sdk
+npm run android            # web build -> cap sync -> gradlew assembleDebug
+# APK: android/app/build/outputs/apk/debug/app-debug.apk
+npm run android:icons      # re-render launcher icons from public/icon.svg
 ```
 
-Lock orientation to landscape in the native projects, and set the app icon from 512 px PNGs.
+### Google Play release
+
+1. Create an upload keystore (`keytool -genkey -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`) and **keep it private** (never commit it).
+2. Add a `signingConfigs.release` block in `android/app/build.gradle` reading the passwords from
+   environment variables, then run `./gradlew bundleRelease` to get an `.aab`.
+3. Bump `versionCode` / `versionName` for every upload.
+
+## iOS
+
+Requires macOS + Xcode: `npm install @capacitor/ios@7 && npx cap add ios && npx cap open ios`.

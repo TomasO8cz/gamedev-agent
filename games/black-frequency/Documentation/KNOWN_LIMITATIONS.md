@@ -4,12 +4,13 @@
 
 * **Not an Unreal Engine project.** Unreal Engine is not installed in this workspace (no editor,
   no Windows toolchain), so the prompts' UE5 C++ build could not be produced. The game is a
-  three.js web game. No `.uproject`, packaged Windows `.exe`, Android `.apk` or iOS build was
-  made here.
+  three.js web game. No `.uproject`, Windows `.exe` or iOS build was made here.
+* The Android APK is the web game inside a Capacitor WebView. It was built and its signature
+  verified, but it has **not been run on a device or emulator** here (no KVM in the container).
+  It is signed with the debug key (sideloading only, not Play Store).
 * **No console support is claimed.** PS5 / Xbox Series require licensed SDKs and dev kits; none
   were used. The input, save and settings layers are written to be portable, nothing more.
-* Android/iOS store builds need a wrapper (Capacitor) built on a machine with the Android SDK /
-  Xcode — see `BUILD_INSTRUCTIONS.md`.
+* iOS builds need macOS + Xcode — see `BUILD_INSTRUCTIONS.md`.
 
 ## Content and assets
 

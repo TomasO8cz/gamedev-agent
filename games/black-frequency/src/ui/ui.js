@@ -21,6 +21,7 @@ export class UI {
           <div class="meter m-stamina"><span>STAMINA</span><i></i></div>
           <div class="meter m-breath"><span>BREATH</span><i></i></div>
         </div>
+        <canvas class="minimap" aria-label="Map. Tap to enlarge."></canvas>
         <div class="miniradio" hidden><b class="mr-freq"></b><span class="mr-bars"></span></div>
         <button class="pausebtn focusable" data-act="pause" aria-label="Pause">II</button>
         <div class="toast"></div>
@@ -225,7 +226,7 @@ export class UI {
       ${range('resolutionScale', 'Resolution scale', 0.5, 1.5, 0.05, (v) => Math.round(v * 100) + '%')}
       ${select('fpsLimit', 'FPS limit', [[30, '30'], [60, '60'], [0, 'Unlimited (display refresh)']])}
       ${range('fov', 'Field of view', 55, 100, 1)}
-      ${range('brightness', 'Brightness', 0.5, 2, 0.05)}
+      ${range('brightness', 'Brightness', 0.5, 3, 0.05)}
       ${check('motionBlur', 'Motion blur')}
       ${check('filmGrain', 'Film grain')}
       ${range('headBob', 'Head bob', 0, 1, 0.05)}
@@ -247,6 +248,7 @@ export class UI {
       ${select('subtitleSize', 'Subtitle size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']])}
       <h3>Gameplay</h3>
       ${select('difficulty', 'Listener difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']])}
+      ${check('minimap', 'Minimap (tap it to enlarge)')}
       ${check('aiDebug', 'AI debug overlay')}
       ${check('showFps', 'Show FPS')}
       </div><div class="menu row"><button data-act="reset-settings">Reset to defaults</button><button data-act="back" autofocus>Done</button></div></div>`);

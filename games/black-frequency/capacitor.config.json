@@ -1,0 +1,6 @@
+{
+  "appId": "com.blackfrequency.game",
+  "appName": "Black Frequency",
+  "webDir": "dist/pwa",
+  "android": { "backgroundColor": "#050607" }
+}

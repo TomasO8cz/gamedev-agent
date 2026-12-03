@@ -33,6 +33,19 @@ Listener → choose.
 | Footstep noise radius | sprint 13 m, walk 6 m, slow walk 2.5 m, crouch 1.5 m (outdoor x0.8) |
 | Interaction range | 2.4 m line trace, 14° aim assist for touch |
 
+## Minimap
+
+Top-right, north-up, centred on the player; tap to enlarge to the whole zone. Cells are revealed
+only within 4 cells **and** in line of sight, and the explored state is saved per zone. Shows walls,
+doors (green open, amber closed, red locked/bolted), exits (blue), items (yellow) and points of
+interest (violet). The Listener is never shown. Can be turned off in Settings.
+
+## Visibility
+
+Version 0.9.0 raised overall lighting after playtest feedback that the game was too dark: soft
+ambient fill light, brighter sky light and fog, a wider and stronger flashlight, brighter lamps,
+longer draw distances, and a Brightness slider up to 300 %.
+
 ## Radio
 
 Range 60.0-110.0 MHz, 0.1 MHz steps. A signal is audible within ±0.35 MHz; holding it within

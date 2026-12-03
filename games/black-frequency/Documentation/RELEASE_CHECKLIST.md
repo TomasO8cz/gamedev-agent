@@ -8,7 +8,8 @@
 - [x] Touch, keyboard/mouse and gamepad input; menus navigable by all three
 - [x] Subtitles, subtitle size, brightness, head bob toggle, motion blur toggle, difficulty
 - [x] Unit, smoke and campaign tests pass (see `TESTING_PLAN.md`)
-- [x] No third-party assets bundled (three.js MIT only)
+- [x] No third-party assets bundled (three.js MIT, Capacitor MIT)
+- [x] Android project + debug APK; minimap; brightness pass
 
 ## Before a public release
 
@@ -20,7 +21,7 @@
 - [ ] Privacy policy (the game collects no data; still required by stores)
 - [ ] Age rating questionnaire (IARC) — horror themes, no gore
 - [ ] Store assets: icon 512 px, feature graphic, screenshots, trailer, description
-- [ ] Capacitor wrapper, signed builds, internal testing track (Play) / TestFlight (iOS)
+- [ ] Release keystore + signed AAB, internal testing track (Play) / TestFlight (iOS)
 - [ ] Accessibility pass: colour-blind check, photosensitivity warning for lightning/flicker
 - [ ] Remove or gate the `window.BF` debug API
 - [ ] Crash/error reporting (opt-in) if desired
