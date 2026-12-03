@@ -1,0 +1,19 @@
+{
+  "name": "black-frequency",
+  "version": "0.9.0",
+  "private": true,
+  "description": "BLACK FREQUENCY - first-person psychological horror for mobile web (touch, keyboard/mouse, gamepad).",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "smoke": "node tests/smoke/smoke.mjs",
+    "campaign": "node tests/smoke/campaign.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}
