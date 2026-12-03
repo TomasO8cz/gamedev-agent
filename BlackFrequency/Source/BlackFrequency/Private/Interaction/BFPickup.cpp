@@ -1,0 +1,76 @@
+#include "Interaction/BFPickup.h"
+
+#include "BlackFrequency.h"
+#include "Components/StaticMeshComponent.h"
+#include "Core/BFMessageSubsystem.h"
+#include "Engine/StaticMesh.h"
+#include "GameFramework/Pawn.h"
+#include "Interaction/BFInspectionComponent.h"
+#include "Inventory/BFInventoryComponent.h"
+#include "UObject/ConstructorHelpers.h"
+
+#define LOCTEXT_NAMESPACE "BFPickup"
+
+ABFPickup::ABFPickup()
+{
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	if (CubeMesh.Succeeded())
+	{
+		Mesh->SetStaticMesh(CubeMesh.Object);
+		Mesh->SetRelativeScale3D(FVector(0.10f, 0.065f, 0.015f)); // roughly cassette-sized placeholder
+	}
+	Mesh->SetMobility(EComponentMobility::Movable);
+}
+
+void ABFPickup::SetItem(const FBFItemData& NewItem, int32 NewQuantity)
+{
+	Item = NewItem;
+	Quantity = FMath::Max(1, NewQuantity);
+}
+
+FText ABFPickup::GetInteractionPrompt_Implementation(APawn* InteractingPawn) const
+{
+	return bInspectBeforeTaking
+		? FText::Format(LOCTEXT("Examine", "Examine {0}"), Item.DisplayName)
+		: FText::Format(LOCTEXT("Take", "Take {0}"), Item.DisplayName);
+}
+
+void ABFPickup::HandleInteract(APawn* InteractingPawn)
+{
+	UBFInspectionComponent* Inspection = InteractingPawn ? InteractingPawn->FindComponentByClass<UBFInspectionComponent>() : nullptr;
+	if (bInspectBeforeTaking && Inspection && Inspection->BeginInspection(this))
+	{
+		return; // OnInspectionFinished decides
+	}
+	TryTake(InteractingPawn);
+}
+
+void ABFPickup::OnInspectionFinished_Implementation(APawn* InspectingPawn, bool bTaken)
+{
+	if (bTaken)
+	{
+		TryTake(InspectingPawn);
+	}
+}
+
+bool ABFPickup::TryTake(APawn* InteractingPawn)
+{
+	UBFInventoryComponent* Inventory = InteractingPawn ? InteractingPawn->FindComponentByClass<UBFInventoryComponent>() : nullptr;
+	if (!Inventory)
+	{
+		UE_LOG(LogBFInteraction, Warning, TEXT("%s has no inventory; cannot take %s"), *GetNameSafe(InteractingPawn), *Item.ItemId.ToString());
+		return false;
+	}
+	if (!Inventory->AddItem(Item, Quantity))
+	{
+		UBFMessageSubsystem::Post(this, LOCTEXT("Full", "I can't carry any more."), 2.5f);
+		return false;
+	}
+
+	PlayOptionalSound(PickupSound);
+	UBFMessageSubsystem::Post(this, FText::Format(LOCTEXT("Taken", "Picked up: {0}"), Item.DisplayName), 2.5f);
+	Destroy();
+	return true;
+}
+
+#undef LOCTEXT_NAMESPACE
