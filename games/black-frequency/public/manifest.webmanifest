@@ -1,0 +1,11 @@
+{
+  "name": "Black Frequency",
+  "short_name": "Black Frequency",
+  "description": "First-person psychological horror. Something on the band knows your name.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#050607",
+  "theme_color": "#050607",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
