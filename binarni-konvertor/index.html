@@ -67,6 +67,26 @@ dialog::backdrop{background:rgba(8,12,30,.55)}
 .pt p{margin:0 0 8px}
 .pt code{font-family:"JetBrains Mono",monospace;background:var(--zone);padding:1px 5px;border-radius:4px}
 .ex{font:500 14px/1.6 "JetBrains Mono",monospace;background:var(--zone);border-radius:8px;padding:10px 12px;margin:6px 0 8px;overflow-x:auto;white-space:pre}
+.units{margin-top:32px;background:var(--zone);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.5vw,24px)}
+.units .sum{background:var(--bg);font-size:14px}
+.units h2{font:600 22px/1.2 "Space Grotesk",sans-serif;margin:0 0 4px}
+.units>p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.ug{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.ug label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.ug input,.ug select{width:100%;min-height:52px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Inter,sans-serif}
+.ug input{font:700 18px "JetBrains Mono",monospace}
+.ug input.bad{border-color:var(--err)}
+.sw{width:52px;height:52px;border-radius:50%;border:2px solid var(--cobInk);background:var(--bg);color:var(--cobInk);font:700 20px/1 Inter,sans-serif;cursor:pointer}
+.res{margin:18px 0 6px;font:700 clamp(24px,4vw,38px)/1.15 "Space Grotesk",sans-serif;overflow-wrap:anywhere}
+.res span{color:var(--on)}
+.mode{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px;font-size:14px;color:var(--mute)}
+.mode button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}
+.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:14px}
+.all button{display:flex;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px "JetBrains Mono",monospace;cursor:pointer;text-align:start}
+.all button b{color:var(--cobInk);white-space:nowrap}
+.all button.cur{border-color:var(--on)}
+@media(max-width:760px){.ug{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ug .v{grid-column:1/-1}.sw{display:none}}
 @media(max-width:760px){.fields{grid-template-columns:minmax(0,1fr)}.bits{justify-content:center}}
 @media(prefers-reduced-motion:reduce){.bit{transition:none}}
 </style>
@@ -125,6 +145,26 @@ dialog::backdrop{background:rgba(8,12,30,.55)}
       <p class="sum" id="sumHex"></p>
       <p class="note">Čísla jsou celá a nezáporná, nejvýše 64 bitů (do 18&nbsp;446&nbsp;744&nbsp;073&nbsp;709&nbsp;551&nbsp;615).</p>
     </section>
+
+    <section class="units" aria-labelledby="uT">
+      <h2 id="uT">Převod jednotek dat</h2>
+      <p>Bit, bajt, kB, MB, GB… Zvol jednotku, ze které a do které chceš převádět.</p>
+      <div class="ug">
+        <div class="v"><label for="uv">Hodnota</label><input id="uv" inputmode="decimal" autocomplete="off" value="1"></div>
+        <div><label for="uf">Z jednotky</label><select id="uf"></select></div>
+        <button class="sw" id="usw" aria-label="Prohodit jednotky" title="Prohodit">⇄</button>
+        <div><label for="ut">Do jednotky</label><select id="ut"></select></div>
+      </div>
+      <div class="msg" id="uv-m"></div>
+      <div class="res" id="ures" aria-live="polite"></div>
+      <p class="sum" id="usum"></p>
+      <div class="mode"><span>kB, MB, GB… počítat jako:</span>
+        <button id="m1000" aria-pressed="false">1 kB = 1000 B (SI)</button>
+        <button id="m1024" aria-pressed="true">1 kB = 1024 B (ve škole, Windows)</button>
+      </div>
+      <p class="note">Jednotky KiB, MiB, GiB, TiB jsou vždy po 1024. Malé „b“ = bit, velké „B“ = bajt (1 B = 8 b). Klikni na řádek níže a nastavíš ho jako cílovou jednotku.</p>
+      <div class="all" id="uall"></div>
+    </section>
   </div>
 </main>
 
@@ -155,6 +195,7 @@ CA₁₆      = 12·16 + 10·1 = 202</div>
  25 : 2 =  12 zb. 1      1 : 2 = 0 zb. 1
 → odspodu: 11001010</div>
         <p><strong>Mezi binární a šestnáctkovou</strong> je to nejsnazší: 16 = 2⁴, takže každá šestnáctková číslice odpovídá přesně čtyřem bitům (<code>1100</code> = C, <code>1010</code> = A). Proto jsou bity na desce nahoře seskupené po čtyřech.</p>
+        <p><strong>Jednotky dat:</strong> 8 bitů tvoří 1 bajt (B). Větší jednotky se násobí po 1024 (= 2¹⁰, protože počítač počítá ve dvojkové soustavě) nebo podle norem SI po 1000: <code>1 kB = 1024 B</code>, <code>1 MB = 1024 kB</code>, <code>1 GB = 1024 MB</code>. Aby se to nepletlo, zavedla se pro „počítačovou“ variantu jména KiB, MiB, GiB. Proto má „500GB“ disk ve Windows jen asi 465 GB.</p>
       </div>
     </article>
     <article class="pt">
@@ -254,6 +295,47 @@ $('closeBtn').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
 render();
+
+const U = [
+  ['b','bit (b)',0,1,'si'],['B','bajt (B)',0,8,'si'],
+  ['kb','kilobit (kb)',1,1,'si'],['Mb','megabit (Mb)',2,1,'si'],['Gb','gigabit (Gb)',3,1,'si'],
+  ['kB','kilobajt (kB)',1,8,'si'],['MB','megabajt (MB)',2,8,'si'],['GB','gigabajt (GB)',3,8,'si'],['TB','terabajt (TB)',4,8,'si'],['PB','petabajt (PB)',5,8,'si'],
+  ['KiB','kibibajt (KiB)',1,8,'iec'],['MiB','mebibajt (MiB)',2,8,'iec'],['GiB','gibibajt (GiB)',3,8,'iec'],['TiB','tebibajt (TiB)',4,8,'iec']
+];
+const uv = $('uv'), uf = $('uf'), ut = $('ut');
+let siBase = 1024;
+try { const st = JSON.parse(localStorage.getItem('bk-units') || 'null'); if (st) { uv.value = st.v; siBase = st.m; } } catch (e) {}
+const opts = U.map(u => `<option value="${u[0]}">${u[1]}</option>`).join('');
+uf.innerHTML = opts; ut.innerHTML = opts; uf.value = 'GB'; ut.value = 'MB';
+try { const st = JSON.parse(localStorage.getItem('bk-units') || 'null'); if (st) { uf.value = st.f; ut.value = st.t; } } catch (e) {}
+const unit = id => U.find(u => u[0] === id);
+const bits = u => u[3] * (u[4] === 'iec' ? 1024 : siBase) ** u[2];
+const nf = x => (Math.abs(x) >= 1e21 || (x !== 0 && Math.abs(x) < 1e-12))
+  ? x.toExponential(6).replace(/\.?0+e/, 'e').replace('.', ',').replace(/e\+?/, ' × 10^')
+  : x.toLocaleString('cs-CZ', {maximumSignificantDigits: 12}).replace(/\s/g, ' ');
+
+function urender() {
+  $('m1000').setAttribute('aria-pressed', siBase === 1000);
+  $('m1024').setAttribute('aria-pressed', siBase === 1024);
+  const raw = uv.value.trim().replace(/\s/g, '').replace(',', '.'), m = $('uv-m');
+  const f = unit(uf.value), t = unit(ut.value);
+  if (!/^\d*\.?\d+$|^\d+\.$/.test(raw)) {
+    uv.classList.add('bad'); m.textContent = raw ? 'Zadej nezáporné číslo, např. 1,5.' : '';
+    $('ures').textContent = ''; $('usum').textContent = ''; $('uall').innerHTML = ''; return;
+  }
+  uv.classList.remove('bad'); m.textContent = '';
+  const v = parseFloat(raw), b = v * bits(f), r = b / bits(t), ratio = bits(f) / bits(t);
+  $('ures').innerHTML = `${nf(v)} ${f[0]} = <span>${nf(r)} ${t[0]}</span>`;
+  $('usum').textContent = `1 ${f[0]} = ${nf(ratio)} ${t[0]}  →  ${nf(v)} × ${nf(ratio)} = ${nf(r)} ${t[0]}   (${nf(v)} ${f[0]} = ${nf(b)} bitů)`;
+  $('uall').innerHTML = U.map(u => `<button data-u="${u[0]}" class="${u[0] === t[0] ? 'cur' : ''}"><span>${nf(b / bits(u))}</span><b>${u[0]}</b></button>`).join('');
+  try { localStorage.setItem('bk-units', JSON.stringify({v: uv.value, f: uf.value, t: ut.value, m: siBase})); } catch (e) {}
+}
+uv.addEventListener('input', urender); uf.addEventListener('change', urender); ut.addEventListener('change', urender);
+$('usw').addEventListener('click', () => { const x = uf.value; uf.value = ut.value; ut.value = x; urender(); });
+$('m1000').addEventListener('click', () => { siBase = 1000; urender(); });
+$('m1024').addEventListener('click', () => { siBase = 1024; urender(); });
+$('uall').addEventListener('click', e => { const bt = e.target.closest('button'); if (bt) { ut.value = bt.dataset.u; urender(); } });
+urender();
 }
 </script>
 </body>
