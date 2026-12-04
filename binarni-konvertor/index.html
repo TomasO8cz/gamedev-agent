@@ -25,6 +25,11 @@ header{background:var(--cob);color:#fff}
 header .wrap{display:flex;align-items:center;gap:16px;padding:18px 0}
 h1{font:700 clamp(28px,4.5vw,44px)/1.05 "Space Grotesk",sans-serif;margin:0;text-wrap:balance;flex:1}
 header p{margin:4px 0 0;color:#d6e0ff;font-size:15px}
+.modes{flex:none;display:flex;padding:4px;border-radius:26px;background:rgba(255,255,255,.16);gap:2px}
+.modes button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:transparent;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.modes button[aria-selected=true]{background:#fff;color:#1240e0}
+.units{margin-top:0}
+@media(max-width:600px){header .wrap{flex-wrap:wrap}header .wrap>div:first-child{flex-basis:calc(100% - 64px)}.modes{order:3;flex:1 1 100%}.modes button{flex:1}}
 .help{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;font:700 24px/1 "Space Grotesk",sans-serif;cursor:pointer}
 .help:hover{background:#fff;color:var(--cob)}
 button:focus-visible,input:focus-visible,.bit:focus-visible{outline:3px solid var(--on);outline-offset:2px}
@@ -96,7 +101,11 @@ dialog::backdrop{background:rgba(8,12,30,.55)}
   <div class="wrap">
     <div style="flex:1">
       <h1>Binární konvertor</h1>
-      <p>Převod mezi desítkovou (0–9), šestnáctkovou (0–F) a binární (0–1) soustavou</p>
+      <p>Číselné soustavy 0–9 · 0–F · 0–1 a jednotky dat</p>
+    </div>
+    <div class="modes" role="tablist" aria-label="Režim">
+      <button role="tab" id="tNum" aria-selected="true">Soustavy</button>
+      <button role="tab" id="tUnit" aria-selected="false">Jednotky</button>
     </div>
     <button class="help" id="helpBtn" aria-label="Vysvětlení: co to je, jak to funguje, proč to vzniklo" title="Vysvětlení">?</button>
   </div>
@@ -104,6 +113,7 @@ dialog::backdrop{background:rgba(8,12,30,.55)}
 
 <main class="band">
   <div class="wrap">
+    <div id="pNum">
     <section class="board" aria-label="Bity čísla">
       <h2>Klikni na bit a přepni ho</h2>
       <div class="bits" id="bits"></div>
@@ -146,7 +156,8 @@ dialog::backdrop{background:rgba(8,12,30,.55)}
       <p class="note">Čísla jsou celá a nezáporná, nejvýše 64 bitů (do 18&nbsp;446&nbsp;744&nbsp;073&nbsp;709&nbsp;551&nbsp;615).</p>
     </section>
 
-    <section class="units" aria-labelledby="uT">
+    </div>
+    <section class="units" id="pUnit" hidden aria-labelledby="uT">
       <h2 id="uT">Převod jednotek dat</h2>
       <p>Bit, bajt, kB, MB, GB… Zvol jednotku, ze které a do které chceš převádět.</p>
       <div class="ug">
@@ -295,6 +306,21 @@ $('closeBtn').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
 render();
+
+const modeBtns = {num: $('tNum'), unit: $('tUnit')};
+function setMode(m, push) {
+  $('pNum').hidden = m !== 'num'; $('pUnit').hidden = m !== 'unit';
+  for (const k in modeBtns) modeBtns[k].setAttribute('aria-selected', k === m);
+  if (push) { try { history.replaceState(null, '', m === 'unit' ? '#jednotky' : '#soustavy'); } catch (e) { location.hash = m === 'unit' ? 'jednotky' : 'soustavy'; } }
+  try { localStorage.setItem('bk-mode', m); } catch (e) {}
+}
+modeBtns.num.addEventListener('click', () => setMode('num', true));
+modeBtns.unit.addEventListener('click', () => setMode('unit', true));
+const fromHash = () => location.hash === '#jednotky' ? 'unit' : location.hash === '#soustavy' ? 'num' : null;
+window.addEventListener('hashchange', () => { const m = fromHash(); if (m) setMode(m); });
+let startMode = fromHash();
+if (!startMode) { try { startMode = localStorage.getItem('bk-mode'); } catch (e) {} }
+setMode(startMode === 'unit' ? 'unit' : 'num');
 
 const U = [
   ['b','bit (b)',0,1,'si'],['B','bajt (B)',0,8,'si'],
