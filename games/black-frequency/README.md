@@ -4,7 +4,7 @@ First-person psychological horror for phones and browsers. You are the relief op
 remote transmission station Kestrel-9. The radio is your only tool — and something on the band
 is listening back.
 
-* **Android:** install `dist/android/BlackFrequency-0.9.1.apk` (allow unknown apps).
+* **Android:** install `dist/android/BlackFrequency-0.9.2.apk` (allow unknown apps).
 * **Browser:** open `dist/black-frequency.html` in Chrome / Safari on your phone (landscape,
   headphones). No install, no downloads, works offline.
 * **Controls (touch):** left side = move stick, right side = drag to look, buttons for

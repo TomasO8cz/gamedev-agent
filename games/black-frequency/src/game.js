@@ -17,7 +17,7 @@ import { Flashlight } from './inventory/flashlight.js';
 import { RadioModel } from './radio/radioModel.js';
 import { SIGNALS, conditionMet } from './radio/signals.js';
 import { Story } from './story/story.js';
-import { CHAPTERS, DOCUMENTS, ENDINGS } from './story/campaign.js';
+import { CHAPTERS, DOCUMENTS, ENDINGS, NOTES } from './story/campaign.js';
 import { HorrorDirector } from './director/director.js';
 import { ListenerBrain } from './enemy/listenerBrain.js';
 import { DIFFICULTY } from './enemy/difficulty.js';
@@ -588,6 +588,7 @@ export class Game {
         if (!this.meets(o.requires)) {
           let msg = o.msg || 'It will not open.';
           if (o.requires?.item && !this.has(o.requires.item) && this.meets({ ...o.requires, item: null })) msg += ` (Requires: ${ITEMS[o.requires.item].name})`;
+          else if (o.requires?.item && this.has(o.requires.item) && o.requires.chapterMin && s.chapter < o.requires.chapterMin) msg = o.earlyMsg || 'You have the key, but something tells you your work here is not finished yet. Check your journal.';
           this.ui.toast(msg); this.audio.play('door_locked', pos); return;
         }
         this.transition(o); return;
@@ -786,7 +787,8 @@ export class Game {
   }
   onDiscover(sig) {
     this.story.set(sig.flag);
-    this.ui.toast(`Recorded transmission: ${sig.freq.toFixed(1)} MHz`);
+    const note = NOTES.find((n) => n.announce === sig.flag);
+    this.ui.toast(`Recorded transmission: ${sig.freq.toFixed(1)} MHz` + (note ? ' · Journal updated' : ''));
     this.audio.play('unlock');
     const lines = this.radio.linesFor(sig, this.story, this.zoneId);
     this.playLines(lines);

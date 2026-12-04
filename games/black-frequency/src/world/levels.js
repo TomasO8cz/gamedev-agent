@@ -63,7 +63,8 @@ export const ZONES = {
       { id: 'door_work', type: 'door', x: 22, z: 9, lockable: true },
       { id: 'door_main', type: 'door', x: 14, z: 13, lockable: true, exterior: true },
       { id: 'gate_forest', type: 'transition', x: 14, z: 19, model: 'gate', to: 'forest', spawn: 'from_station',
-        requires: { item: 'gate_key', chapterMin: 3 }, msg: 'The forest gate is chained shut.', label: 'Open the gate' },
+        requires: { item: 'gate_key', chapterMin: 3 }, msg: 'The forest gate is chained shut.', label: 'Open the gate',
+        earlyMsg: 'You have the gate key, but you are not done at the station. Check your journal objectives first.' },
 
       { id: 'console', type: 'console', x: 6, z: 3, facing: S },
       { id: 'ctrl_desk', type: 'prop', model: 'desk', x: 8, z: 3, facing: S, blocking: true },

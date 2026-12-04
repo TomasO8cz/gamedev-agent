@@ -40,6 +40,14 @@ only within 4 cells **and** in line of sight, and the explored state is saved pe
 doors (green open, amber closed, red locked/bolted), exits (blue), items (yellow) and points of
 interest (violet). The Listener is never shown. Can be turned off in Settings.
 
+## Journal notes
+
+The Objectives tab lists **Notes**: clues written down automatically (data in `NOTES`,
+`story/campaign.js`). Reading Hale's torn page adds a hint to listen on 96.3 at the console;
+recording the numbers station writes the cabinet code 3108; taking the gate key notes where the
+gate is and that it opens in Chapter 3. Notes grey out once used. Trying the gate with the key
+before Chapter 3 now explains why it stays shut.
+
 ## Visibility
 
 Version 0.9.0 raised overall lighting after playtest feedback that the game was too dark: soft

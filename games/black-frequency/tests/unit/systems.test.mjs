@@ -132,3 +132,19 @@ test('a full battery lasts at least 3 minutes even at the brightest level', asyn
   assert.ok(100 / DRAIN_PER_SEC[3] >= 180, 'level 3 battery life');
   assert.ok(100 / DRAIN_PER_SEC[1] >= 540, 'level 1 battery life');
 });
+
+test('journal notes: hint after Hale\'s page, code after the numbers station, done after the cabinet', async () => {
+  const { visibleNotes } = await import('../../src/story/campaign.js');
+  const flags = new Set();
+  const story = { has: (f) => flags.has(f) };
+  assert.equal(visibleNotes(story).length, 0);
+  flags.add('read_doc_hale_2');
+  assert.deepEqual(visibleNotes(story).map((n) => n.id), ['code_hint']);
+  flags.add('sig_numbers');
+  const notes = visibleNotes(story);
+  assert.deepEqual(notes.map((n) => n.id), ['cabinet_code']);
+  assert.match(notes[0].text, /3108/);
+  assert.equal(notes[0].isDone, false);
+  flags.add('cabinet_open');
+  assert.equal(visibleNotes(story)[0].isDone, true);
+});

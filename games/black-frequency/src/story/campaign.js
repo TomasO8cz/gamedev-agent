@@ -150,6 +150,22 @@ export const ENDINGS = {
   },
 };
 
+// Journal notes: clues the player has learned, written down automatically.
+// A note shows when all `has` flags are set and none of `not`; `done` greys it out.
+export const NOTES = [
+  { id: 'code_hint', has: ['read_doc_hale_2'], not: ['sig_numbers', 'cabinet_open'],
+    text: 'Hale: the archive cabinet uses the four digits read out on 96.3 MHz. Listen on the station radio console (needs power).' },
+  { id: 'cabinet_code', has: ['sig_numbers'], done: 'cabinet_open', announce: 'sig_numbers',
+    text: 'Archive cabinet code: 3108 (numbers station, 96.3 MHz).' },
+  { id: 'gate_key', has: ['got_gate_key'], done: 'entered_forest',
+    text: 'Gate key: opens the forest gate at the south end of the yard, once your work at the station console is done (Chapter 3).' },
+];
+
+export function visibleNotes(story) {
+  return NOTES.filter((n) => n.has.every((f) => story.has(f)) && !(n.not || []).some((f) => story.has(f)))
+    .map((n) => ({ ...n, isDone: !!(n.done && story.has(n.done)) }));
+}
+
 export const DOCUMENTS = {
   doc_hale_1: {
     title: 'Note on the hall table', author: 'D. Hale',

@@ -1,5 +1,5 @@
 import { ITEMS } from '../inventory/items.js';
-import { DOCUMENTS } from '../story/campaign.js';
+import { DOCUMENTS, visibleNotes } from '../story/campaign.js';
 import { SIGNALS, FREQ_MIN, FREQ_MAX } from '../radio/signals.js';
 import { QUALITY } from '../config/settings.js';
 
@@ -379,6 +379,8 @@ export class UI {
     let body = '';
     if (tab === 'objectives') {
       body = `<h3>Chapter ${g.story.chapter}: ${esc(g.story.chapterDef.title)}</h3><ul class="objs">${g.story.visibleObjectives().map((o) => `<li class="${o.done ? 'done' : ''}">${esc(o.text)}</li>`).join('')}</ul>`;
+      const notes = visibleNotes(g.story);
+      if (notes.length) body += `<h3>Notes</h3><ul class="objs notes">${notes.map((n) => `<li class="${n.isDone ? 'done' : ''}">${esc(n.text)}</li>`).join('')}</ul>`;
     } else if (tab === 'documents') {
       const read = Object.keys(DOCUMENTS).filter((id) => g.story.has('read_' + id));
       body = read.length ? `<div class="menu">${read.map((id) => `<button data-act="doc" data-id="${id}">${esc(DOCUMENTS[id].title)}</button>`).join('')}</div>` : '<p class="muted">No documents yet.</p>';
