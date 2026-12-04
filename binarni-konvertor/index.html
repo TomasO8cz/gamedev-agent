@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binární konvertor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* VOICE: exact, friendly engineering datasheet for a classroom tool
+   IDEA: a register panel — row of bit switches with nibble labels, like a CPU datasheet diagram
+   PICTURE: the live bit board, clickable, each nibble reading out its hex digit
+   COLOUR and TYPE: cobalt strip, white field, pale zones, orange accent for set bits; Space Grotesk + Inter + JetBrains Mono digits
+   LAYOUT: title strip with ? at top right, bit board, three synced fields, then the worked sum */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0d1020,#e8ecff);--mute:light-dark(#566079,#9aa5c7);
+  --zone:light-dark(#eef2ff,#141a33);--line:light-dark(#cfd8fb,#2a3460);--cob:#1240e0;--cobInk:light-dark(#1240e0,#8ea6ff);
+  --on:#ff5a1f;--onInk:#fff;--off:light-dark(#ffffff,#0f1428);--err:light-dark(#c0262d,#ff8a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--cob);color:#fff}
+header .wrap{display:flex;align-items:center;gap:16px;padding:18px 0}
+h1{font:700 clamp(28px,4.5vw,44px)/1.05 "Space Grotesk",sans-serif;margin:0;text-wrap:balance;flex:1}
+header p{margin:4px 0 0;color:#d6e0ff;font-size:15px}
+.help{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;font:700 24px/1 "Space Grotesk",sans-serif;cursor:pointer}
+.help:hover{background:#fff;color:var(--cob)}
+button:focus-visible,input:focus-visible,.bit:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.board{background:var(--zone);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.5vw,24px)}
+.board h2,.fields h2,.how h2{font:600 18px/1.2 "Space Grotesk",sans-serif;margin:0 0 12px}
+.bits{display:flex;flex-wrap:wrap;gap:14px 18px;justify-content:flex-end}
+.nib{display:grid;grid-template-columns:repeat(4,auto);gap:6px;text-align:center}
+.pw{font:500 11px/1 "JetBrains Mono",monospace;color:var(--mute);height:14px;overflow:hidden;white-space:nowrap}
+.bit{width:clamp(28px,4.2vw,52px);height:clamp(42px,6vw,64px);border-radius:8px;border:2px solid var(--line);background:var(--off);color:var(--ink);font:700 clamp(20px,3vw,28px)/1 "JetBrains Mono",monospace;cursor:pointer;transition:background .15s,transform .15s;box-shadow:0 3px 0 var(--line)}
+.bit.on{background:var(--on);border-color:var(--on);color:var(--onInk);box-shadow:0 3px 0 #b23a0c}
+.bit:active{transform:translateY(2px)}
+.hx{grid-column:1/-1;border-top:2px solid var(--cobInk);padding-top:6px;font:700 20px/1 "JetBrains Mono",monospace;color:var(--cobInk)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+.tools span{color:var(--mute);font-size:14px;margin-right:4px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--cobInk)}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.f label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;margin-bottom:6px}
+.f label small{font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+.row{display:flex;gap:6px}
+.f input{flex:1;width:100%;min-height:52px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 18px "JetBrains Mono",monospace}
+.f input:focus{border-color:var(--cob)}
+.f input.bad{border-color:var(--err)}
+.cp{flex:none;width:52px;border-radius:10px;border:2px solid var(--line);background:var(--zone);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.msg{min-height:20px;font-size:13px;color:var(--err);margin-top:4px}
+.how{margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
+.sum{font:500 16px/1.7 "JetBrains Mono",monospace;overflow-wrap:anywhere;background:var(--zone);padding:12px 14px;border-radius:10px;margin:0 0 10px}
+.sum b{color:var(--on)}
+.note{color:var(--mute);font-size:14px;margin:0}
+dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(8,12,30,.55)}
+.dh{position:sticky;top:0;display:flex;align-items:center;gap:12px;background:var(--cob);color:#fff;padding:16px 20px}
+.dh h2{flex:1;margin:0;font:700 24px/1.1 "Space Grotesk",sans-serif}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;font:700 20px/1 Inter,sans-serif;cursor:pointer}
+.db{padding:8px 22px 22px}
+.pt{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.pt:last-child{border-bottom:0}
+.n{width:44px;height:44px;border-radius:50%;border:2px solid var(--on);color:var(--on);display:grid;place-items:center;font:700 20px "Space Grotesk",sans-serif}
+.pt h3{margin:6px 0 6px;font:600 20px/1.2 "Space Grotesk",sans-serif}
+.pt p{margin:0 0 8px}
+.pt code{font-family:"JetBrains Mono",monospace;background:var(--zone);padding:1px 5px;border-radius:4px}
+.ex{font:500 14px/1.6 "JetBrains Mono",monospace;background:var(--zone);border-radius:8px;padding:10px 12px;margin:6px 0 8px;overflow-x:auto;white-space:pre}
+@media(max-width:760px){.fields{grid-template-columns:minmax(0,1fr)}.bits{justify-content:center}}
+@media(prefers-reduced-motion:reduce){.bit{transition:none}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-block:0">
+  <div class="wrap">
+    <div style="flex:1">
+      <h1>Binární konvertor</h1>
+      <p>Převod mezi desítkovou (0–9), šestnáctkovou (0–F) a binární (0–1) soustavou</p>
+    </div>
+    <button class="help" id="helpBtn" aria-label="Vysvětlení: co to je, jak to funguje, proč to vzniklo" title="Vysvětlení">?</button>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section class="board" aria-label="Bity čísla">
+      <h2>Klikni na bit a přepni ho</h2>
+      <div class="bits" id="bits"></div>
+      <div class="tools">
+        <span>Příklady:</span>
+        <button class="chip" data-v="0">0</button>
+        <button class="chip" data-v="10">10</button>
+        <button class="chip" data-v="42">42</button>
+        <button class="chip" data-v="202">202</button>
+        <button class="chip" data-v="255">255</button>
+        <button class="chip" data-v="4096">4096</button>
+        <button class="chip" data-v="65535">65535</button>
+        <button class="chip" id="shl" title="Posun doleva = ×2">« ×2</button>
+        <button class="chip" id="shr" title="Posun doprava = ÷2">÷2 »</button>
+      </div>
+    </section>
+
+    <section class="fields" aria-label="Zápisy čísla">
+      <div class="f">
+        <label for="dec">Desítková <small>základ 10 · 0–9</small></label>
+        <div class="row"><input id="dec" inputmode="numeric" autocomplete="off" spellcheck="false"><button class="cp" data-for="dec">Kopír.</button></div>
+        <div class="msg" id="dec-m"></div>
+      </div>
+      <div class="f">
+        <label for="hex">Šestnáctková <small>základ 16 · 0–F</small></label>
+        <div class="row"><input id="hex" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="cp" data-for="hex">Kopír.</button></div>
+        <div class="msg" id="hex-m"></div>
+      </div>
+      <div class="f">
+        <label for="bin">Binární <small>základ 2 · 0–1</small></label>
+        <div class="row"><input id="bin" inputmode="numeric" autocomplete="off" spellcheck="false"><button class="cp" data-for="bin">Kopír.</button></div>
+        <div class="msg" id="bin-m"></div>
+      </div>
+    </section>
+
+    <section class="how">
+      <h2>Jak se to spočítalo</h2>
+      <p class="sum" id="sumBin"></p>
+      <p class="sum" id="sumHex"></p>
+      <p class="note">Čísla jsou celá a nezáporná, nejvýše 64 bitů (do 18&nbsp;446&nbsp;744&nbsp;073&nbsp;709&nbsp;551&nbsp;615).</p>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <div class="dh"><h2 id="dlgT">Vysvětlení</h2><button class="x" id="closeBtn" aria-label="Zavřít">✕</button></div>
+  <div class="db">
+    <article class="pt">
+      <div class="n">1</div>
+      <div>
+        <h3>Co to je</h3>
+        <p>Binární konvertor je nástroj, který jedno a totéž číslo zapíše ve třech <strong>číselných soustavách</strong>:</p>
+        <p><strong>desítkové</strong> (číslice 0–9), kterou používáme běžně, <strong>šestnáctkové</strong> neboli hexadecimální (0–9 a písmena A–F, kde A = 10 … F = 15) a <strong>binární</strong> neboli dvojkové (jen 0 a 1).</p>
+        <p>Hodnota čísla se nemění – mění se jen způsob zápisu. Například <code>202</code> = <code>CA</code> = <code>11001010</code>.</p>
+      </div>
+    </article>
+    <article class="pt">
+      <div class="n">2</div>
+      <div>
+        <h3>Jak to funguje</h3>
+        <p>Všechny tři soustavy jsou <strong>poziční</strong>: každé místo v čísle má váhu, která je mocninou základu (10, 16 nebo 2). Hodnotu dostaneme tak, že číslice vynásobíme vahami a sečteme:</p>
+<div class="ex">11001010₂ = 1·128 + 1·64 + 0·32 + 0·16
+          + 1·8 + 0·4 + 1·2 + 0·1 = 202
+CA₁₆      = 12·16 + 10·1 = 202</div>
+        <p><strong>Z desítkové do jiné soustavy</strong> se číslo opakovaně dělí základem a zbytky se čtou odzadu:</p>
+<div class="ex">202 : 2 = 101 zb. 0     12 : 2 = 6 zb. 0
+101 : 2 =  50 zb. 1      6 : 2 = 3 zb. 0
+ 50 : 2 =  25 zb. 0      3 : 2 = 1 zb. 1
+ 25 : 2 =  12 zb. 1      1 : 2 = 0 zb. 1
+→ odspodu: 11001010</div>
+        <p><strong>Mezi binární a šestnáctkovou</strong> je to nejsnazší: 16 = 2⁴, takže každá šestnáctková číslice odpovídá přesně čtyřem bitům (<code>1100</code> = C, <code>1010</code> = A). Proto jsou bity na desce nahoře seskupené po čtyřech.</p>
+      </div>
+    </article>
+    <article class="pt">
+      <div class="n">3</div>
+      <div>
+        <h3>Proč to vzniklo</h3>
+        <p><strong>Desítková</strong> soustava vznikla nejspíš proto, že máme deset prstů – lidé na nich odjakživa počítali.</p>
+        <p><strong>Binární</strong> soustavu popsal G. W. Leibniz už roku 1703. Prakticky se prosadila s počítači: elektronický obvod nejspolehlivěji rozliší jen dva stavy – proud teče / neteče, zapnuto / vypnuto. George Boole k tomu dodal logickou algebru (1854) a Claude Shannon roku 1937 ukázal, že se dá postavit z elektrických spínačů. Každý údaj v počítači – text, obrázek, zvuk – je proto uložen jako nuly a jedničky.</p>
+        <p><strong>Šestnáctková</strong> soustava vznikla jako zkratka pro lidi: dlouhé řady nul a jedniček se špatně čtou i přepisují. Jeden bajt (8 bitů) se dá zapsat dvěma šestnáctkovými číslicemi, např. <code>11111111</code> = <code>FF</code>. Proto ji programátoři používají pro barvy (<code>#FF5A1F</code>), adresy v paměti nebo kódy znaků.</p>
+        <p>Konvertor tedy spojuje svět lidí (desítky), svět počítačů (dvojky) a jejich praktický most (šestnáctky).</p>
+      </div>
+    </article>
+  </div>
+</dialog>
+
+<script>
+{
+const MAX = (1n << 64n) - 1n;
+const $ = id => document.getElementById(id);
+const bitsEl = $('bits'), dec = $('dec'), hex = $('hex'), bin = $('bin'), dlg = $('dlg');
+const rules = {
+  dec: {re: /^[0-9]+$/, base: 10n, pre: '', bad: 'Desítková soustava: jen číslice 0–9.'},
+  hex: {re: /^[0-9A-F]+$/i, base: 16n, pre: '0x', bad: 'Šestnáctková soustava: jen 0–9 a A–F.'},
+  bin: {re: /^[01]+$/, base: 2n, pre: '0b', bad: 'Binární soustava: jen 0 a 1.'}
+};
+let val = 202n;
+try { const s = localStorage.getItem('bk-val'); if (s && /^\d+$/.test(s)) val = BigInt(s); } catch (e) {}
+
+const sup = n => String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+const fmt = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+
+function render(skip) {
+  const b = val.toString(2);
+  const width = Math.max(8, Math.ceil(b.length / 4) * 4);
+  const padded = b.padStart(width, '0');
+  let html = '';
+  for (let g = 0; g < width; g += 4) {
+    const nib = padded.slice(g, g + 4);
+    html += '<div class="nib">';
+    for (let i = 0; i < 4; i++) {
+      const pos = width - 1 - (g + i);
+      html += `<div class="pw">${pos < 11 ? 2 ** pos : '2' + sup(pos)}</div>`;
+    }
+    for (let i = 0; i < 4; i++) {
+      const pos = width - 1 - (g + i), on = nib[i] === '1';
+      html += `<button class="bit${on ? ' on' : ''}" data-p="${pos}" aria-pressed="${on}" aria-label="bit ${pos}, hodnota ${on ? 1 : 0}">${nib[i]}</button>`;
+    }
+    html += `<div class="hx">${parseInt(nib, 2).toString(16).toUpperCase()}</div></div>`;
+  }
+  bitsEl.innerHTML = html;
+  if (skip !== 'dec') dec.value = val.toString(10);
+  if (skip !== 'hex') hex.value = val.toString(16).toUpperCase();
+  if (skip !== 'bin') bin.value = b;
+  const terms = [];
+  for (let i = b.length - 1; i >= 0; i--) if (b[b.length - 1 - i] === '1') terms.push(fmt(1n << BigInt(i)));
+  $('sumBin').innerHTML = `<b>${b}</b>₂ = ${terms.length ? terms.join(' + ') : '0'} = <b>${fmt(val)}</b>₁₀`;
+  const h = val.toString(16).toUpperCase();
+  const ht = h.split('').map((c, i) => `${c}(${parseInt(c, 16)})·16${sup(h.length - 1 - i)}`);
+  $('sumHex').innerHTML = `<b>${h}</b>₁₆ = ${ht.join(' + ')} = <b>${fmt(val)}</b>₁₀`;
+  try { localStorage.setItem('bk-val', val.toString()); } catch (e) {}
+}
+
+function setVal(v, skip) { val = v; for (const k in rules) { $(k).classList.remove('bad'); $(k + '-m').textContent = ''; } render(skip); }
+
+for (const k in rules) {
+  const el = $(k), r = rules[k];
+  el.addEventListener('input', () => {
+    let s = el.value.trim().replace(/[\s_]/g, '');
+    if (r.pre && s.toLowerCase().startsWith(r.pre)) s = s.slice(2);
+    const m = $(k + '-m');
+    if (s === '') { el.classList.remove('bad'); m.textContent = ''; return; }
+    if (!r.re.test(s)) { el.classList.add('bad'); m.textContent = r.bad; return; }
+    let v = 0n; for (const c of s.toLowerCase()) v = v * r.base + BigInt(parseInt(c, 16));
+    if (v > MAX) { el.classList.add('bad'); m.textContent = 'Číslo je větší než 64 bitů.'; return; }
+    setVal(v, k);
+  });
+  el.addEventListener('blur', () => { if (!el.classList.contains('bad')) render(); });
+}
+
+bitsEl.addEventListener('click', e => {
+  const t = e.target.closest('.bit'); if (!t) return;
+  const p = t.dataset.p;
+  setVal(val ^ (1n << BigInt(p)));
+  const again = bitsEl.querySelector(`[data-p="${p}"]`); if (again) again.focus();
+});
+document.querySelectorAll('.chip[data-v]').forEach(c => c.addEventListener('click', () => setVal(BigInt(c.dataset.v))));
+$('shl').addEventListener('click', () => setVal((val << 1n) & MAX));
+$('shr').addEventListener('click', () => setVal(val >> 1n));
+document.querySelectorAll('.cp').forEach(c => c.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($(c.dataset.for).value); c.textContent = '✓'; }
+  catch (e) { $(c.dataset.for).select(); c.textContent = 'Ctrl+C'; }
+  setTimeout(() => c.textContent = 'Kopír.', 1400);
+}));
+
+$('helpBtn').addEventListener('click', () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+$('closeBtn').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+render();
+}
+</script>
+</body>
+</html>
