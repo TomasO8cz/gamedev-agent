@@ -18,16 +18,16 @@ A milestone counts as done only when its test has passed on a built image
 
 ## Size budget (installed, without swap or user data)
 
-Measured after every release build with `/usr/libexec/claude-os/size-report`.
+Measured after every release build with `/usr/libexec/claude-os/size-report`. Component sizes for 0.9.0 are the installed sizes of the packages each component adds to the 0.3.0 desktop image (without Recommends).
 
 | Component | Budget | Measured |
 |---|---|---|
 | Base system (kernel, firmware, tools) | 2.5 GB | **2.0 GB** (0.2.0, minimal profile, after `apt-get update`) |
 | Desktop environment (Plasma 6, Wayland, Qt 6) | 5 GB | **2.3 GB** (0.3.0: desktop image 4.29 GB minus base 2.01 GB) |
-| Essential applications (incl. browser, CLAUDE apps) | 3 GB | — |
-| Gaming components (Steam runtime bootstrap, 32‑bit libs, Vulkan) | 4 GB | — |
-| NVIDIA driver (only when an NVIDIA GPU is present) | 1.5 GB | — |
-| Optional AI components | 0.2 GB | — |
+| Essential applications (incl. browser, CLAUDE apps) | 3 GB | **0.55 GB** (0.9.0: Firefox 329 MiB, CLAUDE apps with PySide6 214 MiB) |
+| Gaming components (Steam runtime bootstrap, 32‑bit libs, Vulkan) | 4 GB | **0.56 GB** in the image (0.9.0: 377 MiB of it 32‑bit). Steam adds ≈ 0.5 GB per user at first start, Proton ≈ 1 GB more |
+| NVIDIA driver (only when an NVIDIA GPU is present) | 1.5 GB | not measured (no NVIDIA GPU in the VM, KI‑21) |
+| Optional AI components | 0.2 GB | **0.02 GB** (0.9.0: SDK and its Python dependencies) |
 | Headroom (updates, logs, caches) | 3.8 GB | — |
 | **Total** | **≈ 20 GB** | |
 
