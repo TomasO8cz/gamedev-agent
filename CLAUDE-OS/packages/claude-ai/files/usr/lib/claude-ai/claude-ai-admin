@@ -20,7 +20,7 @@ install -d -m 0755 "$ETC"
 block() {
     touch "$FLAG"
     systemctl disable --now claude-ai.service >/dev/null 2>&1 || true
-    systemctl mask claude-ai.service >/dev/null
+    systemctl mask claude-ai.service >/dev/null 2>&1
     systemctl enable claude-ai-block.service >/dev/null 2>&1
     systemctl restart claude-ai-block.service
 }
@@ -31,7 +31,7 @@ case ${1:-} in
         rm -f "$FLAG"
         systemctl stop claude-ai-block.service
         systemctl disable claude-ai-block.service >/dev/null 2>&1 || true
-        systemctl unmask claude-ai.service >/dev/null
+        systemctl unmask claude-ai.service >/dev/null 2>&1
         systemctl enable --now claude-ai.service >/dev/null 2>&1
         echo "enabled" ;;
     disable)

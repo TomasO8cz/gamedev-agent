@@ -119,13 +119,37 @@ class Assistant:
         return text
 
 
+class LazyAssistant:
+    """Loads the SDK on the first question, so the socket is ready at once.
+
+    Importing the SDK takes seconds (minutes under emulation). A failed load
+    is retried on the next question; the error goes back to the user.
+    """
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.assistant: Assistant | None = None
+
+    def ask(self, prompt: str, cfg: dict) -> str:
+        with self.lock:
+            if self.assistant is None:
+                try:
+                    self.assistant = Assistant()
+                except RuntimeError:
+                    raise
+                except Exception as e:
+                    log.error("assistant unavailable: %s", e)
+                    raise RuntimeError("the assistant could not start; see the service log")
+        return self.assistant.ask(prompt, cfg)
+
+
 def peer_uid(conn: socket.socket) -> int:
     creds = conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
     _pid, uid, _gid = struct.unpack("3i", creds)
     return uid
 
 
-def handle(conn: socket.socket, assistant: "Assistant | None", limiter: Limiter) -> None:
+def handle(conn: socket.socket, assistant: "LazyAssistant | Assistant | None", limiter: Limiter) -> None:
     def reply(obj: dict) -> None:
         conn.sendall(json.dumps(obj).encode() + b"\n")
 
@@ -162,10 +186,10 @@ def handle(conn: socket.socket, assistant: "Assistant | None", limiter: Limiter)
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s", stream=sys.stderr)
     try:
-        assistant: Assistant | None = Assistant()
-    except Exception as e:
-        log.error("assistant unavailable: %s", e)
-        assistant = None
+        api_key()
+    except RuntimeError as e:
+        log.warning("%s; questions will be answered with an error", e)
+    assistant = LazyAssistant()
     limiter = Limiter()
     SOCKET.unlink(missing_ok=True)
     srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)

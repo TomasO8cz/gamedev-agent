@@ -81,5 +81,21 @@ class DaemonTest(unittest.TestCase):
         self.assertNotIn("evil", c)
 
 
+class LazyAssistantTest(unittest.TestCase):
+    def test_load_failure_is_a_clean_error_and_retried(self):
+        lazy = daemon.LazyAssistant()
+        with mock.patch.object(daemon, "Assistant", side_effect=ImportError("no module")) as a:
+            r = roundtrip(b'{"prompt": "hi"}', lazy, daemon.Limiter())
+            self.assertIn("could not start", r["error"])
+            roundtrip(b'{"prompt": "hi"}', lazy, daemon.Limiter())
+            self.assertEqual(a.call_count, 2)
+
+    def test_missing_key_message_passes_through(self):
+        lazy = daemon.LazyAssistant()
+        with mock.patch.object(daemon, "Assistant", side_effect=RuntimeError("no API key configured")):
+            r = roundtrip(b'{"prompt": "hi"}', lazy, daemon.Limiter())
+            self.assertEqual(r["error"], "no API key configured")
+
+
 if __name__ == "__main__":
     unittest.main()

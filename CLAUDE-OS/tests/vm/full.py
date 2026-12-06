@@ -124,7 +124,7 @@ def full_checks(user: str, live: bool) -> list[tuple[str, str, str]]:
          r"^nokey\nclaude-opus-5-5$"),
         ("AI: key stored root-only, service starts sandboxed as claude-ai, block lifted",
          f"echo {FAKE_KEY} | sudo /usr/lib/claude-ai/claude-ai-admin set-key; "
-         "sudo /usr/lib/claude-ai/claude-ai-admin enable; sleep 8; "
+         "sudo /usr/lib/claude-ai/claude-ai-admin enable; for i in $(seq 60); do test -S /run/claude-ai/ai.sock && break; sleep 1; done; "
          "stat -c '%a %U' /etc/claude-os/ai/api-key; systemctl is-active claude-ai.service; "
          "ps -eo user:20,args | grep -m1 '[c]laude-ai-daemon' | awk '{print $1}'; "
          "test -S /run/claude-ai/ai.sock && echo socket; "
@@ -142,7 +142,7 @@ def full_checks(user: str, live: bool) -> list[tuple[str, str, str]]:
         ("AI: turn off completely: masked, stopped, socket gone, network blocked",
          "sudo /usr/lib/claude-ai/claude-ai-admin disable; systemctl is-enabled claude-ai.service; "
          "systemctl is-active claude-ai.service; test -S /run/claude-ai/ai.sock && echo socket || echo nosocket; "
-         "sudo nft list ruleset | grep -c 'skuid'",
+         "sudo nft list table inet claude_ai_block 2>/dev/null | grep -c 'skuid'",
          r"disabled and blocked\nmasked\n(inactive|failed)\nnosocket\n1$"),
         ("AI: key deleted, consent withdrawn",
          "sudo /usr/lib/claude-ai/claude-ai-admin delete-key; " + PY +
