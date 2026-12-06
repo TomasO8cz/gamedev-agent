@@ -120,7 +120,7 @@ def visual_tour(con, rec: ScreenRecorder, report: dict, light_theme: bool) -> No
     """Screenshots of the main surfaces; also proves the light theme switch works."""
     # Keep the screen on and unlocked for the duration of the tour.
     con.run(SESSION_ENV + "(setsid kde-inhibit --power --screenSaver sleep 3600 >/dev/null 2>&1 &)")
-    time.sleep(45)  # let the desktop settle (software rendering)
+    time.sleep(120)  # let the desktop settle (software rendering under emulation is slow)
     wake(rec)
     rec.shot("desktop-dark")
     with rec.lock:
