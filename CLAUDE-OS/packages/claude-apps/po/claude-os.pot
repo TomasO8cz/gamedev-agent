@@ -614,6 +614,9 @@ msgstr ""
 msgid "The current layout is shown in the system tray; click it to switch."
 msgstr ""
 
+msgid "The graphics driver did not answer in time. Try Refresh."
+msgstr ""
+
 msgid "The new language is used after you log out and back in."
 msgstr ""
 

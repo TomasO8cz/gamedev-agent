@@ -377,6 +377,9 @@ msgstr "Grafická karta NVIDIA nebyla nalezena. Používají se otevřené ovlad
 msgid "No Vulkan device found"
 msgstr "Nenalezeno žádné zařízení Vulkan"
 
+msgid "The graphics driver did not answer in time. Try Refresh."
+msgstr "Grafický ovladač neodpověděl včas. Zkuste Obnovit."
+
 msgid "No game controller connected"
 msgstr "Není připojen žádný herní ovladač"
 

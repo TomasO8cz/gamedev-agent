@@ -143,6 +143,12 @@ class GamingTest(unittest.TestCase):
         self.assertEqual(devs[0]["type"], "PHYSICAL_DEVICE_TYPE_DISCRETE_GPU")
         self.assertEqual(devs[1]["driver_info"], "Mesa 25.2.3")
 
+    def test_vulkan_timeout_does_not_break_overview(self):
+        def slow(*a, **k):
+            raise subprocess.TimeoutExpired("vulkaninfo", 60)
+        with mock.patch.object(gaming, "have", return_value=True), mock.patch.object(gaming, "run", slow):
+            self.assertEqual(gaming.vulkan(), {"available": True, "devices": [], "error": "timeout"})
+
     def test_mangohud_toggle(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "environment.d/90-claude-mangohud.conf"

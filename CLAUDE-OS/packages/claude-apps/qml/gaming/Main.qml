@@ -111,7 +111,9 @@ Kirigami.ApplicationWindow {
         FormCard.FormCard {
             FormCard.FormTextDelegate {
                 visible: !root.ov.vulkan || (root.ov.vulkan.devices || []).length === 0
-                text: root.ov.vulkan && !root.ov.vulkan.available ? qsTr("vulkaninfo is not installed") : qsTr("No Vulkan device found")
+                text: root.ov.vulkan && !root.ov.vulkan.available ? qsTr("vulkaninfo is not installed")
+                      : root.ov.vulkan && root.ov.vulkan.error ? qsTr("The graphics driver did not answer in time. Try Refresh.")
+                      : qsTr("No Vulkan device found")
             }
             Repeater {
                 model: root.ov.vulkan ? root.ov.vulkan.devices : []

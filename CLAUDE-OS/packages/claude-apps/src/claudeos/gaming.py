@@ -64,7 +64,12 @@ def parse_vulkaninfo(text: str) -> list[dict]:
 def vulkan() -> dict:
     if not have("vulkaninfo"):
         return {"available": False, "devices": []}
-    out = run(["vulkaninfo", "--summary"], timeout=60, check=False)
+    try:
+        out = run(["vulkaninfo", "--summary"], timeout=60, check=False)
+    except subprocess.TimeoutExpired:
+        # A busy or software-rendered GPU can be slow to answer; the rest of
+        # the overview must still load.
+        return {"available": True, "devices": [], "error": "timeout"}
     return {"available": True, "devices": parse_vulkaninfo(out)}
 
 
