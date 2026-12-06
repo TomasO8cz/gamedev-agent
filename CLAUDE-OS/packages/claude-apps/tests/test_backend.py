@@ -177,6 +177,24 @@ class ProfilesTest(unittest.TestCase):
                 profiles.apply("turbo")
 
 
+    def test_refused_power_profile_still_applies_gamemode(self):
+        # polkit refuses powerprofilesctl outside the active session
+        with tempfile.TemporaryDirectory() as d, \
+             mock.patch.object(profiles, "STATE_FILE", Path(d) / "profile"), \
+             mock.patch.object(profiles, "ppd_profiles", return_value=["balanced", "power-saver"]), \
+             mock.patch.object(profiles, "run", side_effect=RuntimeError("Not authorized")), \
+             mock.patch.object(profiles, "_set_gamemode") as gm, \
+             mock.patch.object(profiles, "_set_indexing") as idx, \
+             mock.patch.object(profiles, "ppd_current", return_value="balanced"), \
+             mock.patch.object(profiles, "gamemode_status", return_value="active"), \
+             mock.patch.object(profiles, "gamemode_held", return_value=True):
+            res = profiles.apply("gaming")
+            gm.assert_called_once_with(True)
+            idx.assert_called_once_with(False)
+            self.assertTrue(res["degraded"])
+            self.assertTrue(any("could not set the power profile" in n for n in res["notes"]))
+            self.assertEqual((Path(d) / "profile").read_text(), "gaming\n")
+
 class SysinfoTest(unittest.TestCase):
     def test_cpu_info(self):
         c = sysinfo.cpu_info(CPUINFO)

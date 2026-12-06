@@ -122,7 +122,12 @@ def apply(name: str) -> dict:
         notes.append(f"power profile '{target}' is not offered by this PC; using 'balanced'")
         target = "balanced"
     if avail:
-        run(["powerprofilesctl", "set", target], timeout=30)
+        # power-profiles-daemon lets only the active desktop session switch
+        # (polkit). A refusal must not stop GameMode and indexing below.
+        try:
+            run(["powerprofilesctl", "set", target], timeout=30)
+        except (RuntimeError, OSError, subprocess.TimeoutExpired) as e:
+            notes.append(f"could not set the power profile: {e}")
     else:
         notes.append("power-profiles-daemon is not available")
     if p["gamemode"] and not have("gamemoded"):

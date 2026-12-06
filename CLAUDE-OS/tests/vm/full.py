@@ -67,6 +67,15 @@ def full_checks(user: str, live: bool) -> list[tuple[str, str, str]]:
          "for t in gamemoded mangohud /usr/games/gamescope /usr/games/gamemoderun vulkaninfo; do "
          "command -v $t >/dev/null || echo MISSING $t; done; echo done", r"^done$"),
         ("Vulkan device available (Mesa)", "vulkaninfo --summary 2>/dev/null | grep -c 'deviceName'", r"^[1-9]"),
+        # power-profiles-daemon allows switching only from the active desktop
+        # session (polkit allow_active). The checks run on the serial console,
+        # an inactive session, so a test-only polkit rule grants it to this user
+        # for the profile checks and is removed after them.
+        ("test setup: allow power profile switching from the console",
+         "printf '%s\\n' 'polkit.addRule(function(a, s) {' "
+         f"'  if (a.id.indexOf(\"org.freedesktop.UPower.PowerProfiles.\") == 0 && s.user == \"{user}\")' "
+         "'    return polkit.Result.YES; });' | sudo tee /etc/polkit-1/rules.d/90-vm-test.rules >/dev/null; "
+         "sleep 2; echo ok", r"^ok$"),
         ("Gaming profile holds GameMode active, Balanced releases it",
          SESSION_ENV + "claude-profile set gaming >/dev/null 2>&1; sleep 3; gamemoded -s; "
          "claude-profile set balanced >/dev/null 2>&1; sleep 3; gamemoded -s",
@@ -77,6 +86,9 @@ def full_checks(user: str, live: bool) -> list[tuple[str, str, str]]:
          "claude-profile set power-saving >/dev/null 2>&1; powerprofilesctl get; "
          "claude-profile set balanced >/dev/null 2>&1; powerprofilesctl get",
          r"^(performance|not-offered)\npower-saver\nbalanced$"),
+        ("test setup: remove the test polkit rule",
+         "sudo rm -f /etc/polkit-1/rules.d/90-vm-test.rules; ls /etc/polkit-1/rules.d/90-vm-test.rules 2>&1 | grep -c 'No such'",
+         r"^1$"),
         ("MangoHud overlay switch (environment.d)",
          PY + "\"from claudeos import gaming as g; print(g.set_mangohud_global(True)['mangohud_global'], "
          "g.set_mangohud_global(False)['mangohud_global'])\"", r"^True False$"),
