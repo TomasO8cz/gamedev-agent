@@ -23,7 +23,15 @@ for p in core/profiles/*.profile; do
 done
 
 step "python syntax"
-python3 -m py_compile tests/vm/*.py || fail=1
+python3 -m py_compile tests/vm/*.py packages/*/src/claudeos/*.py || fail=1
+
+step "claude-apps backend unit tests"
+python3 -m unittest discover -s packages/claude-apps/tests || fail=1
+
+step "desktop entries"
+if command -v desktop-file-validate >/dev/null; then
+    find packages -name '*.desktop' -print0 | xargs -0 desktop-file-validate || fail=1
+else echo "skipped (desktop-file-validate not installed)"; fi
 
 step "package availability in the Ubuntu archive (network)"
 if [[ ${SKIP_NETWORK:-0} == 1 ]]; then echo "skipped (SKIP_NETWORK=1)"; else scripts/check-packages.sh || fail=1; fi

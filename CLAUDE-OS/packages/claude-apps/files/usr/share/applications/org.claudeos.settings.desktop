@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CLAUDE Settings
+Comment=Appearance, displays, performance, drivers and more
+Exec=claude-settings
+Icon=claude-os
+Categories=Qt;KDE;Settings;
+Keywords=settings;preferences;configure;theme;display;refresh;vrr;driver;nvidia;performance;
+StartupNotify=true
+StartupWMClass=org.claudeos.settings

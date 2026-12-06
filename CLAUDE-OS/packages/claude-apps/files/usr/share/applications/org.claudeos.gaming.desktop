@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CLAUDE Gaming Center
+Comment=Steam, Proton, GameMode, MangoHud and performance profiles
+Exec=claude-gaming
+Icon=input-gaming
+Categories=Qt;KDE;Game;
+Keywords=games;steam;proton;gamemode;mangohud;controller;fps;
+StartupNotify=true
+StartupWMClass=org.claudeos.gaming

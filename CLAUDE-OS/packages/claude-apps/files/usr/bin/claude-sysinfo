@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/python3 -c "import sys; from claudeos.cli import sysinfo_main; sys.exit(sysinfo_main(sys.argv[1:]))" "$@"

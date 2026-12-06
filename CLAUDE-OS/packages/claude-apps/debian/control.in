@@ -1,0 +1,16 @@
+Package: claude-apps
+Version: @VERSION@
+Architecture: all
+Maintainer: CLAUDE OS project <noreply@claude-os.invalid>
+Section: admin
+Priority: optional
+Depends: python3, python3-pyside6.qtquick, python3-pyside6.qtquickcontrols2, python3-pyside6.qtqml, python3-psutil, python3-gi, python3-dbus, gir1.2-packagekitglib-1.0, packagekit, qml6-module-org-kde-kirigami, qml6-module-org-kde-kirigamiaddons-formcard, qml6-module-org-kde-desktop, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-window, kde-cli-tools, libkscreen-bin, power-profiles-daemon, pciutils, pkexec, claude-desktop
+Recommends: ubuntu-drivers-common, fwupd, flatpak, unattended-upgrades, vulkan-tools, gamemode, mangohud
+Installed-Size: @SIZE@
+Description: CLAUDE OS applications
+ CLAUDE Settings (appearance, displays with refresh rate, scale and VRR,
+ performance profiles, graphics drivers, privacy), Welcome, Update Manager
+ (PackageKit, Flatpak, firmware), System Monitor (CPU, memory, disk, network,
+ GPU, temperatures, processes), Gaming Center (Steam, Proton, GameMode,
+ MangoHud, Vulkan, controllers) and AI Settings for the optional claude-ai
+ component. Command-line tools: claude-profile, claude-sysinfo.

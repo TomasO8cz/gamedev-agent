@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CLAUDE AI Settings
+Comment=Optional Claude assistant: turn on, off or block completely
+Exec=claude-ai
+Icon=claude-os
+Categories=Qt;KDE;Settings;
+Keywords=ai;claude;assistant;privacy;
+StartupNotify=true
+StartupWMClass=org.claudeos.ai

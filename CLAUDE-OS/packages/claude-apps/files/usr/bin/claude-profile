@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/python3 -c "import sys; from claudeos.cli import profile_main; sys.exit(profile_main(sys.argv[1:]))" "$@"

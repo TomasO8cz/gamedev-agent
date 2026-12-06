@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to CLAUDE OS
+Exec=claude-welcome --first-run
+Icon=claude-os
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

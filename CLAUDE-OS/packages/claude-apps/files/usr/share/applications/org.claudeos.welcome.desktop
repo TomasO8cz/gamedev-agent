@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to CLAUDE OS
+Comment=First steps and tips
+Exec=claude-welcome
+Icon=claude-os
+Categories=Qt;KDE;System;
+Keywords=welcome;tour;first;start;
+StartupNotify=true
+StartupWMClass=org.claudeos.welcome

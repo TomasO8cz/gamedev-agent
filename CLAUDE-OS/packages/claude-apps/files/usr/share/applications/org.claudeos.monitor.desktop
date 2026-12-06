@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CLAUDE System Monitor
+Comment=CPU, memory, disk, network and GPU usage
+Exec=claude-monitor
+Icon=utilities-system-monitor
+Categories=Qt;KDE;System;Monitor;
+Keywords=monitor;cpu;gpu;memory;process;task manager;temperature;
+StartupNotify=true
+StartupWMClass=org.claudeos.monitor
