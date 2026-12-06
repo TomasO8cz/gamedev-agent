@@ -106,8 +106,8 @@ def full_checks(user: str, live: bool) -> list[tuple[str, str, str]]:
          "claude-profile set balanced >/dev/null 2>&1; powerprofilesctl get",
          r"^(performance|not-offered)\npower-saver\nbalanced$"),
         ("test setup: remove the test polkit rule",
-         "sudo rm -f /etc/polkit-1/rules.d/90-vm-test.rules; ls /etc/polkit-1/rules.d/90-vm-test.rules 2>&1 | grep -c 'No such'",
-         r"^1$"),
+         "sudo rm -f /etc/polkit-1/rules.d/90-vm-test.rules; sudo test -e /etc/polkit-1/rules.d/90-vm-test.rules && echo present || echo gone",
+         r"^gone$"),
         ("MangoHud overlay switch (environment.d)",
          PY + "\"from claudeos import gaming as g; print(g.set_mangohud_global(True)['mangohud_global'], "
          "g.set_mangohud_global(False)['mangohud_global'])\"", r"^True False$"),
