@@ -20,4 +20,7 @@ fi
 GRUB_TIMEOUT_STYLE=hidden
 GRUB_TIMEOUT=0
 GRUB_RECORDFAIL_TIMEOUT=10
+# Dual boot: list Windows (and other systems) in the menu. When os-prober finds
+# one, Ubuntu's 30_os-prober shows the menu for 10 seconds instead of hiding it.
+GRUB_DISABLE_OS_PROBER=false
 CFG
