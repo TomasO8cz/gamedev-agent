@@ -1,0 +1,16 @@
+[Unit]
+Description=Block network access of the CLAUDE OS AI service while it is turned off
+ConditionPathExists=/etc/claude-os/ai/disabled
+Before=network-pre.target
+Wants=network-pre.target
+DefaultDependencies=no
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /usr/lib/claude-ai/block.nft
+ExecStop=-/usr/sbin/nft delete table inet claude_ai_block
+
+[Install]
+WantedBy=multi-user.target

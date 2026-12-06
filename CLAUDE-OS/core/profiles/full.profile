@@ -4,6 +4,6 @@
 # blocked by default) + graphical installer.
 PROFILE_DESCRIPTION="CLAUDE OS (desktop, apps, gaming)"
 PACKAGE_LISTS=(base live desktop gaming)
-LOCAL_PACKAGES=(claude-desktop claude-apps claude-system)
+LOCAL_PACKAGES=(claude-desktop claude-apps claude-system claude-ai)
 INSTALL_RECOMMENDS=0
 SQUASHFS_COMP=(-comp xz -Xbcj x86 -b 1M)

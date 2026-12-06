@@ -1,0 +1,9 @@
+# Loaded by claude-ai-block.service while the AI component is turned off:
+# rejects every packet the claude-ai user sends, so even a manually started
+# service could not reach the network. The rest of the system is unaffected.
+table inet claude_ai_block {
+    chain output {
+        type filter hook output priority filter; policy accept;
+        meta skuid "claude-ai" counter reject
+    }
+}

@@ -1,0 +1,58 @@
+#!/bin/bash
+# Switch the CLAUDE OS AI service on or off and manage its API key.
+# Runs as root through pkexec (polkit action org.claudeos.ai-admin).
+#
+#   claude-ai-admin enable       start the service (an API key must be stored)
+#   claude-ai-admin disable      turn off completely: stop + mask the service,
+#                                block all network traffic of the claude-ai user
+#   claude-ai-admin set-key      read the API key from standard input
+#   claude-ai-admin delete-key
+#   claude-ai-admin status
+set -Eeuo pipefail
+export LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin
+ETC=/etc/claude-os/ai
+KEY=$ETC/api-key
+FLAG=$ETC/disabled
+die() { echo "claude-ai-admin: $*" >&2; exit 1; }
+[[ $(id -u) == 0 ]] || die "must run as root (through pkexec)"
+install -d -m 0755 "$ETC"
+
+block() {
+    touch "$FLAG"
+    systemctl disable --now claude-ai.service >/dev/null 2>&1 || true
+    systemctl mask claude-ai.service >/dev/null
+    systemctl enable claude-ai-block.service >/dev/null 2>&1
+    systemctl restart claude-ai-block.service
+}
+
+case ${1:-} in
+    enable)
+        [[ -s $KEY ]] || die "store an API key first"
+        rm -f "$FLAG"
+        systemctl stop claude-ai-block.service
+        systemctl disable claude-ai-block.service >/dev/null 2>&1 || true
+        systemctl unmask claude-ai.service >/dev/null
+        systemctl enable --now claude-ai.service >/dev/null 2>&1
+        echo "enabled" ;;
+    disable)
+        block
+        echo "disabled and blocked" ;;
+    set-key)
+        IFS= read -r key || true
+        key=${key//[[:space:]]/}
+        [[ $key =~ ^[A-Za-z0-9_-]{20,300}$ ]] || die "that does not look like an API key"
+        umask 077
+        printf '%s\n' "$key" > "$KEY.new"
+        chown root:root "$KEY.new"; chmod 0600 "$KEY.new"
+        mv -f "$KEY.new" "$KEY"
+        if systemctl is-active -q claude-ai.service; then systemctl restart claude-ai.service; fi
+        echo "key stored" ;;
+    delete-key)
+        rm -f "$KEY"
+        if systemctl is-active -q claude-ai.service; then block; fi
+        echo "key deleted" ;;
+    status)
+        printf 'service: %s\nblocked: %s\nkey: %s\n' "$(systemctl is-enabled claude-ai.service 2>/dev/null || true)" \
+            "$([[ -e $FLAG ]] && echo yes || echo no)" "$([[ -s $KEY ]] && echo stored || echo none)" ;;
+    *) die "usage: claude-ai-admin enable|disable|set-key|delete-key|status" ;;
+esac

@@ -8,7 +8,8 @@ step() { printf '\n== %s\n' "$1"; }
 step "shellcheck"
 mapfile -t scripts < <(find scripts core/hooks -name '*.sh' -type f | sort; echo installer/cli/claude-os-install
                        find packages/*/build.sh packages/*/debian/post* packages/*/debian/pre* \
-                            packages/claude-system/files/usr/libexec/claude-os packages/claude-system/files/etc/grub.d -type f)
+                            packages/claude-system/files/usr/libexec/claude-os packages/claude-system/files/etc/grub.d -type f
+                       echo packages/claude-ai/files/usr/lib/claude-ai/claude-ai-admin)
 shellcheck -x "${scripts[@]}" || fail=1
 
 step "hooks are executable and correctly named"
@@ -25,10 +26,14 @@ for p in core/profiles/*.profile; do
 done
 
 step "python syntax"
-python3 -m py_compile tests/vm/*.py packages/*/src/claudeos/*.py || fail=1
+python3 -m py_compile tests/vm/*.py packages/*/src/claudeos/*.py packages/claude-ai/files/usr/lib/claude-ai/compat/*.py || fail=1
+python3 - packages/claude-ai/files/usr/lib/claude-ai/claude-ai-daemon <<'PY' || fail=1
+import sys; compile(open(sys.argv[1]).read(), sys.argv[1], 'exec')
+PY
 
 step "claude-apps backend unit tests"
 python3 -m unittest discover -s packages/claude-apps/tests || fail=1
+python3 -m unittest discover -s packages/claude-ai/tests || fail=1
 
 step "desktop entries"
 if command -v desktop-file-validate >/dev/null; then

@@ -1,0 +1,14 @@
+Package: claude-ai
+Version: @VERSION@
+Architecture: all
+Maintainer: CLAUDE OS project <noreply@claude-os.invalid>
+Section: utils
+Priority: optional
+Depends: python3, python3-anthropic, nftables, systemd, pkexec, polkitd, claude-apps
+Installed-Size: @SIZE@
+Description: CLAUDE OS optional AI assistant (off and blocked by default)
+ A small system service that sends questions typed in CLAUDE AI Settings to
+ Anthropic's Claude API. It is installed turned off: the service is masked
+ and a firewall rule blocks all network traffic of its system user until an
+ administrator stores an API key and turns it on. Each user must also give
+ their own consent. Removing this package removes the feature entirely.

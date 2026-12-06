@@ -1,0 +1,193 @@
+#!/usr/bin/python3
+"""CLAUDE OS AI service: answers questions from local apps with Claude.
+
+Runs as the unprivileged system user claude-ai (claude-ai.service). Listens on
+/run/claude-ai/ai.sock; each connection sends one JSON line {"prompt": "..."}
+and receives one JSON object {"text": "..."} or {"error": "..."}.
+
+* The API key comes from systemd (LoadCredential), never from the apps.
+* Only local users (uid 0 or >= 1000) may connect; requests are limited per
+  user. Each user's own consent is checked by the client library; this
+  service only accepts what users send it explicitly — it never reads files,
+  the screen or anything else.
+* Configuration: /etc/claude-os/ai/config.json (model, effort, max_tokens).
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import socket
+import struct
+import sys
+import threading
+import time
+from collections import defaultdict, deque
+from pathlib import Path
+
+CONFIG = Path("/etc/claude-os/ai/config.json")
+SOCKET = Path(os.environ.get("RUNTIME_DIRECTORY", "/run/claude-ai")) / "ai.sock"
+DEFAULTS = {"model": "claude-opus-5-5", "effort": "medium", "max_tokens": 16000,
+            "requests_per_hour": 60, "max_prompt_chars": 20000}
+SYSTEM_PROMPT = (
+    "You are Claude, the optional assistant built into CLAUDE OS, a Linux distribution based on Ubuntu "
+    "with the KDE Plasma desktop. Help the user with their computer, Linux, apps, games and general "
+    "questions. You cannot see the user's screen or files and cannot run commands; when a task needs a "
+    "command, show it and explain what it does. Prefer the CLAUDE OS tools (CLAUDE Settings, Update "
+    "Manager, Gaming Center, System Monitor) and System Settings where they fit. Be concise."
+)
+MAX_REQUEST = 256 * 1024
+log = logging.getLogger("claude-ai")
+
+
+def config() -> dict:
+    cfg = dict(DEFAULTS)
+    try:
+        cfg.update({k: v for k, v in json.loads(CONFIG.read_text()).items() if k in DEFAULTS})
+    except (OSError, ValueError) as e:
+        log.warning("using default configuration (%s)", e)
+    return cfg
+
+
+def api_key() -> str:
+    cred = os.environ.get("CREDENTIALS_DIRECTORY")
+    if not cred:
+        raise RuntimeError("no API key configured")
+    try:
+        key = (Path(cred) / "api-key").read_text().strip()
+    except OSError:
+        key = ""
+    if not key:
+        raise RuntimeError("no API key configured")
+    return key
+
+
+class Limiter:
+    def __init__(self) -> None:
+        self.calls: dict[int, deque] = defaultdict(deque)
+        self.lock = threading.Lock()
+
+    def allow(self, uid: int, per_hour: int) -> bool:
+        now = time.monotonic()
+        with self.lock:
+            q = self.calls[uid]
+            while q and now - q[0] > 3600:
+                q.popleft()
+            if len(q) >= per_hour:
+                return False
+            q.append(now)
+            return True
+
+
+class Assistant:
+    def __init__(self) -> None:
+        try:
+            import jiter  # noqa: F401  (required by the SDK, not packaged by Ubuntu)
+        except ImportError:
+            sys.path.append("/usr/lib/claude-ai/compat")
+        import anthropic  # python3-anthropic
+        self.anthropic = anthropic
+        self.client = anthropic.Anthropic(api_key=api_key(), max_retries=2, timeout=600)
+
+    def ask(self, prompt: str, cfg: dict) -> str:
+        a = self.anthropic
+        try:
+            msg = self.client.messages.create(
+                model=cfg["model"],
+                max_tokens=int(cfg["max_tokens"]),
+                system=SYSTEM_PROMPT,
+                messages=[{"role": "user", "content": prompt}],
+                extra_body={"output_config": {"effort": cfg["effort"]}},
+            )
+        except a.AuthenticationError:
+            raise RuntimeError("the API key was rejected; check it in AI Settings")
+        except a.PermissionDeniedError:
+            raise RuntimeError("this API key may not use the configured model")
+        except a.RateLimitError:
+            raise RuntimeError("the API rate limit was reached; try again later")
+        except a.APIConnectionError:
+            raise RuntimeError("cannot reach the Claude API (no internet connection?)")
+        except a.APIStatusError as e:
+            raise RuntimeError(f"the Claude API returned an error ({e.status_code})")
+        if msg.stop_reason == "refusal":
+            raise RuntimeError("Claude declined to answer this request")
+        text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
+        if msg.stop_reason == "max_tokens":
+            text += "\n\n[answer cut off: length limit reached]"
+        return text
+
+
+def peer_uid(conn: socket.socket) -> int:
+    creds = conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+    _pid, uid, _gid = struct.unpack("3i", creds)
+    return uid
+
+
+def handle(conn: socket.socket, assistant: "Assistant | None", limiter: Limiter) -> None:
+    def reply(obj: dict) -> None:
+        conn.sendall(json.dumps(obj).encode() + b"\n")
+
+    with conn:
+        conn.settimeout(30)
+        uid = peer_uid(conn)
+        # Read the request before any answer: closing with unread data would
+        # reset the connection and the client would not see the reply.
+        data = b""
+        while len(data) <= MAX_REQUEST and (chunk := conn.recv(65536)):
+            data += chunk
+        if uid != 0 and uid < 1000:
+            return reply({"error": "only local users may use the assistant"})
+        cfg = config()
+        try:
+            prompt = str(json.loads(data)["prompt"]).strip()
+        except (ValueError, KeyError, TypeError):
+            return reply({"error": "bad request"})
+        if not prompt or len(prompt) > int(cfg["max_prompt_chars"]):
+            return reply({"error": "the question is empty or too long"})
+        if not limiter.allow(uid, int(cfg["requests_per_hour"])):
+            return reply({"error": "too many questions in the last hour; try again later"})
+        if assistant is None:
+            return reply({"error": "no API key configured"})
+        conn.settimeout(660)
+        log.info("request from uid %d (%d characters)", uid, len(prompt))  # never the content
+        try:
+            reply({"text": assistant.ask(prompt, cfg)})
+        except Exception as e:
+            log.warning("request from uid %d failed: %s", uid, e)
+            reply({"error": str(e)})
+
+
+def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s", stream=sys.stderr)
+    try:
+        assistant: Assistant | None = Assistant()
+    except Exception as e:
+        log.error("assistant unavailable: %s", e)
+        assistant = None
+    limiter = Limiter()
+    SOCKET.unlink(missing_ok=True)
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(str(SOCKET))
+    os.chmod(SOCKET, 0o666)  # any local user; the uid is checked per connection
+    srv.listen(16)
+    log.info("listening on %s, model %s", SOCKET, config()["model"])
+    sem = threading.BoundedSemaphore(4)
+    while True:
+        conn, _ = srv.accept()
+        if not sem.acquire(blocking=False):
+            conn.sendall(b'{"error": "the assistant is busy; try again"}\n')
+            conn.close()
+            continue
+
+        def work(c=conn):
+            try:
+                handle(c, assistant, limiter)
+            except Exception as e:
+                log.warning("connection error: %s", e)
+            finally:
+                sem.release()
+        threading.Thread(target=work, daemon=True).start()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

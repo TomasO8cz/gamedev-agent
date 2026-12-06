@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    systemd-sysusers claude-ai.conf
+    install -d -m 0755 /etc/claude-os/ai
+    if [ ! -e /etc/claude-os/ai/config.json ]; then
+        printf '%s\n' '{"model": "claude-opus-5-5", "effort": "medium", "max_tokens": 16000, "requests_per_hour": 60}' \
+            > /etc/claude-os/ai/config.json
+    fi
+    if [ -z "$2" ]; then
+        # First installation: off and blocked.
+        touch /etc/claude-os/ai/disabled
+        systemctl mask claude-ai.service >/dev/null 2>&1 || true
+        systemctl enable claude-ai-block.service >/dev/null 2>&1 || true
+    fi
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+        if [ -e /etc/claude-os/ai/disabled ]; then systemctl start claude-ai-block.service || true; fi
+    fi
+fi
+exit 0
