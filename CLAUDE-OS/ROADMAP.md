@@ -9,10 +9,10 @@ A milestone counts as done only when its test has passed on a built image
 | 1 | Environment inspection, base selection, repository, documentation | Static checks. Every package verified in the 26.04 archive. Host report from the Windows PC | 🟡 container inspected. **Windows host report pending** (`scripts/host/inspect-windows.ps1`) |
 | 2 | Bootable Linux foundation: minimal base, live environment, installation in a VM | `boot_iso.py` (UEFI, Secure Boot, BIOS) and `install_test.py` pass | ✅ (see test report) |
 | 3 | CLAUDE Desktop: visual identity, taskbar, Start menu, notifications, quick settings, themes, login/lock screen, icons, sounds | Plasma Wayland session starts in the VM. Screenshot checks. Size measured | ✅ in the VM (0.3.0 test report). 🟡 not yet on the Windows host / physical hardware (KI‑13 to KI‑16) |
-| 4 | Essential apps: CLAUDE Settings, Welcome, Update Manager, System Monitor | Functional tests per app in the VM | ⬜ |
-| 5 | Gaming: Steam/Proton, GameMode, MangoHud, Vulkan tools, controllers, CLAUDE Gaming Center, 4 performance profiles | Steam installs and launches. Profile switching verified. `vulkaninfo` on the VM GPU | ⬜ |
+| 4 | Essential apps: Settings, Welcome, Update Manager, System Monitor | Functional tests per app in the VM | ⬜ |
+| 5 | Gaming: Steam/Proton, GameMode, MangoHud, Vulkan tools, controllers, Gaming Center, 4 performance profiles | Steam installs and launches. Profile switching verified. `vulkaninfo` on the VM GPU | ⬜ |
 | 6 | NVIDIA: driver installation (`ubuntu-drivers`), Secure Boot MOK handling, driver recovery | Install and recovery tested in a VM. **RTX 4070 validated on physical hardware** | ⬜ |
-| 7 | Optional Claude AI service + CLAUDE AI Settings + global disable switch | Disable test: unit masked, network blocked, OS unaffected | ⬜ |
+| 7 | Optional Claude AI service + AI Settings + global disable switch | Disable test: unit masked, network blocked, OS unaffected | ⬜ |
 | 8 | Calamares installer, final ISO, first boot, recovery | Graphical install to a virtual disk. First boot. Recovery procedure | ⬜ |
 | 9 | Optimisation and release: size (~20 GB), resource use, displays, security review, release docs | Size and performance reports. Display matrix. Release checklist | ⬜ |
 

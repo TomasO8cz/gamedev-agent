@@ -1,0 +1,753 @@
+# Czech translation of the CLAUDE apps.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: cs\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgid " — up to %1 Hz"
+msgstr " — až %1 Hz"
+
+msgid "%1 (%2 cores, %3 threads)"
+msgstr "%1 (%2 jader, %3 vláken)"
+
+msgid "%1 free"
+msgstr "volno %1"
+
+msgid "%1 free of %2"
+msgstr "volno %1 z %2"
+
+msgid "%1 → %2 (install from Discover or with fwupdmgr update)"
+msgstr "%1 → %2 (nainstalujte v Discoveru nebo příkazem fwupdmgr update)"
+
+msgid ", %1 GHz"
+msgstr ", %1 GHz"
+
+msgid ", Secure Boot %1"
+msgstr ", Secure Boot %1"
+
+msgid "A fast, clean desktop for work and games. This short tour shows the few things worth setting up. You can open it again any time from the application menu."
+msgstr "Rychlé a čisté prostředí pro práci i hry. Tento krátký průvodce ukáže těch pár věcí, které stojí za nastavení. Kdykoli ho znovu otevřete z nabídky aplikací."
+
+msgid "AI Settings"
+msgstr "Nastavení AI"
+
+msgid "API key"
+msgstr "API klíč"
+
+msgid "About this PC"
+msgstr "O tomto počítači"
+
+msgid "Add a layout"
+msgstr "Přidat rozložení"
+
+msgid "Add an API key first."
+msgstr "Nejdříve přidejte API klíč."
+
+msgid "Allow me to send questions to Claude"
+msgstr "Povolit mi posílat dotazy Claudovi"
+
+msgid "Already the same"
+msgstr "Už je nastaveno stejně"
+
+msgid "Alt+Shift"
+msgstr "Alt+Shift"
+
+msgid "Always"
+msgstr "Vždy"
+
+msgid "An API key is stored"
+msgstr "API klíč je uložen"
+
+msgid "An NVIDIA card is present but uses the open-source driver. Install the NVIDIA driver for full gaming performance, CUDA and NVENC."
+msgstr "Je přítomna karta NVIDIA, ale používá otevřený ovladač. Pro plný herní výkon, CUDA a NVENC nainstalujte ovladač NVIDIA."
+
+msgid "An NVIDIA graphics card was found. For the best gaming performance install the NVIDIA driver (needs the internet and a restart)."
+msgstr "Byla nalezena grafická karta NVIDIA. Pro nejlepší herní výkon nainstalujte ovladač NVIDIA (vyžaduje internet a restart)."
+
+msgid "Animations"
+msgstr "Animace"
+
+msgid "Anthropic API key"
+msgstr "API klíč Anthropic"
+
+msgid "Appearance"
+msgstr "Vzhled"
+
+msgid "Apps (%1)"
+msgstr "Aplikace (%1)"
+
+msgid "Arrangement and more…"
+msgstr "Uspořádání a další…"
+
+msgid "Ask Claude"
+msgstr "Zeptat se Clauda"
+
+msgid "Asks for an administrator password"
+msgstr "Vyžaduje heslo správce"
+
+msgid "Assistant"
+msgstr "Asistent"
+
+msgid "Automatic"
+msgstr "Automaticky"
+
+msgid "Automatic (full-screen games)"
+msgstr "Automaticky (hry na celou obrazovku)"
+
+msgid "Automatic updates"
+msgstr "Automatické aktualizace"
+
+msgid "Back"
+msgstr "Zpět"
+
+msgid "Battery"
+msgstr "Baterie"
+
+msgid "Bluetooth…"
+msgstr "Bluetooth…"
+
+msgid "Both Shift keys"
+msgstr "Oba Shifty"
+
+msgid "CLAUDE Dark"
+msgstr "CLAUDE Tmavý"
+
+msgid "CLAUDE Light"
+msgstr "CLAUDE Světlý"
+
+msgid "CLAUDE OS collects no telemetry. Crash reporting and usage statistics are not installed."
+msgstr "CLAUDE OS nesbírá žádnou telemetrii. Hlášení pádů ani statistiky používání nejsou nainstalované."
+
+msgid "CLAUDE OS does not limit the frame rate or refresh rate. Arrangement, HDR and orientation are in System Settings."
+msgstr "CLAUDE OS neomezuje snímkovou ani obnovovací frekvenci. Uspořádání, HDR a otočení najdete v Nastavení systému."
+
+msgid "CPU"
+msgstr "Procesor"
+
+msgid "Check again"
+msgstr "Zkontrolovat znovu"
+
+msgid "Check for updates"
+msgstr "Zkontrolovat aktualizace"
+
+msgid "Checking for updates…"
+msgstr "Hledám aktualizace…"
+
+msgid "Choose your look"
+msgstr "Vyberte si vzhled"
+
+msgid "Choose…"
+msgstr "Vybrat…"
+
+msgid "Claude AI"
+msgstr "Claude AI"
+
+msgid "Claude AI (optional)"
+msgstr "Claude AI (volitelné)"
+
+msgid "Computer name"
+msgstr "Název počítače"
+
+msgid "Controllers"
+msgstr "Ovladače"
+
+msgid "Copied. Paste into the game's Properties → Launch options in Steam."
+msgstr "Zkopírováno. Vložte do Steamu: Vlastnosti hry → Spouštěcí parametry."
+
+msgid "Copy launch options"
+msgstr "Kopírovat spouštěcí parametry"
+
+msgid "Ctrl+Shift"
+msgstr "Ctrl+Shift"
+
+msgid "Current state"
+msgstr "Aktuální stav"
+
+msgid "Czech"
+msgstr "Čeština"
+
+msgid "Czech (QWERTY)"
+msgstr "Čeština (QWERTY)"
+
+msgid "Czech (QWERTY, Windows)"
+msgstr "Čeština (QWERTY, Windows)"
+
+msgid "Czech (QWERTZ, Windows)"
+msgstr "Čeština (QWERTZ, Windows)"
+
+msgid "Czechia (24 h, 1 234,50 Kč, dd. mm. yyyy)"
+msgstr "Česko (24 h, 1 234,50 Kč, dd. mm. rrrr)"
+
+msgid "Dark"
+msgstr "Tmavý"
+
+msgid "Dark is the default. You can change this later in Settings."
+msgstr "Výchozí je tmavý. Později to můžete změnit v Nastavení."
+
+msgid "Date, time, numbers, currency and units"
+msgstr "Datum, čas, čísla, měna a jednotky"
+
+msgid "Delete key"
+msgstr "Smazat klíč"
+
+msgid "Desktop language"
+msgstr "Jazyk prostředí"
+
+msgid "Discover"
+msgstr "Discover"
+
+msgid "Disk"
+msgstr "Disk"
+
+msgid "Displays"
+msgstr "Displeje"
+
+msgid "Driver in use: %1"
+msgstr "Používaný ovladač: %1"
+
+msgid "Effects"
+msgstr "Efekty"
+
+msgid "End process"
+msgstr "Ukončit proces"
+
+msgid "English (UK)"
+msgstr "Angličtina (UK)"
+
+msgid "English (US)"
+msgstr "Angličtina (US)"
+
+msgid "Everyday use: responsive and efficient."
+msgstr "Pro běžné použití: svižný a úsporný."
+
+msgid "Find apps in Discover, change anything in Settings, and read the user guide for tips."
+msgstr "Aplikace najdete v Discoveru, vše ostatní změníte v Nastavení a tipy najdete v uživatelské příručce."
+
+msgid "Firewall…"
+msgstr "Firewall…"
+
+msgid "Firmware"
+msgstr "Firmware"
+
+msgid "Formats"
+msgstr "Formáty"
+
+msgid "GameMode"
+msgstr "GameMode"
+
+msgid "Gamescope"
+msgstr "Gamescope"
+
+msgid "Gaming"
+msgstr "Hraní"
+
+msgid "Gaming Center"
+msgstr "Herní centrum"
+
+msgid "German"
+msgstr "Němčina"
+
+msgid "Get Steam in Discover"
+msgstr "Získat Steam v Discoveru"
+
+msgid "Get apps (Discover)"
+msgstr "Získat aplikace (Discover)"
+
+msgid "Graphics"
+msgstr "Grafika"
+
+msgid "Graphics and gaming"
+msgstr "Grafika a hry"
+
+msgid "Graphics drivers"
+msgstr "Grafické ovladače"
+
+msgid "Graphics hardware"
+msgstr "Grafický hardware"
+
+msgid "Hardware"
+msgstr "Hardware"
+
+msgid "If the desktop does not start after a driver change, choose “Safe graphics” in the boot menu (hold Shift or press Esc while starting) and remove the driver here."
+msgstr "Pokud se po změně ovladače nespustí prostředí, vyberte ve spouštěcí nabídce „Bezpečná grafika“ (při startu podržte Shift nebo stiskněte Esc) a ovladač zde odeberte."
+
+msgid "Install CLAUDE OS…"
+msgstr "Nainstalovat CLAUDE OS…"
+
+msgid "Install all updates"
+msgstr "Nainstalovat všechny aktualizace"
+
+msgid "Install recommended driver (%1)"
+msgstr "Nainstalovat doporučený ovladač (%1)"
+
+msgid "Installed (add “gamescope -f --” before %command% to use it)"
+msgstr "Nainstalováno (pro použití přidejte „gamescope -f --“ před %command%)"
+
+msgid "Installed automatically every day"
+msgstr "Instalují se automaticky každý den"
+
+msgid "Installed packages"
+msgstr "Nainstalované balíčky"
+
+msgid "Installing updates…"
+msgstr "Instaluji aktualizace…"
+
+msgid "Kernel"
+msgstr "Jádro"
+
+msgid "Key repeat, Num Lock and more keyboard settings…"
+msgstr "Opakování kláves, Num Lock a další nastavení klávesnice…"
+
+msgid "Keyboard"
+msgstr "Klávesnice"
+
+msgid "Language"
+msgstr "Jazyk"
+
+msgid "Language & region"
+msgstr "Jazyk a oblast"
+
+msgid "Layouts"
+msgstr "Rozložení"
+
+msgid "Light"
+msgstr "Světlý"
+
+msgid "Light by day, dark at night"
+msgstr "Přes den světlý, v noci tmavý"
+
+msgid "Log out and back in to apply."
+msgstr "Změna se projeví po odhlášení a novém přihlášení."
+
+msgid "Log out now"
+msgstr "Odhlásit se"
+
+msgid "Longest battery life and quietest fans. Indexing paused."
+msgstr "Nejdelší výdrž baterie a nejtišší ventilátory. Indexování je pozastaveno."
+
+msgid "Make default"
+msgstr "Nastavit jako výchozí"
+
+msgid "MangoHud is not installed."
+msgstr "MangoHud není nainstalován."
+
+msgid "Maximum CPU performance. Uses more power."
+msgstr "Maximální výkon procesoru. Spotřebuje víc energie."
+
+msgid "Memory"
+msgstr "Paměť"
+
+msgid "Menus, apps and messages. Text that is not translated stays in English."
+msgstr "Nabídky, aplikace a zprávy. Nepřeložený text zůstane anglicky."
+
+msgid "Meta+Space"
+msgstr "Meta+Mezerník"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "More languages and detailed formats…"
+msgstr "Další jazyky a podrobné formáty…"
+
+msgid "NVIDIA driver"
+msgstr "Ovladač NVIDIA"
+
+msgid "NVIDIA driver version"
+msgstr "Verze ovladače NVIDIA"
+
+msgid "Name"
+msgstr "Název"
+
+msgid "Navy and graphite, the default"
+msgstr "Námořnická modř a grafit, výchozí"
+
+msgid "Network"
+msgstr "Síť"
+
+msgid "Next"
+msgstr "Další"
+
+msgid "No API key stored"
+msgstr "Žádný API klíč není uložen"
+
+msgid "No NVIDIA graphics card found. The open-source drivers (Mesa) are in use and need no setup."
+msgstr "Grafická karta NVIDIA nebyla nalezena. Používají se otevřené ovladače (Mesa), které není třeba nastavovat."
+
+msgid "No Vulkan device found"
+msgstr "Nenalezeno žádné zařízení Vulkan"
+
+msgid "No game controller connected"
+msgstr "Není připojen žádný herní ovladač"
+
+msgid "No key (use the panel indicator)"
+msgstr "Žádná klávesa (použijte ukazatel na panelu)"
+
+msgid "None yet. Enable Steam Play in Steam → Settings → Compatibility, Steam then downloads Proton."
+msgstr "Zatím žádné. Ve Steamu zapněte Steam Play (Nastavení → Kompatibilita), Steam pak Proton stáhne."
+
+msgid "Not installed automatically"
+msgstr "Neinstalují se automaticky"
+
+msgid "Not installed on this system: %1"
+msgstr "V tomto systému není nainstalováno: %1"
+
+msgid "Nothing is sent anywhere."
+msgstr "Nic se nikam neposílá."
+
+msgid "Off"
+msgstr "Vypnuto"
+
+msgid "Off and blocked"
+msgstr "Vypnuto a zablokováno"
+
+msgid "On"
+msgstr "Zapnuto"
+
+msgid "Open AI Settings"
+msgstr "Otevřít Nastavení AI"
+
+msgid "Open Gaming Center"
+msgstr "Otevřít Herní centrum"
+
+msgid "Open Update Manager"
+msgstr "Otevřít Správce aktualizací"
+
+msgid "Open graphics driver settings"
+msgstr "Otevřít nastavení grafického ovladače"
+
+msgid "Operating system"
+msgstr "Operační systém"
+
+msgid "Overview"
+msgstr "Přehled"
+
+msgid "Per user. Only the text you type in the box below is sent, never your files or screen."
+msgstr "Pro každého uživatele zvlášť. Odesílá se jen text, který napíšete do pole níže, nikdy vaše soubory ani obrazovka."
+
+msgid "Per-game tools"
+msgstr "Nástroje pro jednotlivé hry"
+
+msgid "Performance"
+msgstr "Výkon"
+
+msgid "Performance overlay in every game (MangoHud)"
+msgstr "Výkonnostní překryv ve všech hrách (MangoHud)"
+
+msgid "Performance plus GameMode held active, background file indexing paused."
+msgstr "Výkon a k tomu trvale aktivní GameMode, indexování souborů na pozadí je pozastaveno."
+
+msgid "Performance profile"
+msgstr "Výkonnostní profil"
+
+msgid "Power profile"
+msgstr "Profil napájení"
+
+msgid "Power profiles offered by this PC"
+msgstr "Profily napájení, které tento počítač nabízí"
+
+msgid "Privacy"
+msgstr "Soukromí"
+
+msgid "Privacy & AI"
+msgstr "Soukromí a AI"
+
+msgid "Processes"
+msgstr "Procesy"
+
+msgid "Processor"
+msgstr "Procesor"
+
+msgid "Proton versions"
+msgstr "Verze Protonu"
+
+msgid "Question"
+msgstr "Dotaz"
+
+msgid "Questions you type are sent to Anthropic's API. Nothing is sent in the background."
+msgstr "Dotazy, které napíšete, se posílají do API společnosti Anthropic. Na pozadí se nic neodesílá."
+
+msgid "Refresh"
+msgstr "Obnovit"
+
+msgid "Refresh rate"
+msgstr "Obnovovací frekvence"
+
+msgid "Remove"
+msgstr "Odebrat"
+
+msgid "Remove NVIDIA driver (recovery)"
+msgstr "Odebrat ovladač NVIDIA (obnovení)"
+
+msgid "Resolution"
+msgstr "Rozlišení"
+
+msgid "Restart the computer to finish installing updates."
+msgstr "Pro dokončení instalace aktualizací restartujte počítač."
+
+msgid "Return to the open-source driver if the screen stays black or games crash."
+msgstr "Vrátí otevřený ovladač, pokud obrazovka zůstává černá nebo hry padají."
+
+msgid "Save key"
+msgstr "Uložit klíč"
+
+msgid "Scale"
+msgstr "Měřítko"
+
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+msgid "Security update · "
+msgstr "Bezpečnostní aktualizace · "
+
+msgid "Security updates"
+msgstr "Bezpečnostní aktualizace"
+
+msgid "Security updates are installed automatically every day. Feature updates of the system and apps are offered in Update Manager."
+msgstr "Bezpečnostní aktualizace se instalují automaticky každý den. Ostatní aktualizace systému a aplikací nabízí Správce aktualizací."
+
+msgid "Security updates install automatically. CLAUDE OS collects no telemetry."
+msgstr "Bezpečnostní aktualizace se instalují automaticky. CLAUDE OS nesbírá žádnou telemetrii."
+
+msgid "Send"
+msgstr "Odeslat"
+
+msgid "Settings"
+msgstr "Nastavení"
+
+msgid "Short transitions. Turn off for an instant, static desktop."
+msgstr "Krátké přechody. Vypněte pro okamžité, statické prostředí."
+
+msgid "Shows FPS, frame time, CPU and GPU load. Applies from the next login."
+msgstr "Zobrazuje FPS, dobu snímku a vytížení CPU a GPU. Platí od dalšího přihlášení."
+
+msgid "Skip"
+msgstr "Přeskočit"
+
+msgid "Slovak"
+msgstr "Slovenština"
+
+msgid "Software updates"
+msgstr "Aktualizace softwaru"
+
+msgid "Sort by"
+msgstr "Řadit podle"
+
+msgid "Space used by CLAUDE OS"
+msgstr "Místo, které zabírá CLAUDE OS"
+
+msgid "Start Steam"
+msgstr "Spustit Steam"
+
+msgid "Start using CLAUDE OS"
+msgstr "Začít používat CLAUDE OS"
+
+msgid "Starting Steam…"
+msgstr "Spouštím Steam…"
+
+msgid "Steam"
+msgstr "Steam"
+
+msgid "Steam is installed; the first start downloads the Steam client (about 500 MB)"
+msgstr "Steam je nainstalován; první spuštění stáhne klienta Steamu (asi 500 MB)"
+
+msgid "Steam is not installed"
+msgstr "Steam není nainstalován"
+
+msgid "Steam is ready"
+msgstr "Steam je připraven"
+
+msgid "Steam is running"
+msgstr "Steam běží"
+
+msgid "Steam launch options for one game"
+msgstr "Spouštěcí parametry Steamu pro jednu hru"
+
+msgid "Stops and masks the service and blocks its network access. Needs the administrator password."
+msgstr "Zastaví a zamaskuje službu a zablokuje jí přístup k síti. Vyžaduje heslo správce."
+
+msgid "Stored only on this computer, readable by the AI service alone (not by apps or other users)."
+msgstr "Uložen jen v tomto počítači a čitelný pouze pro službu AI (ne pro aplikace ani jiné uživatele)."
+
+msgid "Switch layouts with"
+msgstr "Přepínat rozložení klávesami"
+
+msgid "Switching"
+msgstr "Přepínání"
+
+msgid "System"
+msgstr "Systém"
+
+msgid "System (%1)"
+msgstr "Systém (%1)"
+
+msgid "System (without swap)"
+msgstr "Systém (bez odkládacího souboru)"
+
+msgid "System Monitor"
+msgstr "Sledování systému"
+
+msgid "System info"
+msgstr "Informace o systému"
+
+msgid "Temperatures"
+msgstr "Teploty"
+
+msgid "The AI component (claude-ai) is not installed. CLAUDE OS works fully without it."
+msgstr "Komponenta AI (claude-ai) není nainstalovaná. CLAUDE OS bez ní plně funguje."
+
+msgid "The AI component is not installed."
+msgstr "Komponenta AI není nainstalovaná."
+
+msgid "The Claude AI assistant is optional and off until you turn it on in AI Settings."
+msgstr "Asistent Claude AI je volitelný a je vypnutý, dokud ho nezapnete v Nastavení AI."
+
+msgid "The NVIDIA driver is installed and active."
+msgstr "Ovladač NVIDIA je nainstalovaný a aktivní."
+
+msgid "The NVIDIA driver is installed. Restart to start using it."
+msgstr "Ovladač NVIDIA je nainstalovaný. Pro jeho použití restartujte počítač."
+
+msgid "The NVIDIA driver is installed. Restart to use it."
+msgstr "Ovladač NVIDIA je nainstalovaný. Pro jeho použití restartujte počítač."
+
+msgid "The clock is set automatically from the internet."
+msgstr "Čas se nastavuje automaticky z internetu."
+
+msgid "The current layout is shown in the system tray; click it to switch."
+msgstr "Aktuální rozložení je vidět v systémové části panelu; kliknutím ho přepnete."
+
+msgid "The new language is used after you log out and back in."
+msgstr "Nový jazyk se použije po odhlášení a novém přihlášení."
+
+msgid "The service is masked and its network access is blocked by the firewall."
+msgstr "Služba je zamaskovaná a firewall jí blokuje přístup k síti."
+
+msgid "Theme"
+msgstr "Motiv"
+
+msgid "This display or driver does not report VRR support."
+msgstr "Tento displej nebo ovladač nehlásí podporu VRR."
+
+msgid "Time zone"
+msgstr "Časové pásmo"
+
+msgid "Translucent panel and menus. Off makes everything opaque."
+msgstr "Průsvitný panel a nabídky. Vypnutím bude vše neprůhledné."
+
+msgid "Transparency and blur"
+msgstr "Průhlednost a rozostření"
+
+msgid "Turn off completely"
+msgstr "Úplně vypnout"
+
+msgid "Turn on"
+msgstr "Zapnout"
+
+msgid "Turned off and blocked: the service cannot start or reach the network."
+msgstr "Vypnuto a zablokováno: služba se nemůže spustit ani připojit k síti."
+
+msgid "Turned off. Nothing is sent anywhere."
+msgstr "Vypnuto. Nic se nikam neposílá."
+
+msgid "Turned on. Nothing is sent unless you ask Claude something."
+msgstr "Zapnuto. Nic se neodesílá, dokud se Clauda na něco nezeptáte."
+
+msgid "Ubuntu's signed driver: works with Secure Boot and follows kernel updates."
+msgstr "Podepsaný ovladač Ubuntu: funguje se Secure Boot a aktualizuje se spolu s jádrem."
+
+msgid "United Kingdom (24 h, £1,234.50, dd/mm/yyyy)"
+msgstr "Spojené království (24 h, £1,234.50, dd/mm/rrrr)"
+
+msgid "United States (12 h, $1,234.50, mm/dd/yyyy)"
+msgstr "Spojené státy (12 h, $1,234.50, mm/dd/rrrr)"
+
+msgid "Update Manager"
+msgstr "Správce aktualizací"
+
+msgid "Updates"
+msgstr "Aktualizace"
+
+msgid "Updates and privacy"
+msgstr "Aktualizace a soukromí"
+
+msgid "Updating apps…"
+msgstr "Aktualizuji aplikace…"
+
+msgid "Use for the login screen and new users"
+msgstr "Použít i pro přihlašovací obrazovku a nové uživatele"
+
+msgid "User guide"
+msgstr "Uživatelská příručka"
+
+msgid "VRAM %1 / %2 MiB"
+msgstr "VRAM %1 / %2 MiB"
+
+msgid "Variable refresh rate (VRR / FreeSync / G-SYNC Compatible)"
+msgstr "Proměnlivá obnovovací frekvence (VRR / FreeSync / G-SYNC Compatible)"
+
+msgid "Vulkan"
+msgstr "Vulkan"
+
+msgid "Vulkan %1 · %2 %3"
+msgstr "Vulkan %1 · %2 %3"
+
+msgid "Waiting for Claude…"
+msgstr "Čekám na Clauda…"
+
+msgid "Wallpaper, colours, icons and fonts…"
+msgstr "Tapeta, barvy, ikony a písma…"
+
+msgid "Welcome to CLAUDE OS"
+msgstr "Vítejte v CLAUDE OS"
+
+msgid "Xbox, PlayStation and Switch Pro controllers work over USB and Bluetooth."
+msgstr "Ovladače Xbox, PlayStation a Switch Pro fungují přes USB i Bluetooth."
+
+msgid "You are trying CLAUDE OS from the USB stick. Nothing is saved after a restart."
+msgstr "Zkoušíte CLAUDE OS z USB disku. Po restartu se nic neuloží."
+
+msgid "You're all set"
+msgstr "Vše je připraveno"
+
+msgid "Your consent"
+msgstr "Váš souhlas"
+
+msgid "Your graphics work with the built-in open-source drivers. No setup needed."
+msgstr "Vaše grafika funguje s vestavěnými otevřenými ovladači. Není třeba nic nastavovat."
+
+msgid "Your system is up to date"
+msgstr "Systém je aktuální"
+
+msgid "default"
+msgstr "výchozí"
+
+msgid "load %1"
+msgstr "zátěž %1"
+
+msgid "n/a"
+msgstr "není k dispozici"
+
+msgid "none"
+msgstr "žádný"
+
+msgid "not available"
+msgstr "není k dispozici"
+
+msgid "not installed"
+msgstr "nenainstalováno"
+
+msgid "of %1"
+msgstr "z %1"
+
+msgid "on battery"
+msgstr "na baterii"
+
+msgid "plugged in"
+msgstr "v síti"
+
+msgid "read %1, write %2"
+msgstr "čtení %1, zápis %2"
+
+msgid "vulkaninfo is not installed"
+msgstr "vulkaninfo není nainstalováno"

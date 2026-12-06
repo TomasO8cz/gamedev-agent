@@ -1,4 +1,4 @@
-// CLAUDE Settings: the CLAUDE OS specific settings in one place; the rest is
+// Settings: the CLAUDE OS specific settings in one place; the rest is
 // linked to the matching System Settings module.
 import QtQuick
 import QtQuick.Layouts
@@ -20,6 +20,8 @@ Kirigami.ApplicationWindow {
     readonly property var pages: [
         { id: "appearance", name: qsTr("Appearance"), icon: "preferences-desktop-theme-global", comp: appearancePage },
         { id: "display", name: qsTr("Displays"), icon: "preferences-desktop-display", comp: displayPage },
+        { id: "region", name: qsTr("Language & region"), icon: "preferences-desktop-locale", comp: regionPage },
+        { id: "keyboard", name: qsTr("Keyboard"), icon: "preferences-desktop-keyboard", comp: keyboardPage },
         { id: "performance", name: qsTr("Performance"), icon: "speedometer", comp: performancePage },
         { id: "drivers", name: qsTr("Graphics drivers"), icon: "video-display", comp: driversPage },
         { id: "updates", name: qsTr("Updates"), icon: "system-software-update", comp: updatesPage },
@@ -47,7 +49,7 @@ Kirigami.ApplicationWindow {
                 anchors.fill: parent
                 anchors.leftMargin: Kirigami.Units.largeSpacing
                 Kirigami.Icon { source: "claude-os"; implicitWidth: Kirigami.Units.iconSizes.medium; implicitHeight: implicitWidth }
-                Kirigami.Heading { level: 3; text: qsTr("CLAUDE Settings"); Layout.fillWidth: true }
+                Kirigami.Heading { level: 3; text: qsTr("Settings"); Layout.fillWidth: true }
             }
         }
         actions: root.pages.map(p => pageAction.createObject(root, { pid: p.id, text: p.name, iconName: p.icon }))
@@ -354,6 +356,168 @@ Kirigami.ApplicationWindow {
                 FormCard.FormButtonDelegate {
                     text: qsTr("Get apps (Discover)"); icon.name: "plasmadiscover"
                     onClicked: api.call("launch", { app: "org.kde.discover" })
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Language & region
+    Component {
+        id: regionPage
+        FormCard.FormCardPage {
+            id: rpage
+            title: qsTr("Language & region")
+            property var st: ({})
+            property var zones: []
+            property bool relogin: false
+            readonly property var langIds: Object.keys(st.languages || {})
+            readonly property var fmtIds: Object.keys(st.formats_choices || {})
+            function update(v) { st = v; if (v.relogin_needed !== undefined) relogin = relogin || v.relogin_needed }
+            Component.onCompleted: {
+                api.call("region.state", {}, v => st = v)
+                api.call("region.timezones", {}, v => zones = v.timezones)
+            }
+
+            Kirigami.InlineMessage {
+                Layout.fillWidth: true; Layout.margins: Kirigami.Units.largeSpacing
+                visible: rpage.relogin || (!!rpage.st.language && rpage.st.language !== rpage.st.running_language)
+                type: Kirigami.MessageType.Information
+                text: qsTr("The new language is used after you log out and back in.")
+                actions: Kirigami.Action {
+                    text: qsTr("Log out now"); icon.name: "system-log-out"
+                    onTriggered: api.call("session.logout", {})
+                }
+            }
+            Kirigami.InlineMessage {
+                Layout.fillWidth: true; Layout.margins: Kirigami.Units.largeSpacing
+                visible: (rpage.st.missing_locales || []).length > 0
+                type: Kirigami.MessageType.Warning
+                text: qsTr("Not installed on this system: %1").arg((rpage.st.missing_locales || []).join(", "))
+            }
+
+            FormCard.FormHeader { title: qsTr("Language") }
+            FormCard.FormCard {
+                Choice {
+                    text: qsTr("Desktop language")
+                    description: qsTr("Menus, apps and messages. Text that is not translated stays in English.")
+                    keys: rpage.langIds
+                    labels: rpage.langIds.map(k => rpage.st.languages[k])
+                    value: rpage.st.language || ""
+                    onChosen: key => api.call("region.language", { language: key }, v => rpage.update(v))
+                }
+                Choice {
+                    text: qsTr("Formats")
+                    description: qsTr("Date, time, numbers, currency and units")
+                    keys: rpage.fmtIds
+                    labels: rpage.fmtIds.map(k => rpage.st.formats_choices[k])
+                    value: rpage.st.formats || ""
+                    onChosen: key => api.call("region.formats", { formats: key }, v => rpage.update(v))
+                }
+                FormCard.FormButtonDelegate {
+                    text: qsTr("Use for the login screen and new users")
+                    description: rpage.st.system_language === rpage.st.language ? qsTr("Already the same")
+                                 : qsTr("Asks for an administrator password")
+                    enabled: rpage.st.system_language !== rpage.st.language
+                    icon.name: "system-users"
+                    onClicked: api.call("region.system_language", { language: rpage.st.language }, v => rpage.st = v)
+                }
+            }
+
+            FormCard.FormHeader { title: qsTr("Time zone") }
+            FormCard.FormCard {
+                Choice {
+                    text: qsTr("Time zone")
+                    description: qsTr("The clock is set automatically from the internet.")
+                    keys: rpage.zones
+                    labels: rpage.zones.map(z => z.replace(/_/g, " "))
+                    value: rpage.st.timezone || ""
+                    onChosen: key => api.call("region.timezone", { timezone: key }, v => rpage.st = v)
+                }
+            }
+            FormCard.FormCard {
+                Layout.topMargin: Kirigami.Units.largeSpacing
+                FormCard.FormButtonDelegate {
+                    text: qsTr("More languages and detailed formats…")
+                    icon.name: "preferences-desktop-locale"
+                    onClicked: api.call("launch", { app: "kcm_regionandlang" })
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Keyboard
+    Component {
+        id: keyboardPage
+        FormCard.FormCardPage {
+            id: kpage
+            title: qsTr("Keyboard")
+            property var kb: ({ layouts: [], choices: {}, switch_choices: {} })
+            readonly property var allIds: Object.keys(kb.choices || {})
+            readonly property var addable: allIds.filter(k => kb.layouts.indexOf(k) < 0)
+            readonly property var switchIds: Object.keys(kb.switch_choices || {})
+            function set(layouts, sw) {
+                api.call("region.keyboard", { layouts: layouts, switch: sw === undefined ? kb.switch : sw },
+                         v => kb = v.keyboard)
+            }
+            Component.onCompleted: api.call("region.state", {}, v => kb = v.keyboard)
+
+            FormCard.FormHeader { title: qsTr("Layouts") }
+            FormCard.FormCard {
+                Repeater {
+                    model: kpage.kb.layouts
+                    delegate: FormCard.AbstractFormDelegate {
+                        required property string modelData
+                        required property int index
+                        background: null
+                        contentItem: RowLayout {
+                            Kirigami.Icon { source: "input-keyboard"; implicitWidth: Kirigami.Units.iconSizes.smallMedium; implicitHeight: implicitWidth }
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                text: (kpage.kb.choices[modelData] || modelData)
+                                      + (index === 0 ? "  ·  " + qsTr("default") : "")
+                            }
+                            QQC2.ToolButton {
+                                icon.name: "go-up"; visible: index > 0
+                                QQC2.ToolTip.text: qsTr("Make default"); QQC2.ToolTip.visible: hovered
+                                onClicked: {
+                                    const l = kpage.kb.layouts.slice(); l.splice(index, 1); l.unshift(modelData); kpage.set(l)
+                                }
+                            }
+                            QQC2.ToolButton {
+                                icon.name: "list-remove"; enabled: kpage.kb.layouts.length > 1
+                                QQC2.ToolTip.text: qsTr("Remove"); QQC2.ToolTip.visible: hovered
+                                onClicked: kpage.set(kpage.kb.layouts.filter(x => x !== modelData))
+                            }
+                        }
+                    }
+                }
+                FormCard.FormComboBoxDelegate {
+                    text: qsTr("Add a layout")
+                    enabled: kpage.kb.layouts.length < 4 && kpage.addable.length > 0
+                    displayText: qsTr("Choose…")
+                    model: kpage.addable.map(k => kpage.kb.choices[k])
+                    currentIndex: -1
+                    onActivated: idx => kpage.set(kpage.kb.layouts.concat([kpage.addable[idx]]))
+                }
+            }
+            FormCard.FormHeader { title: qsTr("Switching") }
+            FormCard.FormCard {
+                Choice {
+                    text: qsTr("Switch layouts with")
+                    description: qsTr("The current layout is shown in the system tray; click it to switch.")
+                    enabled: kpage.kb.layouts.length > 1
+                    keys: kpage.switchIds
+                    labels: kpage.switchIds.map(k => kpage.kb.switch_choices[k])
+                    value: kpage.kb.switch || ""
+                    onChosen: key => kpage.set(kpage.kb.layouts, key)
+                }
+            }
+            FormCard.FormCard {
+                Layout.topMargin: Kirigami.Units.largeSpacing
+                FormCard.FormButtonDelegate {
+                    text: qsTr("Key repeat, Num Lock and more keyboard settings…")
+                    icon.name: "preferences-desktop-keyboard"
+                    onClicked: api.call("launch", { app: "kcm_keyboard" })
                 }
             }
         }

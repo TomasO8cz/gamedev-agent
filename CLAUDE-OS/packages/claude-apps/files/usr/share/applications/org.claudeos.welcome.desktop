@@ -1,10 +1,13 @@
 [Desktop Entry]
 Type=Application
 Name=Welcome to CLAUDE OS
+Name[cs]=Vítejte v CLAUDE OS
 Comment=First steps and tips
+Comment[cs]=První kroky a tipy
 Exec=claude-welcome
 Icon=claude-os
 Categories=Qt;KDE;System;
 Keywords=welcome;tour;first;start;
+Keywords[cs]=vítejte;průvodce;začátek;
 StartupNotify=true
 StartupWMClass=org.claudeos.welcome

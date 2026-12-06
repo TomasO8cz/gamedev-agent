@@ -2,7 +2,7 @@
 # CLAUDE OS: "Safe graphics" boot entry in the main GRUB menu. Boots the newest
 # kernel with kernel mode setting off and the NVIDIA modules blocked, so the
 # desktop comes up on the firmware framebuffer after a broken driver change.
-# Remove the driver in CLAUDE Settings → Graphics drivers, then restart.
+# Remove the driver in Settings → Graphics drivers, then restart.
 set -e
 # shellcheck disable=SC1091
 . "${pkgdatadir:-/usr/share/grub}/grub-mkconfig_lib"

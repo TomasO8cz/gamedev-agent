@@ -1,4 +1,4 @@
-"""Live resource sampling for CLAUDE System Monitor (psutil, nvidia-smi, sysfs)."""
+"""Live resource sampling for System Monitor (psutil, nvidia-smi, sysfs)."""
 from __future__ import annotations
 
 import os

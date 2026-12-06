@@ -1,4 +1,4 @@
-"""Gaming status for CLAUDE Gaming Center: Steam, Proton, GameMode, MangoHud,
+"""Gaming status for Gaming Center: Steam, Proton, GameMode, MangoHud,
 Vulkan and controllers. Nothing here modifies game files or bypasses
 anti-cheat; launch options are only suggested to the user."""
 from __future__ import annotations
@@ -90,7 +90,7 @@ def set_mangohud_global(enabled: bool) -> dict:
     """Show the MangoHud overlay in every Vulkan/OpenGL game (from the next login)."""
     if enabled:
         MANGOHUD_ENV.parent.mkdir(parents=True, exist_ok=True)
-        MANGOHUD_ENV.write_text("# Written by CLAUDE Gaming Center\nMANGOHUD=1\n")
+        MANGOHUD_ENV.write_text("# Written by Gaming Center\nMANGOHUD=1\n")
     else:
         MANGOHUD_ENV.unlink(missing_ok=True)
     return {"mangohud_global": mangohud_global(), "applies": "next login"}

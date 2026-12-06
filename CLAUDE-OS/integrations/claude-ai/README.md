@@ -7,6 +7,6 @@ Design summary (details in ARCHITECTURE.md §4):
 * D-Bus API `org.claudeos.AI1`; every capability is a polkit action, sensitive
   actions need explicit user confirmation.
 * API key stored in the user's KWallet / Secret Service — never in files, never in Git.
-* Master switch (CLAUDE AI Settings / CLAUDE Settings): stop + disable + mask the
+* Master switch (AI Settings / Settings): stop + disable + mask the
   unit and enable an nftables rule dropping the service user's traffic.
 * Connector abstraction so a future JARVIS-style project can plug in.

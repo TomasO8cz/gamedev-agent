@@ -21,7 +21,7 @@ Presentation {
     }
     Card { heading: "Welcome to CLAUDE OS"; body: "A fast, clean desktop for work and games, built on Ubuntu and KDE Plasma." }
     Card { heading: "Made for gaming"; body: "Steam, Proton, GameMode and MangoHud are ready. Pick the Gaming profile in Gaming Center for maximum performance." }
-    Card { heading: "Your displays, your refresh rate"; body: "1080p to 4K, 60 to 240 Hz and variable refresh rate: set them in CLAUDE Settings → Displays." }
-    Card { heading: "NVIDIA graphics"; body: "After installation, CLAUDE Settings → Graphics drivers installs Ubuntu's signed NVIDIA driver in one click." }
+    Card { heading: "Your displays, your refresh rate"; body: "1080p to 4K, 60 to 240 Hz and variable refresh rate: set them in Settings → Displays." }
+    Card { heading: "NVIDIA graphics"; body: "After installation, Settings → Graphics drivers installs Ubuntu's signed NVIDIA driver in one click." }
     Card { heading: "Private by default"; body: "No telemetry. The optional AI assistant stays off and blocked until you turn it on." }
 }

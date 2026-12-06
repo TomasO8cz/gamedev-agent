@@ -1,10 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name=CLAUDE System Monitor
+Name=System Monitor
+Name[cs]=Sledování systému
 Comment=CPU, memory, disk, network and GPU usage
+Comment[cs]=Vytížení procesoru, paměti, disku, sítě a grafiky
 Exec=claude-monitor
 Icon=utilities-system-monitor
 Categories=Qt;KDE;System;Monitor;
 Keywords=monitor;cpu;gpu;memory;process;task manager;temperature;
+Keywords[cs]=sledování;procesor;grafika;paměť;proces;správce úloh;teplota;
 StartupNotify=true
 StartupWMClass=org.claudeos.monitor

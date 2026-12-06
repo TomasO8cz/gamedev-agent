@@ -1,0 +1,750 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid " — up to %1 Hz"
+msgstr ""
+
+msgid "%1 (%2 cores, %3 threads)"
+msgstr ""
+
+msgid "%1 free"
+msgstr ""
+
+msgid "%1 free of %2"
+msgstr ""
+
+msgid "%1 → %2 (install from Discover or with fwupdmgr update)"
+msgstr ""
+
+msgid ", %1 GHz"
+msgstr ""
+
+msgid ", Secure Boot %1"
+msgstr ""
+
+msgid "A fast, clean desktop for work and games. This short tour shows the few things worth setting up. You can open it again any time from the application menu."
+msgstr ""
+
+msgid "AI Settings"
+msgstr ""
+
+msgid "API key"
+msgstr ""
+
+msgid "About this PC"
+msgstr ""
+
+msgid "Add a layout"
+msgstr ""
+
+msgid "Add an API key first."
+msgstr ""
+
+msgid "Allow me to send questions to Claude"
+msgstr ""
+
+msgid "Already the same"
+msgstr ""
+
+msgid "Alt+Shift"
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "An API key is stored"
+msgstr ""
+
+msgid "An NVIDIA card is present but uses the open-source driver. Install the NVIDIA driver for full gaming performance, CUDA and NVENC."
+msgstr ""
+
+msgid "An NVIDIA graphics card was found. For the best gaming performance install the NVIDIA driver (needs the internet and a restart)."
+msgstr ""
+
+msgid "Animations"
+msgstr ""
+
+msgid "Anthropic API key"
+msgstr ""
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Apps (%1)"
+msgstr ""
+
+msgid "Arrangement and more…"
+msgstr ""
+
+msgid "Ask Claude"
+msgstr ""
+
+msgid "Asks for an administrator password"
+msgstr ""
+
+msgid "Assistant"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Automatic (full-screen games)"
+msgstr ""
+
+msgid "Automatic updates"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Battery"
+msgstr ""
+
+msgid "Bluetooth…"
+msgstr ""
+
+msgid "Both Shift keys"
+msgstr ""
+
+msgid "CLAUDE Dark"
+msgstr ""
+
+msgid "CLAUDE Light"
+msgstr ""
+
+msgid "CLAUDE OS collects no telemetry. Crash reporting and usage statistics are not installed."
+msgstr ""
+
+msgid "CLAUDE OS does not limit the frame rate or refresh rate. Arrangement, HDR and orientation are in System Settings."
+msgstr ""
+
+msgid "CPU"
+msgstr ""
+
+msgid "Check again"
+msgstr ""
+
+msgid "Check for updates"
+msgstr ""
+
+msgid "Checking for updates…"
+msgstr ""
+
+msgid "Choose your look"
+msgstr ""
+
+msgid "Choose…"
+msgstr ""
+
+msgid "Claude AI"
+msgstr ""
+
+msgid "Claude AI (optional)"
+msgstr ""
+
+msgid "Computer name"
+msgstr ""
+
+msgid "Controllers"
+msgstr ""
+
+msgid "Copied. Paste into the game's Properties → Launch options in Steam."
+msgstr ""
+
+msgid "Copy launch options"
+msgstr ""
+
+msgid "Ctrl+Shift"
+msgstr ""
+
+msgid "Current state"
+msgstr ""
+
+msgid "Czech"
+msgstr ""
+
+msgid "Czech (QWERTY)"
+msgstr ""
+
+msgid "Czech (QWERTY, Windows)"
+msgstr ""
+
+msgid "Czech (QWERTZ, Windows)"
+msgstr ""
+
+msgid "Czechia (24 h, 1 234,50 Kč, dd. mm. yyyy)"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Dark is the default. You can change this later in Settings."
+msgstr ""
+
+msgid "Date, time, numbers, currency and units"
+msgstr ""
+
+msgid "Delete key"
+msgstr ""
+
+msgid "Desktop language"
+msgstr ""
+
+msgid "Discover"
+msgstr ""
+
+msgid "Disk"
+msgstr ""
+
+msgid "Displays"
+msgstr ""
+
+msgid "Driver in use: %1"
+msgstr ""
+
+msgid "Effects"
+msgstr ""
+
+msgid "End process"
+msgstr ""
+
+msgid "English (UK)"
+msgstr ""
+
+msgid "English (US)"
+msgstr ""
+
+msgid "Everyday use: responsive and efficient."
+msgstr ""
+
+msgid "Find apps in Discover, change anything in Settings, and read the user guide for tips."
+msgstr ""
+
+msgid "Firewall…"
+msgstr ""
+
+msgid "Firmware"
+msgstr ""
+
+msgid "Formats"
+msgstr ""
+
+msgid "GameMode"
+msgstr ""
+
+msgid "Gamescope"
+msgstr ""
+
+msgid "Gaming"
+msgstr ""
+
+msgid "Gaming Center"
+msgstr ""
+
+msgid "German"
+msgstr ""
+
+msgid "Get Steam in Discover"
+msgstr ""
+
+msgid "Get apps (Discover)"
+msgstr ""
+
+msgid "Graphics"
+msgstr ""
+
+msgid "Graphics and gaming"
+msgstr ""
+
+msgid "Graphics drivers"
+msgstr ""
+
+msgid "Graphics hardware"
+msgstr ""
+
+msgid "Hardware"
+msgstr ""
+
+msgid "If the desktop does not start after a driver change, choose “Safe graphics” in the boot menu (hold Shift or press Esc while starting) and remove the driver here."
+msgstr ""
+
+msgid "Install CLAUDE OS…"
+msgstr ""
+
+msgid "Install all updates"
+msgstr ""
+
+msgid "Install recommended driver (%1)"
+msgstr ""
+
+msgid "Installed (add “gamescope -f --” before %command% to use it)"
+msgstr ""
+
+msgid "Installed automatically every day"
+msgstr ""
+
+msgid "Installed packages"
+msgstr ""
+
+msgid "Installing updates…"
+msgstr ""
+
+msgid "Kernel"
+msgstr ""
+
+msgid "Key repeat, Num Lock and more keyboard settings…"
+msgstr ""
+
+msgid "Keyboard"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Language & region"
+msgstr ""
+
+msgid "Layouts"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Light by day, dark at night"
+msgstr ""
+
+msgid "Log out and back in to apply."
+msgstr ""
+
+msgid "Log out now"
+msgstr ""
+
+msgid "Longest battery life and quietest fans. Indexing paused."
+msgstr ""
+
+msgid "Make default"
+msgstr ""
+
+msgid "MangoHud is not installed."
+msgstr ""
+
+msgid "Maximum CPU performance. Uses more power."
+msgstr ""
+
+msgid "Memory"
+msgstr ""
+
+msgid "Menus, apps and messages. Text that is not translated stays in English."
+msgstr ""
+
+msgid "Meta+Space"
+msgstr ""
+
+msgid "Model"
+msgstr ""
+
+msgid "More languages and detailed formats…"
+msgstr ""
+
+msgid "NVIDIA driver"
+msgstr ""
+
+msgid "NVIDIA driver version"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Navy and graphite, the default"
+msgstr ""
+
+msgid "Network"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "No API key stored"
+msgstr ""
+
+msgid "No NVIDIA graphics card found. The open-source drivers (Mesa) are in use and need no setup."
+msgstr ""
+
+msgid "No Vulkan device found"
+msgstr ""
+
+msgid "No game controller connected"
+msgstr ""
+
+msgid "No key (use the panel indicator)"
+msgstr ""
+
+msgid "None yet. Enable Steam Play in Steam → Settings → Compatibility, Steam then downloads Proton."
+msgstr ""
+
+msgid "Not installed automatically"
+msgstr ""
+
+msgid "Not installed on this system: %1"
+msgstr ""
+
+msgid "Nothing is sent anywhere."
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Off and blocked"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Open AI Settings"
+msgstr ""
+
+msgid "Open Gaming Center"
+msgstr ""
+
+msgid "Open Update Manager"
+msgstr ""
+
+msgid "Open graphics driver settings"
+msgstr ""
+
+msgid "Operating system"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Per user. Only the text you type in the box below is sent, never your files or screen."
+msgstr ""
+
+msgid "Per-game tools"
+msgstr ""
+
+msgid "Performance"
+msgstr ""
+
+msgid "Performance overlay in every game (MangoHud)"
+msgstr ""
+
+msgid "Performance plus GameMode held active, background file indexing paused."
+msgstr ""
+
+msgid "Performance profile"
+msgstr ""
+
+msgid "Power profile"
+msgstr ""
+
+msgid "Power profiles offered by this PC"
+msgstr ""
+
+msgid "Privacy"
+msgstr ""
+
+msgid "Privacy & AI"
+msgstr ""
+
+msgid "Processes"
+msgstr ""
+
+msgid "Processor"
+msgstr ""
+
+msgid "Proton versions"
+msgstr ""
+
+msgid "Question"
+msgstr ""
+
+msgid "Questions you type are sent to Anthropic's API. Nothing is sent in the background."
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh rate"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Remove NVIDIA driver (recovery)"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Restart the computer to finish installing updates."
+msgstr ""
+
+msgid "Return to the open-source driver if the screen stays black or games crash."
+msgstr ""
+
+msgid "Save key"
+msgstr ""
+
+msgid "Scale"
+msgstr ""
+
+msgid "Secure Boot"
+msgstr ""
+
+msgid "Security update · "
+msgstr ""
+
+msgid "Security updates"
+msgstr ""
+
+msgid "Security updates are installed automatically every day. Feature updates of the system and apps are offered in Update Manager."
+msgstr ""
+
+msgid "Security updates install automatically. CLAUDE OS collects no telemetry."
+msgstr ""
+
+msgid "Send"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Short transitions. Turn off for an instant, static desktop."
+msgstr ""
+
+msgid "Shows FPS, frame time, CPU and GPU load. Applies from the next login."
+msgstr ""
+
+msgid "Skip"
+msgstr ""
+
+msgid "Slovak"
+msgstr ""
+
+msgid "Software updates"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Space used by CLAUDE OS"
+msgstr ""
+
+msgid "Start Steam"
+msgstr ""
+
+msgid "Start using CLAUDE OS"
+msgstr ""
+
+msgid "Starting Steam…"
+msgstr ""
+
+msgid "Steam"
+msgstr ""
+
+msgid "Steam is installed; the first start downloads the Steam client (about 500 MB)"
+msgstr ""
+
+msgid "Steam is not installed"
+msgstr ""
+
+msgid "Steam is ready"
+msgstr ""
+
+msgid "Steam is running"
+msgstr ""
+
+msgid "Steam launch options for one game"
+msgstr ""
+
+msgid "Stops and masks the service and blocks its network access. Needs the administrator password."
+msgstr ""
+
+msgid "Stored only on this computer, readable by the AI service alone (not by apps or other users)."
+msgstr ""
+
+msgid "Switch layouts with"
+msgstr ""
+
+msgid "Switching"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "System (%1)"
+msgstr ""
+
+msgid "System (without swap)"
+msgstr ""
+
+msgid "System Monitor"
+msgstr ""
+
+msgid "System info"
+msgstr ""
+
+msgid "Temperatures"
+msgstr ""
+
+msgid "The AI component (claude-ai) is not installed. CLAUDE OS works fully without it."
+msgstr ""
+
+msgid "The AI component is not installed."
+msgstr ""
+
+msgid "The Claude AI assistant is optional and off until you turn it on in AI Settings."
+msgstr ""
+
+msgid "The NVIDIA driver is installed and active."
+msgstr ""
+
+msgid "The NVIDIA driver is installed. Restart to start using it."
+msgstr ""
+
+msgid "The NVIDIA driver is installed. Restart to use it."
+msgstr ""
+
+msgid "The clock is set automatically from the internet."
+msgstr ""
+
+msgid "The current layout is shown in the system tray; click it to switch."
+msgstr ""
+
+msgid "The new language is used after you log out and back in."
+msgstr ""
+
+msgid "The service is masked and its network access is blocked by the firewall."
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "This display or driver does not report VRR support."
+msgstr ""
+
+msgid "Time zone"
+msgstr ""
+
+msgid "Translucent panel and menus. Off makes everything opaque."
+msgstr ""
+
+msgid "Transparency and blur"
+msgstr ""
+
+msgid "Turn off completely"
+msgstr ""
+
+msgid "Turn on"
+msgstr ""
+
+msgid "Turned off and blocked: the service cannot start or reach the network."
+msgstr ""
+
+msgid "Turned off. Nothing is sent anywhere."
+msgstr ""
+
+msgid "Turned on. Nothing is sent unless you ask Claude something."
+msgstr ""
+
+msgid "Ubuntu's signed driver: works with Secure Boot and follows kernel updates."
+msgstr ""
+
+msgid "United Kingdom (24 h, £1,234.50, dd/mm/yyyy)"
+msgstr ""
+
+msgid "United States (12 h, $1,234.50, mm/dd/yyyy)"
+msgstr ""
+
+msgid "Update Manager"
+msgstr ""
+
+msgid "Updates"
+msgstr ""
+
+msgid "Updates and privacy"
+msgstr ""
+
+msgid "Updating apps…"
+msgstr ""
+
+msgid "Use for the login screen and new users"
+msgstr ""
+
+msgid "User guide"
+msgstr ""
+
+msgid "VRAM %1 / %2 MiB"
+msgstr ""
+
+msgid "Variable refresh rate (VRR / FreeSync / G-SYNC Compatible)"
+msgstr ""
+
+msgid "Vulkan"
+msgstr ""
+
+msgid "Vulkan %1 · %2 %3"
+msgstr ""
+
+msgid "Waiting for Claude…"
+msgstr ""
+
+msgid "Wallpaper, colours, icons and fonts…"
+msgstr ""
+
+msgid "Welcome to CLAUDE OS"
+msgstr ""
+
+msgid "Xbox, PlayStation and Switch Pro controllers work over USB and Bluetooth."
+msgstr ""
+
+msgid "You are trying CLAUDE OS from the USB stick. Nothing is saved after a restart."
+msgstr ""
+
+msgid "You're all set"
+msgstr ""
+
+msgid "Your consent"
+msgstr ""
+
+msgid "Your graphics work with the built-in open-source drivers. No setup needed."
+msgstr ""
+
+msgid "Your system is up to date"
+msgstr ""
+
+msgid "default"
+msgstr ""
+
+msgid "load %1"
+msgstr ""
+
+msgid "n/a"
+msgstr ""
+
+msgid "none"
+msgstr ""
+
+msgid "not available"
+msgstr ""
+
+msgid "not installed"
+msgstr ""
+
+msgid "of %1"
+msgstr ""
+
+msgid "on battery"
+msgstr ""
+
+msgid "plugged in"
+msgstr ""
+
+msgid "read %1, write %2"
+msgstr ""
+
+msgid "vulkaninfo is not installed"
+msgstr ""

@@ -1,4 +1,4 @@
-// CLAUDE System Monitor: live CPU, memory, disk, network, GPU, temperatures
+// System Monitor: live CPU, memory, disk, network, GPU, temperatures
 // and a process list. Sampling runs in the backend every 2 s, only while the
 // window is visible.
 import QtQuick

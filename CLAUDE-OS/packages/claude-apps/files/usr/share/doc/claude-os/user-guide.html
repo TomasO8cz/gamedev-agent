@@ -36,7 +36,7 @@
 <h2>CLAUDE apps</h2>
 <table>
 <tr><th>App</th><th>What it is for</th></tr>
-<tr><td>CLAUDE Settings</td><td>Dark or light theme, animations, transparency; per display resolution, refresh rate, scaling and variable refresh rate (VRR); performance profile; graphics drivers; privacy and AI; information about the PC. Everything else is in System Settings.</td></tr>
+<tr><td>Settings</td><td>Dark or light theme, animations, transparency; per display resolution, refresh rate, scaling and variable refresh rate (VRR); performance profile; graphics drivers; privacy and AI; information about the PC. Everything else is in System Settings.</td></tr>
 <tr><td>Update Manager</td><td>System, app and firmware updates. Security updates install automatically every day.</td></tr>
 <tr><td>System Monitor</td><td>CPU, memory, disk, network and graphics card usage, temperatures, and the running programs.</td></tr>
 <tr><td>Gaming Center</td><td>Steam, Proton versions, the performance profile, GameMode, the MangoHud overlay, Vulkan and controllers.</td></tr>
@@ -44,8 +44,11 @@
 </table>
 <p>Apps are installed from <b>Discover</b> (Ubuntu packages and Flathub).</p>
 
+<h2>Language and keyboard</h2>
+<p>Settings → Language &amp; region switches the desktop between English and Czech (čeština), sets the formats for dates, numbers and currency, and the time zone. The language changes after you log out and back in. Settings → Keyboard adds layouts (for example Czech and English US) and the key that switches between them (Alt+Shift by default); the current layout is shown in the system tray. The Welcome app sets Czech language, formats and keyboard with one click.</p>
+
 <h2>Displays</h2>
-<p>CLAUDE Settings → Displays sets resolution, refresh rate (60 to 240 Hz and higher, whatever the monitor offers), scaling (100 %–300 %) and VRR (FreeSync / G‑SYNC Compatible: <i>Automatic</i> enables it for full‑screen games). CLAUDE OS does not cap the frame rate. Arrangement of several monitors, HDR and rotation are under “Arrangement and more…”.</p>
+<p>Settings → Displays sets resolution, refresh rate (60 to 240 Hz and higher, whatever the monitor offers), scaling (100 %–300 %) and VRR (FreeSync / G‑SYNC Compatible: <i>Automatic</i> enables it for full‑screen games). CLAUDE OS does not cap the frame rate. Arrangement of several monitors, HDR and rotation are under “Arrangement and more…”.</p>
 
 <h2>Games</h2>
 <ol>
@@ -66,7 +69,7 @@
 <p>The choice is kept across restarts. In a terminal: <code>claude-profile set gaming</code>.</p>
 
 <h2>NVIDIA graphics cards</h2>
-<p>CLAUDE Settings → Graphics drivers → <b>Install recommended driver</b>, then restart. The driver comes from Ubuntu with signed kernel modules, so it works with Secure Boot and follows kernel updates. If the screen stays black afterwards, see <a href="RECOVERY.md">the recovery guide</a>: choose “CLAUDE OS (safe graphics)” in the boot menu (press <kbd>Esc</kbd> while starting) and remove the driver on the same page.</p>
+<p>Settings → Graphics drivers → <b>Install recommended driver</b>, then restart. The driver comes from Ubuntu with signed kernel modules, so it works with Secure Boot and follows kernel updates. If the screen stays black afterwards, see <a href="RECOVERY.md">the recovery guide</a>: choose “CLAUDE OS (safe graphics)” in the boot menu (press <kbd>Esc</kbd> while starting) and remove the driver on the same page.</p>
 
 <h2>Privacy</h2>
 <p>CLAUDE OS sends no telemetry and has no crash reporter. The optional Claude assistant is off and blocked by the firewall after installation. To use it, an administrator stores an Anthropic API key in AI Settings and turns it on, and each user allows it for themselves. Only the text you type is sent. “Turn off completely” blocks it again.</p>

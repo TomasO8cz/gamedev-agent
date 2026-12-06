@@ -47,6 +47,25 @@ def full_checks(user: str, live: bool) -> list[tuple[str, str, str]]:
          SESSION_ENV + PY + "\"from claudeos import appearance as a; print(a.set_animations(False)['animations'], "
          "a.set_animations(True)['animations'])\"; " + SESSION_CONFIG +
          "kreadconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor", r"^False True\n0\.75$"),
+        # --- Language, formats and keyboard (English / Czech) ------------------------
+        ("Czech locale generated, translations installed (system, Plasma, apps, Firefox)",
+         "locale -a | grep -ci '^cs_CZ.utf8$'; "
+         "for f in claude-os plasmashell kcm_keyboard; do test -f /usr/share/locale/cs/LC_MESSAGES/$f.mo || echo MISSING $f; done; "
+         "dpkg-query -W -f='${Status}\\n' language-pack-cs firefox-l10n-cs hunspell-cs | grep -c 'install ok installed'",
+         r"^1\n3$"),
+        ("apps speak Czech when the language is Czech",
+         "LANGUAGE=cs:en_US " + PY + "\"from claudeos.i18n import _; print(_('Settings'), '|', _('Keyboard'))\"",
+         r"^Nastavení \| Klávesnice$"),
+        ("keyboard: CZ + US layouts applied in the running session (KWin)",
+         SESSION_ENV + PY + "\"import time; from claudeos import region as r; r.set_keyboard(['cz', 'us'], 'grp:alt_shift_toggle'); "
+         "time.sleep(3); print(r.active_layouts()); r.set_keyboard(['us']); time.sleep(3); print(r.active_layouts())\"",
+         r"^\['cz', 'us'\]\n\['us'\]$"),
+        ("language and formats: Czech saved for the next login, English restored",
+         SESSION_ENV + PY + "\"from claudeos import region as r; s=r.set_language('cs_CZ', 'cs_CZ'); "
+         "print(s['language'], s['formats'], s['relogin_needed'], s['missing_locales']); "
+         "s=r.set_language('en_US', 'en_US'); print(s['language'], s['formats'])\"; "
+         "grep -E '^(LANG|LANGUAGE)=' ~/.config/plasma-localerc",
+         r"^cs_CZ cs_CZ True \[\]\nen_US en_US\nLANG=en_US.UTF-8\nLANGUAGE=en_US$"),
         ("Appearance: transparency off and on (KWin blur)",
          SESSION_ENV + PY + "\"from claudeos import appearance as a; print(a.set_transparency(False)['transparency'], "
          "a.set_transparency(True)['transparency'])\"", r"^False True$"),
@@ -187,7 +206,7 @@ def apps_tour(con, rec: ScreenRecorder, report: dict, live: bool) -> None:
     wake(rec)
     rec.shot("app-welcome")  # opened by autostart at first login
     con.run("pkill -f 'claudeos.ui welcome'; true")
-    for app, page in (("settings", "display"), ("settings", "about"), ("gaming", ""), ("monitor", ""),
+    for app, page in (("settings", "display"), ("settings", "region"), ("settings", "keyboard"), ("settings", "about"), ("gaming", ""), ("monitor", ""),
                       ("updates", ""), ("ai", "")):
         arg = f" --page {page}" if page else ""
         con.run(SESSION_ENV + f"(setsid claude-{app}{arg} >/dev/null 2>&1 &)")

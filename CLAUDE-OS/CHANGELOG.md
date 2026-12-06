@@ -8,7 +8,7 @@ Phases 4–9: the `full` profile, the first image with every component of the
 Compact 1.0 specification (decisions 0008–0011).
 
 ### Added
-- `claude-apps` (PySide6 + Kirigami): CLAUDE Settings (appearance, displays
+- `claude-apps` (PySide6 + Kirigami): Settings (appearance, displays
   with resolution, refresh rate, scaling and VRR, performance profile,
   graphics drivers, updates, privacy, about), Welcome (first login), Update
   Manager (PackageKit + fwupd), System Monitor, Gaming Center and AI Settings.
@@ -35,7 +35,7 @@ Compact 1.0 specification (decisions 0008–0011).
 
 ### Changed
 - The taskbar launchers are Firefox, Files, Konsole, Discover, Gaming Center
-  and CLAUDE Settings.
+  and Settings.
 
 ## [0.3.0] — 2026-12-06
 

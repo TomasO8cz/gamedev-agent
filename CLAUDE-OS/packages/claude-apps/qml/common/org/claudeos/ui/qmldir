@@ -3,3 +3,4 @@ Api 1.0 Api.qml
 StatTile 1.0 StatTile.qml
 PageHeader 1.0 PageHeader.qml
 singleton Fmt 1.0 Fmt.qml
+Choice 1.0 Choice.qml

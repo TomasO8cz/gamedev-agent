@@ -1,10 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name=CLAUDE Settings
-Comment=Appearance, displays, performance, drivers and more
+Name=Settings
+Name[cs]=Nastavení
+Comment=Appearance, displays, language, keyboard, performance, drivers and more
+Comment[cs]=Vzhled, displeje, jazyk, klávesnice, výkon, ovladače a další
 Exec=claude-settings
 Icon=claude-os
 Categories=Qt;KDE;Settings;
-Keywords=settings;preferences;configure;theme;display;refresh;vrr;driver;nvidia;performance;
+Keywords=settings;preferences;configure;theme;display;refresh;vrr;language;keyboard;layout;locale;timezone;driver;nvidia;performance;
+Keywords[cs]=nastavení;předvolby;motiv;displej;jazyk;klávesnice;čeština;ovladač;výkon;
 StartupNotify=true
 StartupWMClass=org.claudeos.settings

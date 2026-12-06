@@ -2,3 +2,5 @@
 # (hook 30-mozilla-repo.sh). Ubuntu's "firefox" package only installs the snap,
 # and CLAUDE OS ships no snapd.
 firefox
+# Czech user interface for Firefox (also from Mozilla's repository).
+firefox-l10n-cs

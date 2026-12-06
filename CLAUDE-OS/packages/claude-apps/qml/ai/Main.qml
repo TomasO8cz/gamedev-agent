@@ -1,4 +1,4 @@
-// CLAUDE AI Settings: the optional Claude assistant. Off by default; the
+// AI Settings: the optional Claude assistant. Off by default; the
 // "Turn off completely" switch masks the service and blocks its network access.
 import QtQuick
 import QtQuick.Layouts

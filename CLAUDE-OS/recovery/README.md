@@ -18,7 +18,7 @@ hold **Shift** (legacy BIOS) right after the firmware logo. It offers:
 ## 2. Graphics driver problems (black screen, crashes in games)
 
 1. Start **CLAUDE OS (safe graphics)** and log in.
-2. Open **CLAUDE Settings → Graphics drivers → Remove NVIDIA driver
+2. Open **Settings → Graphics drivers → Remove NVIDIA driver
    (recovery)** and confirm with your password, or in a terminal:
    `pkexec /usr/libexec/claude-os/driver-helper recover`
 3. Restart. The open‑source driver is used. Install a different driver

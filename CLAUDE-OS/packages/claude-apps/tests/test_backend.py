@@ -4,6 +4,8 @@
 """
 import json
 import os
+import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,7 +14,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from claudeos import ai, display, drivers, gaming, profiles, sysinfo  # noqa: E402
+from claudeos import ai, display, drivers, gaming, i18n, profiles, region, sysinfo  # noqa: E402
 
 KSCREEN = {
     "outputs": [
@@ -194,6 +196,120 @@ class ProfilesTest(unittest.TestCase):
             self.assertTrue(res["degraded"])
             self.assertTrue(any("could not set the power profile" in n for n in res["notes"]))
             self.assertEqual((Path(d) / "profile").read_text(), "gaming\n")
+
+class FakeKConfig:
+    """kreadconfig6 / kwriteconfig6 on a dict, for region tests."""
+
+    def __init__(self):
+        self.data = {}
+        self.calls = []
+
+    def run(self, cmd, timeout=None, check=True, **kw):
+        self.calls.append(cmd)
+        if cmd[0] == "kreadconfig6":
+            f, g, k, d = cmd[2], cmd[4], cmd[6], cmd[8]
+            return self.data.get((f, g, k), d) + "\n"
+        if cmd[0] == "kwriteconfig6":
+            f, g, k, v = cmd[3], cmd[5], cmd[7], cmd[8]
+            self.data[(f, g, k)] = v
+            return ""
+        if cmd[0] == "locale":
+            return "C.utf8\ncs_CZ.utf8\nen_US.utf8\n"
+        return ""
+
+
+class RegionTest(unittest.TestCase):
+    def setUp(self):
+        self.kc = FakeKConfig()
+        self.p = [mock.patch.object(region, "run", self.kc.run),
+                  mock.patch.object(region, "have", lambda c: c in ("dbus-send",)),
+                  mock.patch.object(region, "timezone", lambda: "Europe/Prague"),
+                  mock.patch.dict(os.environ, {"LANGUAGE": "", "LANG": "en_US.UTF-8"})]
+        for x in self.p:
+            x.start()
+
+    def tearDown(self):
+        for x in self.p:
+            x.stop()
+
+    def test_keyboard_layouts_variants_and_switch(self):
+        st = region.set_keyboard(["cz(qwerty)", "us"], "grp:alt_shift_toggle")
+        d = self.kc.data
+        self.assertEqual(d[("kxkbrc", "Layout", "LayoutList")], "cz,us")
+        self.assertEqual(d[("kxkbrc", "Layout", "VariantList")], "qwerty,")
+        self.assertEqual(d[("kxkbrc", "Layout", "Options")], "grp:alt_shift_toggle")
+        self.assertEqual(d[("kxkbrc", "Layout", "Use")], "true")
+        self.assertEqual(st["keyboard"]["layouts"], ["cz(qwerty)", "us"])
+        self.assertIn(["dbus-send", "--session", "--type=signal", "/Layouts", "org.kde.keyboard.reloadConfig"],
+                      self.kc.calls)
+
+    def test_keyboard_keeps_other_options_and_one_layout_has_no_switch(self):
+        self.kc.data[("kxkbrc", "Layout", "Options")] = "caps:ctrl_modifier,grp:win_space_toggle"
+        region.set_keyboard(["us"], "grp:alt_shift_toggle")
+        self.assertEqual(self.kc.data[("kxkbrc", "Layout", "Options")], "caps:ctrl_modifier")
+
+    def test_keyboard_rejects_bad_input(self):
+        for bad in ([], ["xx"], ["us;rm"], ["us", "cz", "sk", "de", "gb"]):
+            with self.assertRaises(ValueError):
+                region.set_keyboard(bad)
+        with self.assertRaises(ValueError):
+            region.set_keyboard(["us"], "grp:evil")
+
+    def test_language_and_formats(self):
+        st = region.set_language("cs_CZ", "cs_CZ")
+        self.assertEqual(self.kc.data[("plasma-localerc", "Translations", "LANGUAGE")], "cs:en_US")
+        self.assertEqual(self.kc.data[("plasma-localerc", "Formats", "LANG")], "cs_CZ.UTF-8")
+        self.assertEqual(st["language"], "cs_CZ")
+        self.assertEqual(st["formats"], "cs_CZ")
+        self.assertTrue(st["relogin_needed"])
+        self.assertEqual(st["missing_locales"], [])
+        region.set_language("en_US")
+        self.assertEqual(self.kc.data[("plasma-localerc", "Translations", "LANGUAGE")], "en_US")
+        with self.assertRaises(ValueError):
+            region.set_language("de_DE")
+        with self.assertRaises(ValueError):
+            region.set_formats("xx_XX")
+
+    def test_timezone_validation(self):
+        with mock.patch.object(region, "timezones", lambda: ["Europe/Prague", "UTC"]):
+            with self.assertRaises(ValueError):
+                region.set_timezone("../../etc/passwd")
+            with self.assertRaises(ValueError):
+                region.set_timezone("Mars/Base")
+            region.set_timezone("Europe/Prague")
+            self.assertIn(["timedatectl", "set-timezone", "Europe/Prague"], self.kc.calls)
+
+
+class TranslationTest(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parent.parent
+
+    def test_czech_catalogue_is_complete(self):
+        r = subprocess.run([sys.executable, str(self.ROOT / "tools/extract-strings.py"), "--check",
+                            str(self.ROOT / "po/cs.po")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_placeholders_kept(self):
+        sys.path.insert(0, str(self.ROOT / "tools"))
+        from po2mo import parse
+        for src, dst in parse((self.ROOT / "po/cs.po").read_text()).items():
+            if src:
+                self.assertEqual(sorted(re.findall(r"%\w+", src)), sorted(re.findall(r"%\w+", dst)), src)
+
+    def test_compiled_catalogue_translates(self):
+        sys.path.insert(0, str(self.ROOT / "tools"))
+        from po2mo import compile_mo, parse
+        with tempfile.TemporaryDirectory() as d:
+            mo = Path(d) / "cs/LC_MESSAGES/claude-os.mo"
+            mo.parent.mkdir(parents=True)
+            mo.write_bytes(compile_mo(parse((self.ROOT / "po/cs.po").read_text())))
+            with mock.patch.object(i18n, "LOCALEDIR", d), mock.patch.dict(os.environ, {"LANGUAGE": "cs:en_US"}):
+                i18n.reset()
+                try:
+                    self.assertEqual(i18n._("Keyboard"), "Klávesnice")
+                    self.assertEqual(i18n._("not a known string"), "not a known string")
+                finally:
+                    i18n.reset()
+
 
 class SysinfoTest(unittest.TestCase):
     def test_cpu_info(self):

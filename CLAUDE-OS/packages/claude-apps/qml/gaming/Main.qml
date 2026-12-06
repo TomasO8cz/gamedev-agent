@@ -1,4 +1,4 @@
-// CLAUDE Gaming Center: Steam, the performance profile, GameMode, MangoHud,
+// Gaming Center: Steam, the performance profile, GameMode, MangoHud,
 // Vulkan and controllers at a glance. It never edits game files and does not
 // touch anti-cheat; launch options are shown for the user to copy.
 import QtQuick

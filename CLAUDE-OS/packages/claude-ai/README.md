@@ -2,7 +2,7 @@
 
 Off and blocked after installation. Nothing is sent anywhere until:
 
-1. an administrator stores an Anthropic API key (CLAUDE AI Settings, or
+1. an administrator stores an Anthropic API key (AI Settings, or
    `echo KEY | pkexec /usr/lib/claude-ai/claude-ai-admin set-key`),
 2. an administrator turns the service on (`claude-ai-admin enable`), and
 3. the user gives their own consent in AI Settings.

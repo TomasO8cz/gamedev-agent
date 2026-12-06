@@ -1,10 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name=CLAUDE Update Manager
+Name=Update Manager
+Name[cs]=Správce aktualizací
 Comment=Install system, app and firmware updates
+Comment[cs]=Aktualizace systému, aplikací a firmwaru
 Exec=claude-updates
 Icon=system-software-update
 Categories=Qt;KDE;System;
 Keywords=update;upgrade;security;packages;
+Keywords[cs]=aktualizace;bezpečnost;balíčky;
 StartupNotify=true
 StartupWMClass=org.claudeos.updates

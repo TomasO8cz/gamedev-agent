@@ -13,6 +13,11 @@ cp -a "$HERE/src/claudeos" "$R/usr/lib/python3/dist-packages/"
 find "$R/usr/lib/python3/dist-packages" -name __pycache__ -prune -exec rm -rf {} +
 sed -i "s/^__version__ = .*/__version__ = \"$VERSION\"/" "$R/usr/lib/python3/dist-packages/claudeos/__init__.py"
 cp -a "$HERE/qml" "$R/usr/share/claude-os/qml"
+for po in "$HERE"/po/*.po; do
+    lang=$(basename "$po" .po)
+    mkdir -p "$R/usr/share/locale/$lang/LC_MESSAGES"
+    python3 "$HERE/tools/po2mo.py" "$po" "$R/usr/share/locale/$lang/LC_MESSAGES/claude-os.mo"
+done
 install -D -m 0644 "$HERE/README.md" "$R/usr/share/doc/claude-apps/README.md"
 
 mkdir -p "$R/DEBIAN"

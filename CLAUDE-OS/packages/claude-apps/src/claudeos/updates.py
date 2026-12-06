@@ -1,4 +1,4 @@
-"""System updates for CLAUDE Update Manager.
+"""System updates for Update Manager.
 
 * Ubuntu packages through PackageKit (the same service Discover uses).
   Authorisation goes through polkit, so administrators confirm with their

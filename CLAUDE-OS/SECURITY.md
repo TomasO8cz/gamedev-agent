@@ -29,7 +29,7 @@ normal sudo authentication.
   systemd sandboxing (`ProtectSystem=strict`, `NoNewPrivileges`,
   `PrivateTmp`, `CapabilityBoundingSet=`, `RestrictAddressFamilies`).
 * **Application permissions.** Flatpak portals and permission management in
-  CLAUDE Settings. polkit actions gate every privileged D‑Bus method.
+  Settings. polkit actions gate every privileged D‑Bus method.
 * **Credential storage.** KWallet (unlocked at login by `libpam-kwallet5`) and
   the Secret Service API. No credentials in plain files and none hard‑coded.
 * **AI integration.** Disabled by default. When disabled, the unit is

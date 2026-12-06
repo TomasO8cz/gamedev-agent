@@ -20,6 +20,8 @@ Kirigami.ApplicationWindow {
     property var theme: ({})
     property var drv: ({})
     property var ai: ({})
+    property var region: ({})
+    property bool relogin: false
     property int step: 0
 
     Component.onCompleted: {
@@ -27,6 +29,7 @@ Kirigami.ApplicationWindow {
         api.call("appearance.state", {}, v => theme = v)
         api.call("drivers.status", {}, v => drv = v)
         api.call("ai.status", {}, v => ai = v, () => ai = { installed: false })
+        api.call("region.state", {}, v => region = v)
     }
 
     readonly property var steps: [
@@ -38,6 +41,14 @@ Kirigami.ApplicationWindow {
     ]
 
     function finish() { api.call("welcome.done", {}, () => Qt.quit()) }
+    // One click: language, formats and keyboard layouts that belong together.
+    function chooseLanguage(lang) {
+        const czech = lang === "cs_CZ"
+        api.call("region.keyboard", { layouts: czech ? ["cz", "us"] : ["us"], switch: "grp:alt_shift_toggle" }, () => {})
+        api.call("region.language", { language: lang, formats: czech ? "cs_CZ" : "en_US" }, v => {
+            region = v; relogin = v.relogin_needed === true
+        })
+    }
 
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.None
     pageStack.initialPage: Kirigami.Page {
@@ -85,6 +96,33 @@ Kirigami.ApplicationWindow {
                         Layout.fillWidth: true; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter
                         text: qsTr("A fast, clean desktop for work and games. This short tour shows the few things worth setting up. You can open it again any time from the application menu.")
                     }
+                    RowLayout {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.topMargin: Kirigami.Units.largeSpacing
+                        spacing: Kirigami.Units.largeSpacing
+                        Kirigami.Icon { source: "preferences-desktop-locale"; implicitWidth: Kirigami.Units.iconSizes.smallMedium; implicitHeight: implicitWidth }
+                        // Language names are shown in their own language on purpose.
+                        QQC2.Button {
+                            text: "English"; checkable: true; autoExclusive: true
+                            checked: root.region.language === "en_US"
+                            onClicked: root.chooseLanguage("en_US")
+                        }
+                        QQC2.Button {
+                            text: "Čeština"; checkable: true; autoExclusive: true
+                            checked: root.region.language === "cs_CZ"
+                            onClicked: root.chooseLanguage("cs_CZ")
+                        }
+                    }
+                    Kirigami.InlineMessage {
+                        Layout.fillWidth: true
+                        visible: root.relogin
+                        type: Kirigami.MessageType.Information
+                        text: qsTr("The new language is used after you log out and back in.")
+                        actions: Kirigami.Action {
+                            text: qsTr("Log out now"); icon.name: "system-log-out"
+                            onTriggered: api.call("session.logout", {})
+                        }
+                    }
                     Kirigami.InlineMessage {
                         Layout.fillWidth: true
                         visible: root.st.live === true
@@ -104,7 +142,7 @@ Kirigami.ApplicationWindow {
                 ColumnLayout {
                     QQC2.Label {
                         Layout.fillWidth: true; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter
-                        text: qsTr("Dark is the default. You can change this later in CLAUDE Settings.")
+                        text: qsTr("Dark is the default. You can change this later in Settings.")
                     }
                     RowLayout {
                         Layout.alignment: Qt.AlignHCenter
@@ -164,7 +202,7 @@ Kirigami.ApplicationWindow {
                 ColumnLayout {
                     QQC2.Label {
                         Layout.fillWidth: true; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter
-                        text: qsTr("Find apps in Discover, change anything in CLAUDE Settings, and read the user guide for tips.")
+                        text: qsTr("Find apps in Discover, change anything in Settings, and read the user guide for tips.")
                     }
                     RowLayout {
                         Layout.alignment: Qt.AlignHCenter

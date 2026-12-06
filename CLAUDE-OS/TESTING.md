@@ -133,7 +133,7 @@ installed system:
    appears, Secure Boot is still on (`mokutil --sb-state`), Welcome opens.
 2. Repeat with *Manual partitioning* next to an existing Windows installation
    on a spare disk: Windows still boots from the GRUB menu.
-3. In CLAUDE Settings, change theme, animations and transparency; in Update
+3. In Settings, change theme, animations and transparency; in Update
    Manager, install updates (password dialog appears); in AI Settings, store a
    real API key, turn the assistant on, allow it, ask a question, then
    **Turn off completely**.

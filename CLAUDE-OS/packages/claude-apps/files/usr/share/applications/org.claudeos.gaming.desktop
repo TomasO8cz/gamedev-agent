@@ -1,10 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name=CLAUDE Gaming Center
+Name=Gaming Center
+Name[cs]=Herní centrum
 Comment=Steam, Proton, GameMode, MangoHud and performance profiles
+Comment[cs]=Steam, Proton, GameMode, MangoHud a výkonnostní profily
 Exec=claude-gaming
 Icon=input-gaming
 Categories=Qt;KDE;Game;
 Keywords=games;steam;proton;gamemode;mangohud;controller;fps;
+Keywords[cs]=hry;steam;proton;gamemode;mangohud;ovladač;fps;
 StartupNotify=true
 StartupWMClass=org.claudeos.gaming

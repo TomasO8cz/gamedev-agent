@@ -48,7 +48,7 @@ Windows 11 + WSL2 setup: see [DEVELOPMENT.md](DEVELOPMENT.md#windows-11--wsl2).
 |---|---|
 | `core/` | Image definition: package lists, build profiles, chroot hooks, rootfs overlay, live boot menu |
 | `desktop/` | CLAUDE Desktop: Plasma layout, themes, icons, SDDM, lock screen, Plymouth, sounds. See desktop/README.md. The package is in `packages/claude-desktop/` |
-| `applications/` | CLAUDE Settings, Welcome, Update Manager, Gaming Center, System Monitor, AI Settings (Phase 4+) |
+| `applications/` | Settings, Welcome, Update Manager, Gaming Center, System Monitor, AI Settings (Phase 4+) |
 | `integrations/steam/` | Gaming stack and performance profiles (Phase 5) |
 | `integrations/claude-ai/` | Optional Claude AI service (Phase 7) |
 | `installer/` | `cli/claude-os-install` (scripted installer, used by tests) and Calamares configuration (Phase 8) |

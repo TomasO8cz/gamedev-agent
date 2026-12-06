@@ -3,7 +3,7 @@
 * Status: accepted (2026‑12‑06)
 
 ## Context
-Phase 4 asks for CLAUDE Settings, Welcome, Update Manager and System Monitor,
+Phase 4 asks for Settings, Welcome, Update Manager and System Monitor,
 and later phases add Gaming Center and AI Settings. They must look like the
 rest of Plasma 6, stay small, never block the UI, and must not duplicate what
 System Settings already does well.

@@ -94,3 +94,10 @@ ark
 kde-spectacle
 unzip
 zip
+
+# --- Languages: English (built in) and Czech -----------------------------------
+# KDE and Qt translations ship inside their packages; these add the Czech
+# messages of the base system and spell checking.
+language-pack-cs
+hunspell-cs
+hunspell-en-us

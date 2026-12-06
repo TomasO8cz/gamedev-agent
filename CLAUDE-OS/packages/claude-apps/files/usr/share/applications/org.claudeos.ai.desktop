@@ -1,10 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name=CLAUDE AI Settings
+Name=AI Settings
+Name[cs]=Nastavení AI
 Comment=Optional Claude assistant: turn on, off or block completely
+Comment[cs]=Volitelný asistent Claude: zapnout, vypnout nebo úplně zablokovat
 Exec=claude-ai
 Icon=claude-os
 Categories=Qt;KDE;Settings;
 Keywords=ai;claude;assistant;privacy;
+Keywords[cs]=ai;claude;asistent;soukromí;
 StartupNotify=true
 StartupWMClass=org.claudeos.ai

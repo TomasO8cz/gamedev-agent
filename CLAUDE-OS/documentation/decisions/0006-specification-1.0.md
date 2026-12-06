@@ -14,7 +14,7 @@ rather than restart. Consequences:
     ROADMAP);
   * an NVIDIA phase;
   * four performance profiles;
-  * the CLAUDE AI Settings app;
+  * the AI Settings app;
   * display support goals;
   * Windows 11 + WSL2 development;
   * spec VM settings for the tests (4 vCPU, 8 GB, 60 GB, UEFI);

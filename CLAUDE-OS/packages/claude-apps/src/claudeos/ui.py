@@ -19,23 +19,25 @@ import sys
 import traceback
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QRunnable, QThreadPool, QTimer, QUrl, Signal, Slot
+from PySide6.QtCore import QObject, QRunnable, QThreadPool, QTimer, QTranslator, QUrl, Signal, Slot
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
+from .i18n import _, catalog
 from .ki18n import KI18nContext
 
-from . import CONFIG_DIR, __version__, ai, appearance, display, drivers, gaming, monitor, profiles, sysinfo, updates
+from . import (CONFIG_DIR, __version__, ai, appearance, display, drivers, gaming, monitor, profiles, region,
+               sysinfo, updates)
 
 QML_DIR = Path(os.environ.get("CLAUDEOS_QML_DIR", "/usr/share/claude-os/qml"))
 APPS = {
-    "settings": ("CLAUDE Settings", "org.claudeos.settings"),
+    "settings": ("Settings", "org.claudeos.settings"),
     "welcome": ("Welcome to CLAUDE OS", "org.claudeos.welcome"),
-    "updates": ("CLAUDE Update Manager", "org.claudeos.updates"),
-    "monitor": ("CLAUDE System Monitor", "org.claudeos.monitor"),
-    "gaming": ("CLAUDE Gaming Center", "org.claudeos.gaming"),
-    "ai": ("CLAUDE AI Settings", "org.claudeos.ai"),
+    "updates": ("Update Manager", "org.claudeos.updates"),
+    "monitor": ("System Monitor", "org.claudeos.monitor"),
+    "gaming": ("Gaming Center", "org.claudeos.gaming"),
+    "ai": ("AI Settings", "org.claudeos.ai"),
 }
 # Applications the UI may open (desktop file ids), nothing else.
 LAUNCHABLE = {"org.claudeos.settings", "org.claudeos.updates", "org.claudeos.monitor", "org.claudeos.gaming",
@@ -44,6 +46,21 @@ LAUNCHABLE = {"org.claudeos.settings", "org.claudeos.updates", "org.claudeos.mon
 SETTINGS_MODULES = {"kcm_kscreen", "kcm_lookandfeel", "kcm_networkmanagement", "kcm_pulseaudio", "kcm_bluetooth",
                     "kcm_users", "kcm_firewall", "kcm_regionandlang", "kcm_powerdevilprofilesconfig",
                     "kcm_mouse", "kcm_keyboard", "kcm_notifications", "kcm_screenlocker", "kcm_wallpaper"}
+
+
+class GettextTranslator(QTranslator):
+    """qsTr() in the QML files, answered from the gettext catalogue."""
+
+    def translate(self, context, source, disambiguation=None, n=-1):  # noqa: N802 (Qt API)
+        # None (a null QString) means "no translation": Qt then keeps the source
+        # text. An empty string would replace it with nothing.
+        if not source:
+            return None
+        out = catalog().gettext(source)
+        return out if out != source else None
+
+    def isEmpty(self) -> bool:  # noqa: N802
+        return False
 
 
 def _launch(args: dict) -> dict:
@@ -69,6 +86,13 @@ def _open_url(args: dict) -> dict:
         raise ValueError("only https:// links and the bundled documentation can be opened")
     subprocess.Popen(["xdg-open", url], start_new_session=True)
     return {"opened": url}
+
+
+def _logout(_args: dict) -> dict:
+    """Ask Plasma to log out (with its usual confirmation), so a new language applies."""
+    subprocess.Popen(["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "promptLogout"],
+                     start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return {"logout": "requested"}
 
 
 def _welcome_state(_args: dict) -> dict:
@@ -127,6 +151,14 @@ REGISTRY = {
     "ai.ask": lambda a: ai.ask(str(a["prompt"])),
     "ai.set_consent": lambda a: ai.set_consent(bool(a["consent"])),
     "ai.admin": lambda a: ai.admin(a["action"], a.get("key")),
+    "region.state": lambda a: region.state(),
+    "region.language": lambda a: region.set_language(a["language"], a.get("formats")),
+    "region.formats": lambda a: region.set_formats(a["formats"]),
+    "region.system_language": lambda a: region.set_system_language(a["language"]),
+    "region.timezones": lambda a: {"timezones": region.timezones()},
+    "region.timezone": lambda a: region.set_timezone(a["timezone"]),
+    "region.keyboard": lambda a: region.set_keyboard(list(a["layouts"]), a.get("switch", "grp:alt_shift_toggle")),
+    "session.logout": _logout,
     "launch": _launch,
     "open_url": _open_url,
     "welcome.state": _welcome_state,
@@ -204,14 +236,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--self-test", action="store_true",
                     help="load the UI off-screen, check it for QML errors and exit")
     ap.add_argument("--first-run", action="store_true", help="(welcome) only if not completed before")
+    ap.add_argument("--screenshot", metavar="PNG", help="render off-screen, save the window to PNG and exit")
     args = ap.parse_args(argv)
 
     if args.first_run and (CONFIG_DIR / "welcome-done").exists():
         return 0
-    if args.self_test:
+    if args.self_test or args.screenshot:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    if args.screenshot:
+        os.environ.setdefault("QT_QUICK_BACKEND", "software")
     title, desktop_id = APPS[args.app]
+    title = _(title)
     app = QGuiApplication(sys.argv[:1])
+    translator = GettextTranslator(app)
+    app.installTranslator(translator)
     app.setApplicationName(desktop_id.split(".")[-1])
     app.setApplicationDisplayName(title)
     app.setOrganizationDomain("claudeos.org")
@@ -234,6 +272,15 @@ def main(argv: list[str] | None = None) -> int:
     if not engine.rootObjects():
         print("\n".join(warnings) or "QML failed to load", file=sys.stderr)
         return 1
+    if args.screenshot:
+        def shoot():
+            win = engine.rootObjects()[0]
+            win.grabWindow().save(args.screenshot)
+            app.quit()
+        QTimer.singleShot(int(os.environ.get("CLAUDEOS_SCREENSHOT_DELAY", "4000")), shoot)
+        app.exec()
+        backend.pool.waitForDone(30000)
+        return 0
     if args.self_test:
         QTimer.singleShot(3000, app.quit)  # let deferred components and first backend calls run
         app.exec()

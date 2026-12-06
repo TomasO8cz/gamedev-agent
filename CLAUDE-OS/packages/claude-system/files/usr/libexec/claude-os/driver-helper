@@ -1,6 +1,6 @@
 #!/bin/bash
 # CLAUDE OS graphics driver helper. Runs as root through pkexec (polkit action
-# org.claudeos.driver-helper); called by CLAUDE Settings.
+# org.claudeos.driver-helper); called by Settings.
 #
 #   driver-helper install [nvidia-driver-NNN[-server][-open]]
 #   driver-helper recover

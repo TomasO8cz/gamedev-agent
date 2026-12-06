@@ -1,11 +1,15 @@
 [Desktop Entry]
 Type=Application
 Name=Install CLAUDE OS
+Name[cs]=Nainstalovat CLAUDE OS
 GenericName=System installer
+GenericName[cs]=Instalátor systému
 Comment=Install CLAUDE OS on this computer
+Comment[cs]=Nainstalovat CLAUDE OS do tohoto počítače
 Exec=claude-installer
 Icon=claude-os
 Terminal=false
 StartupNotify=true
 Categories=Qt;System;
 Keywords=installer;calamares;install;
+Keywords[cs]=instalace;instalátor;calamares;

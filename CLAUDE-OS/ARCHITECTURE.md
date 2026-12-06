@@ -94,7 +94,7 @@ off.
 ### Displays and graphics
 KWin on Wayland supports per‑monitor resolution and refresh rate (60, 120,
 144, 160 Hz and others), fractional scaling, VRR/Adaptive Sync and HDR where
-the driver supports them. All of this is exposed in CLAUDE Settings through
+the driver supports them. All of this is exposed in Settings through
 KScreen. CLAUDE OS sets no frame limit of its own.
 
 ### NVIDIA (Phase 6)
@@ -119,7 +119,7 @@ with GameMode and (Phase 9) scheduler and I/O settings:
 | Power Saving | power-saver | reduced animations |
 
 ### System applications (Phases 4–7)
-CLAUDE Settings, Welcome, Update Manager, Gaming Center, System Monitor and AI
+Settings, Welcome, Update Manager, Gaming Center, System Monitor and AI
 Settings: Qt 6/QML front ends with C++ back ends sharing one QML style
 module. Privileged work goes through **polkit‑authorised D‑Bus helpers** or
 **PackageKit** (APT + Flatpak), never a root GUI. Each application wraps

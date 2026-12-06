@@ -1,4 +1,4 @@
-// CLAUDE Update Manager: system packages (PackageKit), Flatpak apps and
+// Update Manager: system packages (PackageKit), Flatpak apps and
 // firmware (fwupd). Installing needs the administrator password (polkit).
 import QtQuick
 import QtQuick.Layouts

@@ -5,7 +5,7 @@ front ends, so they look and behave like the rest of Plasma 6.
 
 | Command | App | What it does |
 |---|---|---|
-| `claude-settings` | CLAUDE Settings | Theme (dark/light/auto), animations, transparency; per display resolution, refresh rate, scale and VRR; the 4 performance profiles; graphics drivers (NVIDIA install/recovery); updates; privacy & AI; About this PC |
+| `claude-settings` | Settings | Theme (dark/light/auto), animations, transparency; per display resolution, refresh rate, scale and VRR; the 4 performance profiles; graphics drivers (NVIDIA install/recovery); updates; privacy & AI; About this PC |
 | `claude-welcome` | Welcome | First-login tour (autostarts once, `--first-run`) |
 | `claude-updates` | Update Manager | System packages via PackageKit, Flatpak apps, firmware list (fwupd), automatic-update state, reboot-required |
 | `claude-monitor` | System Monitor | CPU, memory, disk and network rates, GPU (nvidia-smi or sysfs), temperatures, battery, processes (end own processes) |
