@@ -90,6 +90,60 @@ turned off (KI‑13). The checks:
 
 Screenshots are saved next to the JSON report in `*.screens/`.
 
+### Full image checks (`--full`)
+
+`boot_iso.py --full` and `install_test.py --full` run everything above plus
+`tests/vm/full.py` on the `full` profile, in the live session and on the
+installed system:
+
+* **Apps (phase 4):** all six apps load their QML without warnings
+  (`--self-test`); Welcome opens at first login; the saved profile is
+  re‑applied at login; System Monitor, Update Manager (PackageKit),
+  Displays (`kscreen-doctor` against the running KWin: read modes, change the
+  scale and back) and Appearance (animations, transparency) backends work.
+  Firefox is a deb from Mozilla, no snapd.
+* **Gaming (phase 5):** i386 enabled; Steam (64/32‑bit), GameMode, MangoHud,
+  gamescope and vulkan-tools installed; a Vulkan device exists; the Gaming
+  profile holds GameMode active and Balanced releases it; Performance /
+  Power Saving / Balanced set power-profiles-daemon; MangoHud switch; Gaming
+  Center overview.
+* **Drivers (phase 6):** status without NVIDIA; the root helper refuses when no
+  driver is offered and rejects names it was not offered; recovery is a no‑op
+  without NVIDIA packages; polkit actions registered; GRUB safe‑graphics entry
+  (installed system).
+* **AI (phase 7):** blocked by default (masked, block unit active); traffic of
+  the `claude-ai` user is rejected (nftables counter rises); storing a key
+  (root‑only, 0600) and enabling starts the sandboxed service as `claude-ai`
+  and lifts the block; without consent nothing is sent; with consent a
+  question goes through the socket, the service and the SDK to a clean error
+  (test key); the log never contains the question; turning it off masks it,
+  removes the socket and blocks the network again; the block is active from
+  boot on the installed system.
+* **Installer (phase 8):** live desktop icon, Calamares configured and started
+  with all modules loaded (screenshot), `filesystem.manifest-remove` lists the
+  live and installer packages; on the installed system they are gone.
+* **Screenshots** of every app, Calamares and the desktop.
+* **Install report** also records enabled services, listening sockets, failed
+  units and memory after login.
+
+## Manual release checklist (graphical installer, polkit, real API)
+
+1. Boot the ISO, double‑click **Install CLAUDE OS**. Go through Calamares with
+   *Erase disk*, a Czech keyboard and a user. After restart: the login screen
+   appears, Secure Boot is still on (`mokutil --sb-state`), Welcome opens.
+2. Repeat with *Manual partitioning* next to an existing Windows installation
+   on a spare disk: Windows still boots from the GRUB menu.
+3. In CLAUDE Settings, change theme, animations and transparency; in Update
+   Manager, install updates (password dialog appears); in AI Settings, store a
+   real API key, turn the assistant on, allow it, ask a question, then
+   **Turn off completely**.
+4. On the RTX 4070 PC: Graphics drivers → Install recommended driver,
+   restart, `nvidia-smi` works, a Vulkan game runs through Proton; then
+   *Remove NVIDIA driver (recovery)* and confirm the desktop returns on the
+   open‑source driver. Boot **CLAUDE OS (safe graphics)** once.
+5. Displays: 1080p/1440p/4K at 60–240 Hz; VRR Automatic in a full‑screen game
+   (monitor OSD shows variable refresh).
+
 ## Manual desktop checklist (Windows host VM or PC, per release)
 1. The boot splash shows the CLAUDE OS logo (normal boot entry, not the
    serial one).
