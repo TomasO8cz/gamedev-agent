@@ -241,6 +241,14 @@ def main() -> int:
             print(f"  INFO  installed size without swap: {gb:.2f} GB", flush=True)
         except (json.JSONDecodeError, KeyError):
             report["size_raw"] = size[-1000:]
+        # Security review inputs: what runs and what listens on a fresh installation.
+        report["enabled_services"] = con.run("systemctl list-unit-files --state=enabled --no-legend --type=service "
+                                             "| awk '{print $1}' | tr '\\n' ' '").strip()
+        report["listening_sockets"] = con.run(SUDO + "ss -H -tulpn | awk '{print $1, $5, $7}'").strip()
+        report["failed_units"] = con.run("systemctl --failed --no-legend | awk '{print $2}' | tr '\\n' ' '; true").strip()
+        report["memory_after_login"] = con.run("free -m | awk '/^Mem:/ {print $3\" MiB used of \"$2}'").strip()
+        print(f"  INFO  listening sockets: {report['listening_sockets']!r}", flush=True)
+        print(f"  INFO  failed units: {report['failed_units']!r}", flush=True)
         report["apt_upgradable"] = con.run("env LC_ALL=C apt list --upgradable 2>/dev/null | tail -n +2 | wc -l")
         mark("installed system: checks done")
         ok = poweroff(con, proc, live=False)

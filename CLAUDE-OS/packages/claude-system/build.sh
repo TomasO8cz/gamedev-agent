@@ -7,6 +7,7 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 R=$STAGE/root
 cp -a "$HERE/files" "$R"
+install -D -m 0644 "$HERE/../../recovery/README.md" "$R/usr/share/doc/claude-os/RECOVERY.md"
 mkdir -p "$R/DEBIAN"
 size=$(du -sk --exclude=DEBIAN "$R" | cut -f1)
 sed -e "s/@VERSION@/$VERSION/" -e "s/@SIZE@/$size/" "$HERE/debian/control.in" > "$R/DEBIAN/control"

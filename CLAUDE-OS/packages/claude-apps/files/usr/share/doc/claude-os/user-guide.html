@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAUDE OS user guide</title>
+<style>
+  :root { color-scheme: light dark; --accent: #3b82f6; }
+  body { font: 16px/1.6 "Inter", system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1.25rem; }
+  h1 { font-size: 2rem; margin-bottom: .25rem; }
+  h2 { margin-top: 2.25rem; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); padding-bottom: .25rem; }
+  code, kbd { font-family: "Hack", monospace; font-size: .92em; padding: .05rem .3rem; border-radius: 4px;
+              background: color-mix(in srgb, currentColor 10%, transparent); }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+  .lead { opacity: .75; margin-top: 0; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<h1>CLAUDE OS</h1>
+<p class="lead">A short guide to the things that are different from other systems.</p>
+
+<h2>The desktop</h2>
+<table>
+<tr><td><kbd>Meta</kbd> (Windows key)</td><td>Start menu: type to search apps, files and settings</td></tr>
+<tr><td><kbd>Meta</kbd>+<kbd>E</kbd></td><td>Files (Dolphin)</td></tr>
+<tr><td><kbd>Meta</kbd>+<kbd>L</kbd></td><td>Lock the screen</td></tr>
+<tr><td><kbd>Meta</kbd>+<kbd>←</kbd>/<kbd>→</kbd></td><td>Snap a window to the left or right half</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Tab</kbd></td><td>Switch windows</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd></td><td>Terminal (Konsole)</td></tr>
+<tr><td><kbd>Print</kbd></td><td>Screenshot (Spectacle)</td></tr>
+</table>
+<p>Wi‑Fi, sound, Bluetooth, battery and notifications are in the system tray at the right end of the taskbar.</p>
+
+<h2>CLAUDE apps</h2>
+<table>
+<tr><th>App</th><th>What it is for</th></tr>
+<tr><td>CLAUDE Settings</td><td>Dark or light theme, animations, transparency; per display resolution, refresh rate, scaling and variable refresh rate (VRR); performance profile; graphics drivers; privacy and AI; information about the PC. Everything else is in System Settings.</td></tr>
+<tr><td>Update Manager</td><td>System, app and firmware updates. Security updates install automatically every day.</td></tr>
+<tr><td>System Monitor</td><td>CPU, memory, disk, network and graphics card usage, temperatures, and the running programs.</td></tr>
+<tr><td>Gaming Center</td><td>Steam, Proton versions, the performance profile, GameMode, the MangoHud overlay, Vulkan and controllers.</td></tr>
+<tr><td>AI Settings</td><td>The optional Claude assistant (off unless you turn it on).</td></tr>
+</table>
+<p>Apps are installed from <b>Discover</b> (Ubuntu packages and Flathub).</p>
+
+<h2>Displays</h2>
+<p>CLAUDE Settings → Displays sets resolution, refresh rate (60 to 240 Hz and higher, whatever the monitor offers), scaling (100 %–300 %) and VRR (FreeSync / G‑SYNC Compatible: <i>Automatic</i> enables it for full‑screen games). CLAUDE OS does not cap the frame rate. Arrangement of several monitors, HDR and rotation are under “Arrangement and more…”.</p>
+
+<h2>Games</h2>
+<ol>
+<li>Open <b>Steam</b> from the taskbar or Gaming Center. The first start downloads the Steam client (about 500 MB).</li>
+<li>For Windows games enable <i>Steam → Settings → Compatibility → Enable Steam Play</i>. Steam downloads Proton.</li>
+<li>Choose the <b>Gaming</b> profile in Gaming Center: CPU at full performance, GameMode held active, background file indexing paused. Switch back to <b>Balanced</b> afterwards.</li>
+<li>For a single game, put <code>gamemoderun mangohud %command%</code> into the game's <i>Properties → Launch options</i> (Gaming Center copies it for you).</li>
+</ol>
+<p>Some games with kernel‑level anti‑cheat do not run on Linux. CLAUDE OS never modifies game files.</p>
+
+<h2>Performance profiles</h2>
+<table>
+<tr><td>Balanced</td><td>Everyday use (default).</td></tr>
+<tr><td>Performance</td><td>Maximum CPU performance.</td></tr>
+<tr><td>Gaming</td><td>Performance plus GameMode and paused indexing.</td></tr>
+<tr><td>Power Saving</td><td>Longest battery life, quiet fans, paused indexing.</td></tr>
+</table>
+<p>The choice is kept across restarts. In a terminal: <code>claude-profile set gaming</code>.</p>
+
+<h2>NVIDIA graphics cards</h2>
+<p>CLAUDE Settings → Graphics drivers → <b>Install recommended driver</b>, then restart. The driver comes from Ubuntu with signed kernel modules, so it works with Secure Boot and follows kernel updates. If the screen stays black afterwards, see <a href="RECOVERY.md">the recovery guide</a>: choose “CLAUDE OS (safe graphics)” in the boot menu (press <kbd>Esc</kbd> while starting) and remove the driver on the same page.</p>
+
+<h2>Privacy</h2>
+<p>CLAUDE OS sends no telemetry and has no crash reporter. The optional Claude assistant is off and blocked by the firewall after installation. To use it, an administrator stores an Anthropic API key in AI Settings and turns it on, and each user allows it for themselves. Only the text you type is sent. “Turn off completely” blocks it again.</p>
+
+<h2>Help</h2>
+<p>System summary for a bug report: <code>claude-sysinfo</code>. Recovery steps: <a href="RECOVERY.md">RECOVERY.md</a>. Known issues: <a href="KNOWN_ISSUES.md">KNOWN_ISSUES.md</a>. All documentation is in <code>/usr/share/doc/claude-os/</code>.</p>
+</body>
+</html>
