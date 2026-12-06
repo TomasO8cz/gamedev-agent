@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+THEME=/usr/share/plymouth/themes/claude-os/claude-os.plymouth
+if [ "$1" = configure ]; then
+    update-alternatives --install /usr/share/plymouth/themes/default.plymouth \
+        default.plymouth "$THEME" 200
+    update-alternatives --set default.plymouth "$THEME"
+    # Rebuild the initramfs so the boot splash is included.
+    if command -v update-initramfs >/dev/null 2>&1; then
+        update-initramfs -u >/dev/null 2>&1 || true
+    fi
+fi
+exit 0

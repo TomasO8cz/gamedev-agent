@@ -1,0 +1,15 @@
+Package: claude-desktop
+Version: @VERSION@
+Architecture: all
+Maintainer: CLAUDE OS project <noreply@claude-os.invalid>
+Section: x11
+Priority: optional
+Depends: plasma-desktop, plasma-workspace, kwin-wayland, sddm, breeze, breeze-icon-theme, ocean-sound-theme, sound-theme-freedesktop, fonts-inter, fonts-hack, plymouth, plymouth-label, qml6-module-qtquick-controls, qml6-module-qtquick-layouts
+Installed-Size: @SIZE@
+Description: CLAUDE Desktop — visual identity of CLAUDE OS
+ Default look and feel of CLAUDE OS on KDE Plasma 6: dark and light global
+ themes (CLAUDE Dark / CLAUDE Light), colour schemes, Windows 11-style panel
+ layout (centred Start menu and task bar), wallpapers, login screen (SDDM),
+ lock screen wallpaper, session splash, Plymouth boot splash, icon theme
+ additions and sound theme. Settings are system-wide defaults in /etc/xdg;
+ every user can still change them.

@@ -1,0 +1,21 @@
+[Icon Theme]
+Name=CLAUDE OS
+Comment=CLAUDE OS icons, extending breeze-dark
+Inherits=breeze-dark,hicolor
+Example=start-here
+DisplayDepth=32
+Directories=scalable/places,scalable/apps
+
+[scalable/places]
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Places
+
+[scalable/apps]
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications

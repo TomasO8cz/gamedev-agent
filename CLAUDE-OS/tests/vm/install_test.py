@@ -27,11 +27,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from boot_iso import Console, qemu_cmd, EFI_SB_VAR  # noqa: E402
 
 USER, PASSWORD, HOST = "tester", "Claude-Test-2026", "claude-test"
-TZ, LOCALE, KEYMAP = "Europe/Prague", "cs_CZ.UTF-8", "cz"
+TZ, LOCALE = "Europe/Prague", "cs_CZ.UTF-8"
 SUDO = f"echo '{PASSWORD}' | sudo -S -p '' "
 
 
-def installed_checks(secure_boot: bool) -> list[tuple[str, str, str]]:
+def installed_checks(secure_boot: bool, keymap: str) -> list[tuple[str, str, str]]:
     checks = [
         ("os-release identifies CLAUDE OS", "cat /etc/os-release", r'^NAME="CLAUDE OS"'),
         ("not running from live medium", "grep -c boot=casper /proc/cmdline; true", r"^0$"),
@@ -50,7 +50,7 @@ def installed_checks(secure_boot: bool) -> list[tuple[str, str, str]]:
         ("hostname", "hostname", rf"^{HOST}$"),
         ("time zone", "timedatectl show -p Timezone --value", rf"^{TZ}$"),
         ("locale", "cat /etc/default/locale", rf"LANG={re.escape(LOCALE)}"),
-        ("keyboard layout", "grep XKBLAYOUT /etc/default/keyboard", rf'"{KEYMAP}"'),
+        ("keyboard layout", "grep XKBLAYOUT /etc/default/keyboard", rf'"{keymap}"'),
         ("user is administrator (sudo group)", "id -nG", r"\bsudo\b"),
         ("sudo requires the password", "sudo -K; sudo -n true 2>/dev/null; echo rc=$?", r"^rc=1$"),
         ("sudo works with the password", SUDO + "id -u", r"^0$"),
@@ -104,7 +104,12 @@ def main() -> int:
     ap.add_argument("--smp", type=int, default=4, help="vCPUs (spec VM: 4)")
     ap.add_argument("--disk-size", default="60G", help="virtual disk (spec VM: 60 GB, dynamically allocated)")
     ap.add_argument("--workdir", type=Path, help="where the QCOW2 disk and UEFI vars go (default: build/vm)")
+    ap.add_argument("--desktop", action="store_true",
+                    help="desktop image: graphical login through SDDM, desktop and lock screen checks, screenshots")
+    ap.add_argument("--keymap", help="keyboard layout to install (default: cz; us with --desktop so that "
+                                     "the test can type the password on the login screen)")
     args = ap.parse_args()
+    keymap = args.keymap or ("us" if args.desktop else "cz")
 
     iso = args.iso.resolve()
     workdir = (args.workdir or iso.parent.parent / "vm").resolve()
@@ -123,10 +128,26 @@ def main() -> int:
         report["stages"][stage] = round(time.monotonic() - t0, 1)
         print(f"[{report['stages'][stage]:7.1f}s] {stage}", flush=True)
 
+    shots = report_path.with_suffix(".screens")
+    recorders = []
+
     def start(iso_arg, fresh_vars: bool, log_name: str):
-        cmd = qemu_cmd(iso_arg, args.firmware, workdir, args.memory, args.smp, disk=disk, fresh_vars=fresh_vars)
+        qmp_path = workdir / f"qmp-{log_name}.sock"
+        qmp_path.unlink(missing_ok=True)
+        cmd = qemu_cmd(iso_arg, args.firmware, workdir, args.memory, args.smp, disk=disk, fresh_vars=fresh_vars,
+                       graphics=args.desktop, qmp=qmp_path if args.desktop else None)
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        return proc, Console(proc, report_path.with_name(f"{iso.stem}.install-{args.firmware}.{log_name}.serial.log"))
+        con = Console(proc, report_path.with_name(f"{iso.stem}.install-{args.firmware}.{log_name}.serial.log"))
+        if args.desktop:
+            from desktop import ScreenRecorder
+            from qmp import QMP
+            d = shots / log_name
+            d.mkdir(parents=True, exist_ok=True)
+            rec = ScreenRecorder(QMP(qmp_path), d, interval=30)
+            rec.start()
+            recorders.append(rec)
+            con.rec = rec
+        return proc, con
 
     proc = None
     try:
@@ -141,7 +162,7 @@ def main() -> int:
         out = con.run(
             "sudo -n claude-os-install --disk /dev/vda --confirm-erase /dev/vda "
             f"--username {USER} --fullname 'Test User' --password-file /tmp/pw --hostname {HOST} "
-            f"--timezone {TZ} --locale {LOCALE} --keymap {KEYMAP} --serial-console 2>&1; "
+            f"--timezone {TZ} --locale {LOCALE} --keymap {keymap} --serial-console 2>&1; "
             "echo exit=$?", timeout=7200)
         report["installer_output"] = out[-3000:]
         ok = "INSTALLATION COMPLETE" in out and "exit=0" in out
@@ -158,11 +179,43 @@ def main() -> int:
         proc, con = start(None, False, "2-installed")
         login(con, USER, PASSWORD, HOST, 1800)
         mark("installed system: logged in")
-        for name, shell, rx in installed_checks(sb):
-            out = con.run(shell, timeout=900)
-            ok = re.search(rx, out, re.M) is not None
-            report["checks"].append({"name": name, "ok": ok, "output": out[-500:]})
-            print(f"  {'PASS' if ok else 'FAIL'}  {name}" + ("" if ok else f"\n        output: {out[-300:]!r}"), flush=True)
+        def run_checks(checks):
+            for name, shell, rx in checks:
+                out = con.run(shell, timeout=900)
+                ok = re.search(rx, out, re.M) is not None
+                report["checks"].append({"name": name, "ok": ok, "output": out[-500:]})
+                print(f"  {'PASS' if ok else 'FAIL'}  {name}" + ("" if ok else f"\n        output: {out[-300:]!r}"),
+                      flush=True)
+
+        def check(name: str, ok: bool, output: str = "") -> None:
+            report["checks"].append({"name": name, "ok": ok, "output": output[-500:]})
+            print(f"  {'PASS' if ok else 'FAIL'}  {name}", flush=True)
+
+        run_checks(installed_checks(sb, keymap))
+        if args.desktop:
+            from desktop import desktop_checks, wait_for_plasma
+            rec = con.rec
+            out = con.run("timeout 900 bash -c 'until pgrep -f sddm-greeter >/dev/null; do sleep 5; done'; "
+                          "sleep 60; pgrep -af sddm-greeter", timeout=1100)
+            check("graphical login screen (SDDM) shown with CLAUDE theme", "claude-os" in out, out)
+            rec.shot("login-screen")
+            qml_err = con.run(SUDO + "journalctl -b --no-pager | grep -ciE "
+                              "'Main.qml|ReferenceError|TypeError|is not a type|module .* is not installed'; true")
+            check("login screen QML loads without errors", qml_err.strip() == "0", qml_err)
+            with rec.lock:
+                rec.qmp.type(PASSWORD)
+                rec.qmp.key("ret")
+            mark("password typed on login screen")
+            ok = wait_for_plasma(con, USER, 1500)
+            check("login through SDDM reaches Plasma desktop", ok)
+            mark("installed system: desktop ready")
+            time.sleep(45)
+            rec.shot("installed-desktop")
+            run_checks(desktop_checks(USER, live=False))
+            out = con.run(SUDO + "loginctl lock-sessions; sleep 40; pgrep -x kscreenlocker_greet >/dev/null && echo locked",
+                          timeout=300)
+            rec.shot("lock-screen")
+            check("lock screen engages", out.strip().endswith("locked"), out)
         size = con.run(SUDO + "/usr/libexec/claude-os/size-report --json /", timeout=900)
         try:
             report["size"] = json.loads(size)
@@ -188,6 +241,8 @@ def main() -> int:
         report["error"] = str(exc)[-3000:]
         print(f"ERROR: {exc}", file=sys.stderr)
     finally:
+        for r in recorders:
+            r.stop()
         if proc and proc.poll() is None:
             proc.kill()
 

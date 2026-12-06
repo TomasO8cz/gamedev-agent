@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=CLAUDE OS
+Comment=Soft, short system sounds for CLAUDE OS
+Inherits=ocean,freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

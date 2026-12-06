@@ -106,7 +106,8 @@ class Console:
 
 
 def qemu_cmd(iso: Path | None, firmware: str, workdir: Path, memory: int, smp: int,
-             disk: Path | None = None, fresh_vars: bool = True) -> list[str]:
+             disk: Path | None = None, fresh_vars: bool = True,
+             graphics: bool = False, qmp: Path | None = None) -> list[str]:
     """QEMU command line. The ISO and the virtual disk are both optional.
     UEFI variables live in workdir/OVMF_VARS.fd; with fresh_vars=False an
     existing file is reused (keeps boot entries written by an installer)."""
@@ -116,6 +117,10 @@ def qemu_cmd(iso: Path | None, firmware: str, workdir: Path, memory: int, smp: i
         "-display", "none", "-serial", "stdio", "-monitor", "none", "-no-reboot",
         "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
     ]
+    if graphics:  # virtio GPU with a 1920x1080 mode, as in the spec VM
+        cmd += ["-vga", "none", "-device", "virtio-vga,xres=1920,yres=1080"]
+    if qmp:
+        cmd += ["-qmp", f"unix:{qmp},server=on,wait=off"]
     if iso:
         cmd += ["-drive", f"file={iso},media=cdrom,readonly=on,if=none,id=cd0",
                 "-device", "virtio-scsi-pci", "-device", "scsi-cd,drive=cd0,bootindex=0"]
@@ -144,6 +149,8 @@ def main() -> int:
     ap.add_argument("--smp", type=int, default=4)
     ap.add_argument("--boot-timeout", type=int, default=1800, help="seconds to reach a login prompt")
     ap.add_argument("--report", type=Path, help="JSON report path (default: next to the ISO)")
+    ap.add_argument("--desktop", action="store_true",
+                    help="desktop image: virtio GPU, wait for Plasma, desktop checks and screenshots")
     args = ap.parse_args()
 
     iso = args.iso.resolve()
@@ -157,10 +164,21 @@ def main() -> int:
         print(f"[{report['stages'][stage]:7.1f}s] {stage}", flush=True)
 
     with tempfile.TemporaryDirectory() as tmp:
-        cmd = qemu_cmd(iso, args.firmware, Path(tmp), args.memory, args.smp)
+        qmp_path = Path(tmp) / "qmp.sock"
+        cmd = qemu_cmd(iso, args.firmware, Path(tmp), args.memory, args.smp,
+                       graphics=args.desktop, qmp=qmp_path if args.desktop else None)
         report["qemu"] = " ".join(cmd)
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         con = Console(proc, log_path)
+        rec = None
+        if args.desktop:
+            from desktop import ScreenRecorder
+            from qmp import QMP
+            shots = report_path.with_suffix(".screens")
+            shots.mkdir(exist_ok=True)
+            rec = ScreenRecorder(QMP(qmp_path), shots)
+            rec.start()
+            report["screenshots"] = str(shots)
         try:
             con.expect([r"Try or Install CLAUDE OS"], 300)
             mark("grub menu shown")
@@ -181,11 +199,22 @@ def main() -> int:
             if args.firmware == "uefi-secureboot":
                 checks.append(("Secure Boot enforced by firmware",
                                f"od -An -tu1 {EFI_SB_VAR} | awk '{{print $NF}}'", r"^1$"))
+            if args.desktop:
+                from desktop import desktop_checks, wait_for_plasma
+                ok = wait_for_plasma(con, LIVE_USER, args.boot_timeout)
+                mark("Plasma desktop ready" if ok else "Plasma desktop NOT ready")
+                report["checks"].append({"name": "live session autologin reaches Plasma desktop", "ok": ok, "output": ""})
+                print(f"  {'PASS' if ok else 'FAIL'}  live session autologin reaches Plasma desktop", flush=True)
+                checks += desktop_checks(LIVE_USER, live=True)
             for name, shell, rx in checks:
                 out = con.run(shell, timeout=600)
                 ok = re.search(rx, out, re.M) is not None
                 report["checks"].append({"name": name, "ok": ok, "output": out[-500:]})
                 print(f"  {'PASS' if ok else 'FAIL'}  {name}" + ("" if ok else f"\n        output: {out[-300:]!r}"), flush=True)
+            if rec:
+                from desktop import visual_tour
+                visual_tour(con, rec, report, light_theme=True)
+                rec.stop()
             mark("checks done")
             con.send("sudo -n systemctl poweroff\r")
             try:

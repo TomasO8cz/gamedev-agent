@@ -1,0 +1,4 @@
+/etc/xdg/kdeglobals
+/etc/xdg/kwinrc
+/etc/xdg/kscreenlockerrc
+/etc/sddm.conf.d/10-claude-os.conf

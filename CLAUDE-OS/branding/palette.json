@@ -1,0 +1,35 @@
+{
+  "_comment": "Single source of truth for CLAUDE OS colours. Used by packages/claude-desktop generators.",
+  "dark": {
+    "background":  "#0B0F17",
+    "surface":     "#121826",
+    "surface_alt": "#1A2232",
+    "header":      "#0F1420",
+    "border":      "#263042",
+    "text":        "#E6EDF7",
+    "text_muted":  "#93A1B5",
+    "accent":      "#3B82F6",
+    "accent_hover":"#60A5FA",
+    "positive":    "#22C55E",
+    "neutral":     "#F59E0B",
+    "negative":    "#EF4444",
+    "link":        "#60A5FA",
+    "visited":     "#A78BFA"
+  },
+  "light": {
+    "background":  "#F3F5F9",
+    "surface":     "#FFFFFF",
+    "surface_alt": "#EEF1F6",
+    "header":      "#E9EDF4",
+    "border":      "#D3DAE5",
+    "text":        "#111827",
+    "text_muted":  "#5B6576",
+    "accent":      "#2563EB",
+    "accent_hover":"#3B82F6",
+    "positive":    "#16A34A",
+    "neutral":     "#D97706",
+    "negative":    "#DC2626",
+    "link":        "#2563EB",
+    "visited":     "#7C3AED"
+  }
+}

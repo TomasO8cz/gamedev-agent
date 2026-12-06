@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=CLAUDE OS
+Description=CLAUDE OS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/claude-os
+ScriptFile=/usr/share/plymouth/themes/claude-os/claude-os.script

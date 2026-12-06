@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [ { "Name": "CLAUDE OS project" } ],
+        "Category": "",
+        "Description": "CLAUDE Desktop — dark navy/graphite with blue accents (default)",
+        "Id": "org.claudeos.desktop",
+        "License": "GPL-2.0-or-later",
+        "Name": "CLAUDE Dark",
+        "Version": "0.3"
+    },
+    "X-Plasma-APIVersion": "2"
+}

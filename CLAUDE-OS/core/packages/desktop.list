@@ -1,0 +1,96 @@
+# CLAUDE Desktop — curated KDE Plasma 6 (Wayland) set, installed WITHOUT
+# recommends to meet the ~20 GB size target. Deliberately not included from
+# kubuntu-desktop: apport/whoopsie (crash telemetry), snapd, games, LibreOffice,
+# Kubuntu branding/welcome, printer driver collection (see documentation).
+
+# --- Plasma session (Wayland) ------------------------------------------------
+plasma-desktop
+plasma-workspace
+plasma-session-wayland
+kwin-wayland
+xwayland
+kactivitymanagerd
+kglobalacceld
+plasma-integration
+frameworkintegration6
+qml6-module-org-kde-breeze
+qml6-module-org-kde-desktop
+libqt6svg6
+qt6-image-formats-plugins
+kimageformat6-plugins
+breeze
+breeze-gtk-theme
+kde-config-gtk-style
+xsettingsd
+milou
+kde-cli-tools
+polkit-kde-agent-1
+xdg-desktop-portal-kde
+xdg-desktop-portal-gtk
+xdg-user-dirs
+xdg-utils
+at-spi2-core
+libnotify-bin
+kio-extras
+
+# --- Login, lock screen, boot splash -----------------------------------------
+sddm
+kde-config-sddm
+kde-config-screenlocker
+libpam-kwallet5
+plymouth
+plymouth-label
+
+# --- System settings, hardware, power ----------------------------------------
+systemsettings
+kscreen
+kinfocenter
+plasma-nm
+plasma-pa
+plasma-firewall
+bluedevil
+powerdevil
+power-profiles-daemon
+upower
+udisks2
+accountsservice
+switcheroo-control
+iio-sensor-proxy
+wpasupplicant
+iw
+rfkill
+spice-vdagent
+
+# --- Audio / Bluetooth --------------------------------------------------------
+pipewire
+pipewire-audio
+gstreamer1.0-pipewire
+alsa-utils
+bluez
+libspa-0.2-bluetooth
+
+# --- Software & updates (APT through PackageKit, Flatpak, firmware) ----------
+plasma-discover
+plasma-discover-backend-flatpak
+plasma-discover-backend-fwupd
+plasma-discover-notifier
+packagekit
+flatpak
+fwupd
+
+# --- Fonts --------------------------------------------------------------------
+fontconfig
+fonts-inter
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-dejavu-core
+fonts-hack
+
+# --- Basic applications (the CLAUDE apps arrive in Phase 4) -------------------
+dolphin
+konsole
+kwrite
+ark
+kde-spectacle
+unzip
+zip

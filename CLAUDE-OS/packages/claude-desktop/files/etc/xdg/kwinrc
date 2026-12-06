@@ -1,0 +1,10 @@
+# CLAUDE OS window manager defaults.
+[org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+# Windows-like title bar buttons: minimise, maximise, close on the right.
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+
+[Plugins]
+blurEnabled=true

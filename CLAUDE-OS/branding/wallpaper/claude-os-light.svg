@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <!-- CLAUDE OS light wallpaper. Original artwork. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F3F5F9"/><stop offset="1" stop-color="#DCE4F0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.78" r="0.6">
+      <stop offset="0" stop-color="#60A5FA" stop-opacity="0.35"/><stop offset="1" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.15" cy="0.1" r="0.5">
+      <stop offset="0" stop-color="#60A5FA" stop-opacity="0.1575"/><stop offset="1" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rib" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2563EB" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#2563EB" stop-opacity="1"/>
+      <stop offset="1" stop-color="#2563EB" stop-opacity="0.15"/>
+    </linearGradient>
+    <filter id="soft0" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="soft1" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="3840" height="2160" fill="url(#bg)"/>
+  <rect width="3840" height="2160" fill="url(#glow)"/>
+  <rect width="3840" height="2160" fill="url(#glow2)"/>
+    <path d="M -200 1380 C 900 1120, 1700 1718.0, 2600 1328.0 S 3700 1094.0, 4100 1224.0" fill="none" stroke="url(#rib)" stroke-width="3" opacity="0.45" filter="url(#soft0)"/>
+  <path d="M -200 1450 C 900 1150, 1700 1840.0, 2600 1390.0 S 3700 1120.0, 4100 1270.0" fill="none" stroke="url(#rib)" stroke-width="60" opacity="0.18" filter="url(#soft1)"/>
+  <path d="M -200 1520 C 900 1280, 1700 1832.0, 2600 1472.0 S 3700 1256.0, 4100 1376.0" fill="none" stroke="url(#rib)" stroke-width="2" opacity="0.35" filter="url(#soft0)"/>
+  <path d="M -200 1600 C 900 1270, 1700 2029.0, 2600 1534.0 S 3700 1237.0, 4100 1402.0" fill="none" stroke="url(#rib)" stroke-width="120" opacity="0.25" filter="url(#soft1)"/>
+  <path d="M -200 1680 C 900 1480, 1700 1940.0, 2600 1640.0 S 3700 1460.0, 4100 1560.0" fill="none" stroke="url(#rib)" stroke-width="2" opacity="0.2" filter="url(#soft0)"/>
+</svg>

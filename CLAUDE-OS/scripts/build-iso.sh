@@ -54,6 +54,7 @@ while (($#)); do
     esac
 done
 
+LOCAL_PACKAGES=()
 PROFILE_FILE=$CLAUDEOS_ROOT/core/profiles/$PROFILE.profile
 [[ -f $PROFILE_FILE ]] || die "no such profile: $PROFILE"
 # shellcheck source=/dev/null
@@ -149,6 +150,18 @@ stage_configure() {
         log "installing package list '$list' (${#pkgs[@]} packages)"
         chroot_run "$ROOTFS" apt-get "${apt_opts[@]}" install "${pkgs[@]}"
     done
+
+    # CLAUDE OS's own packages (packages/*), built on the host from this tree.
+    if ((${#LOCAL_PACKAGES[@]})); then
+        DEBS_DIR=$W/debs "$CLAUDEOS_ROOT/scripts/build-packages.sh" "${LOCAL_PACKAGES[@]}"
+        mkdir -p "$ROOTFS/tmp/claudeos-debs"
+        cp "$W"/debs/*.deb "$ROOTFS/tmp/claudeos-debs/"
+        local debs=()
+        for p in "${LOCAL_PACKAGES[@]}"; do debs+=("/tmp/claudeos-debs/${p}_${CLAUDEOS_VERSION}_all.deb"); done
+        log "installing CLAUDE OS packages: ${LOCAL_PACKAGES[*]}"
+        chroot_run "$ROOTFS" apt-get "${apt_opts[@]}" install "${debs[@]}"
+        rm -rf "$ROOTFS/tmp/claudeos-debs"
+    fi
 
     run_hooks 50 98
 

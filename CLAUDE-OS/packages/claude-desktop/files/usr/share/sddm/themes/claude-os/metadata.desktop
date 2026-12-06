@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=CLAUDE OS
+Description=CLAUDE OS login screen
+Author=CLAUDE OS project
+License=GPL-2.0-or-later
+Type=sddm-theme
+Version=0.3
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=claude-os
+Theme-API=2.0
+QtVersion=6

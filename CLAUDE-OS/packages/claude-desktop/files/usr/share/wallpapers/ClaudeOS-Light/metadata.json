@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "CLAUDE OS project" } ],
+        "Id": "ClaudeOS-Light",
+        "License": "CC-BY-SA-4.0",
+        "Name": "CLAUDE OS Light"
+    }
+}

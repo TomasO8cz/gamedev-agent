@@ -1,0 +1,23 @@
+# CLAUDE OS system-wide KDE defaults. Users' own settings always take precedence.
+[KDE]
+LookAndFeelPackage=org.claudeos.desktop
+# Short, unobtrusive animations (1.0 = Plasma default; 0 disables them).
+AnimationDurationFactor=0.75
+
+[General]
+ColorScheme=ClaudeDark
+font=Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Inter,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=Hack,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[WM]
+activeFont=Inter,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1
+
+[Icons]
+Theme=ClaudeOS
+
+[Sounds]
+Enable=true
+Theme=claude-os
