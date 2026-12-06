@@ -178,6 +178,11 @@ def full_checks(user: str, live: bool) -> list[tuple[str, str, str]]:
             ("live: both installers remove the live and installer packages",
              "cat /cdrom/casper/filesystem.manifest-remove | tr '\\n' ' '",
              r"casper.*calamares.*claude-installer"),
+            ("live: dual boot prepared (GPT/UEFI, Windows EFI partition reused, clock step, os-prober)",
+             "grep -cE '^requiredPartitionTableType: \\[ gpt \\]|^initialPartitioningChoice: none|^    minimumSize: 64MiB' "
+             "/etc/calamares/modules/partition.conf; grep -c 'shellprocess@dualboot_clock' /etc/calamares/settings.conf; "
+             "grep -c '/Microsoft' /etc/calamares/modules/shellprocess_efi_fallback.conf; command -v os-prober",
+             r"^3\n1\n1\n/usr/bin/os-prober$"),
         ]
     else:
         c += [
@@ -185,6 +190,11 @@ def full_checks(user: str, live: bool) -> list[tuple[str, str, str]]:
              "dpkg -l casper calamares claude-installer 2>/dev/null | grep -c '^ii'; true", r"^0$"),
             ("installed: GRUB has the safe graphics entry",
              "sudo grep -c \"menuentry 'CLAUDE OS (safe graphics)'\" /boot/grub/grub.cfg", r"^1$"),
+            ("installed: GRUB looks for Windows (os-prober enabled and installed)",
+             "grep -c '^GRUB_DISABLE_OS_PROBER=false' /etc/default/grub.d/50-claude-os.cfg; command -v os-prober",
+             r"^1\n/usr/bin/os-prober$"),
+            ("installed: no Windows here, so the hardware clock stays in UTC",
+             "grep -c LOCAL /etc/adjtime 2>/dev/null; true", r"^0$|^$"),
             ("installed: AI block active from boot (nftables rule loaded)",
              "sudo nft list table inet claude_ai_block | grep -c 'skuid'", r"^1$"),
         ]
