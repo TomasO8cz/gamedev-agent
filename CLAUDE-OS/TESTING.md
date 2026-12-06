@@ -123,3 +123,4 @@ Screenshots are saved next to the JSON report in `*.screens/`.
 |---|---|---|---|---|---|---|---|---|
 | 2026‑12‑06 | 0.1.0 | ✅ | ✅ 16/16 | ✅ 17/17 | ✅ 16/16 | — | — | [phase‑1‑2](documentation/test-reports/2026-12-06-phase-1-2.md) |
 | 2026‑12‑06 | 0.2.0 | ✅ | ✅ 17/17 | ✅ 18/18 | ✅ 17/17 | ✅ 31/31 | 2.01 GB (minimal) | [0.2.0](documentation/test-reports/2026-12-06-0.2.0.md) |
+| 2026‑12‑06 | 0.3.0 desktop | ✅ | — | ✅ 43/43 (desktop) | — | ✅ 58/58 (desktop, SDDM login) | 4.29 GB (desktop) | [0.3.0](documentation/test-reports/2026-12-06-0.3.0.md) |
