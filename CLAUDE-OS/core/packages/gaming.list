@@ -1,0 +1,26 @@
+# CLAUDE OS gaming stack. Needs the i386 architecture (hook 20-multiarch.sh
+# enables it for profiles that include this list). Installed without recommends.
+#
+# Steam: Ubuntu's steam-installer (multiverse) is the bootstrapper; the Steam
+# client itself (~500 MB) downloads into the user's home on first start.
+# Proton is downloaded by Steam (Steam Play), it is not packaged.
+steam-installer
+steam-devices
+# GameMode: per-game (gamemoderun) and held active by the Gaming profile.
+gamemode
+libgamemode0:i386
+libgamemodeauto0:i386
+# Overlay (FPS, frame time, CPU/GPU load). Ubuntu ships no 32-bit MangoHud.
+mangohud
+# Micro-compositor for per-game resolution/upscaling/frame limiting.
+gamescope
+# Vulkan: Mesa drivers (AMD, Intel, llvmpipe) 64- and 32-bit; NVIDIA's own
+# Vulkan driver comes with the NVIDIA driver (claude-system driver-helper).
+mesa-vulkan-drivers
+mesa-vulkan-drivers:i386
+libgl1-mesa-dri:i386
+vulkan-tools
+# Controllers: Xbox (xpad is in the kernel), PlayStation/Switch via hid drivers;
+# steam-devices adds the udev rules for Steam Controller/Index/Deck input.
+# Hardware video decoding for game streaming / recordings.
+va-driver-all

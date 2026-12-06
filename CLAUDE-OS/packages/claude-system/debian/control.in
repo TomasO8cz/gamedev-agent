@@ -1,0 +1,14 @@
+Package: claude-system
+Version: @VERSION@
+Architecture: all
+Maintainer: CLAUDE OS project <noreply@claude-os.invalid>
+Section: admin
+Priority: optional
+Depends: bash, apt, pkexec, polkitd, ubuntu-drivers-common, initramfs-tools
+Recommends: grub-common
+Installed-Size: @SIZE@
+Description: CLAUDE OS system helpers
+ Root helpers used by the CLAUDE apps through polkit: graphics driver
+ installation and recovery (/usr/libexec/claude-os/driver-helper, NVIDIA
+ drivers from Ubuntu with pre-built signed kernel modules) and a
+ "CLAUDE OS (safe graphics)" GRUB entry (nomodeset, NVIDIA modules blocked).

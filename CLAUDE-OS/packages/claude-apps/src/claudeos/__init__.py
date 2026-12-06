@@ -25,8 +25,11 @@ class ToolMissing(RuntimeError):
 def run(cmd: list[str], timeout: float = 60, check: bool = True, env: dict | None = None,
         input: str | None = None) -> str:
     """Run a command and return stdout (C locale, so output can be parsed)."""
-    if shutil.which(cmd[0]) is None and not cmd[0].startswith("/"):
-        raise ToolMissing(f"{cmd[0]} is not installed")
+    if not cmd[0].startswith("/"):
+        exe = which(cmd[0])
+        if exe is None:
+            raise ToolMissing(f"{cmd[0]} is not installed")
+        cmd = [exe, *cmd[1:]]
     e = dict(os.environ, LC_ALL="C.UTF-8", LANG="C.UTF-8")
     if env:
         e.update(env)
@@ -36,8 +39,13 @@ def run(cmd: list[str], timeout: float = 60, check: bool = True, env: dict | Non
     return p.stdout
 
 
+def which(cmd: str) -> str | None:
+    """Like shutil.which, also finding /usr/games (Steam, gamemoderun, gamescope)."""
+    return shutil.which(cmd) or shutil.which(cmd, path="/usr/games")
+
+
 def have(cmd: str) -> bool:
-    return shutil.which(cmd) is not None
+    return which(cmd) is not None
 
 
 def read_kv(path: str | Path) -> dict[str, str]:

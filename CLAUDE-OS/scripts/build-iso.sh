@@ -116,7 +116,7 @@ run_hooks() {   # run_hooks MIN MAX
         log "hook $(basename "$h")"
         install -m 0755 "$h" "$ROOTFS/tmp/claudeos-hook"
         chroot_run "$ROOTFS" env CLAUDEOS_VERSION="$CLAUDEOS_VERSION" CLAUDEOS_PROFILE="$PROFILE" \
-            UBUNTU_SUITE="$UBUNTU_SUITE" UBUNTU_VERSION="$UBUNTU_VERSION" /tmp/claudeos-hook
+            CLAUDEOS_PACKAGE_LISTS="${PACKAGE_LISTS[*]}" UBUNTU_SUITE="$UBUNTU_SUITE" UBUNTU_VERSION="$UBUNTU_VERSION" /tmp/claudeos-hook
         rm -f "$ROOTFS/tmp/claudeos-hook"
     done
 }

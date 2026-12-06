@@ -1,0 +1,30 @@
+#!/bin/sh
+# CLAUDE OS: "Safe graphics" boot entry in the main GRUB menu. Boots the newest
+# kernel with kernel mode setting off and the NVIDIA modules blocked, so the
+# desktop comes up on the firmware framebuffer after a broken driver change.
+# Remove the driver in CLAUDE Settings → Graphics drivers, then restart.
+set -e
+# shellcheck disable=SC1091
+. "${pkgdatadir:-/usr/share/grub}/grub-mkconfig_lib"
+
+kernel=$(find /boot -maxdepth 1 -name 'vmlinuz-*' ! -name '*.old' 2>/dev/null | sort -V | tail -n 1)
+[ -n "$kernel" ] || exit 0
+version=${kernel#/boot/vmlinuz-}
+initrd=/boot/initrd.img-$version
+
+if [ -n "${GRUB_DEVICE_UUID:-}" ] && [ "${GRUB_DISABLE_LINUX_UUID:-}" != true ]; then
+    root="UUID=$GRUB_DEVICE_UUID"
+else
+    root=${GRUB_DEVICE:-/dev/root}
+fi
+gettext_printf "Found safe graphics entry: %s\n" "$kernel" >&2
+
+echo "menuentry 'CLAUDE OS (safe graphics)' --class claude-os --class gnu-linux --class os {"
+echo "	insmod gzio"
+prepare_grub_to_access_device "${GRUB_DEVICE_BOOT:-$GRUB_DEVICE}" | sed 's/^/	/'
+echo "	echo 'Loading Linux $version (safe graphics) ...'"
+echo "	linux $(make_system_path_relative_to_its_root "$kernel") root=$root ro ${GRUB_CMDLINE_LINUX:-} nomodeset modprobe.blacklist=nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm"
+if [ -f "$initrd" ]; then
+    echo "	initrd $(make_system_path_relative_to_its_root "$initrd")"
+fi
+echo "}"

@@ -1,0 +1,85 @@
+#!/bin/bash
+# CLAUDE OS graphics driver helper. Runs as root through pkexec (polkit action
+# org.claudeos.driver-helper); called by CLAUDE Settings.
+#
+#   driver-helper install [nvidia-driver-NNN[-server][-open]]
+#   driver-helper recover
+#
+# install: installs the given NVIDIA driver, or the one ubuntu-drivers
+#   recommends, together with Ubuntu's pre-built, signed kernel modules
+#   (linux-modules-nvidia-*-<flavour>), so it loads with Secure Boot and
+#   follows kernel updates without DKMS. Only drivers that ubuntu-drivers
+#   offers for this PC are accepted. With i386 enabled (Steam) the 32-bit
+#   OpenGL/Vulkan libraries are installed as well.
+# recover: purges every NVIDIA driver package and returns to the open-source
+#   driver (nouveau / modesetting).
+set -Eeuo pipefail
+export LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin
+LOG=/var/log/claude-os/driver-helper.log
+mkdir -p "${LOG%/*}"
+exec > >(tee -a "$LOG") 2>&1
+echo "== $(date -Is) driver-helper $*"
+die() { echo "driver-helper: $*" >&2; exit 1; }
+[[ $(id -u) == 0 ]] || die "must run as root (through pkexec)"
+
+APT=(apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+
+offered() {   # driver packages ubuntu-drivers offers for this hardware
+    ubuntu-drivers devices 2>/dev/null | sed -n 's/^driver *: *\(nvidia-driver-[^ ]*\) .*/\1/p'
+}
+recommended() {
+    ubuntu-drivers devices 2>/dev/null | sed -n 's/^driver *: *\(nvidia-driver-[^ ]*\) .*recommended.*/\1/p' | head -n1
+}
+kernel_flavour() {   # generic, lowlatency, ... from the running kernel
+    local r; r=$(uname -r); echo "${r##*-}"
+}
+
+do_install() {
+    command -v ubuntu-drivers >/dev/null || die "ubuntu-drivers-common is not installed"
+    local pkg=${1:-}
+    [[ -n $pkg ]] || pkg=$(recommended)
+    [[ -n $pkg ]] || die "no NVIDIA driver is offered for this computer"
+    [[ $pkg =~ ^nvidia-driver-([0-9]+)(-server)?(-open)?$ ]] || die "invalid driver name: $pkg"
+    offered | grep -qxF "$pkg" || die "$pkg is not offered for this computer (see: ubuntu-drivers devices)"
+    local ver=${pkg#nvidia-driver-} major=${BASH_REMATCH[1]} server=${BASH_REMATCH[2]}
+    local mods
+    mods="linux-modules-nvidia-$ver-$(kernel_flavour)"
+    local pkgs=("$pkg")
+    if apt-cache show "$mods" >/dev/null 2>&1; then
+        pkgs+=("$mods")
+    else
+        echo "note: no pre-built module package $mods; the driver will use DKMS"
+        pkgs+=(dkms "linux-headers-$(uname -r)")
+    fi
+    if dpkg --print-foreign-architectures | grep -qx i386; then
+        pkgs+=("libnvidia-gl-$major$server:i386")
+    fi
+    echo "installing: ${pkgs[*]}"
+    apt-get update
+    "${APT[@]}" install "${pkgs[@]}"
+    update-initramfs -u
+    echo "done: restart the computer to use the NVIDIA driver"
+}
+
+do_recover() {
+    local pkgs
+    mapfile -t pkgs < <(dpkg-query -W -f '${db:Status-Abbrev} ${Package}:${Architecture}\n' 2>/dev/null \
+        | awk '$1 ~ /^[ih]/ {print $2}' \
+        | grep -E '^(nvidia-|libnvidia-|linux-modules-nvidia-|linux-objects-nvidia-|linux-signatures-nvidia-|xserver-xorg-video-nvidia)' || true)
+    if ((${#pkgs[@]} == 0)); then
+        echo "no NVIDIA driver packages are installed; nothing to do"
+        return 0
+    fi
+    echo "removing: ${pkgs[*]}"
+    "${APT[@]}" purge "${pkgs[@]}"
+    "${APT[@]}" autoremove --purge
+    rm -f /etc/modprobe.d/nvidia-graphics-drivers*.conf
+    update-initramfs -u
+    echo "done: restart the computer; the open-source driver will be used"
+}
+
+case ${1:-} in
+    install) do_install "${2:-}" ;;
+    recover) do_recover ;;
+    *) die "usage: driver-helper install [PACKAGE] | recover" ;;
+esac

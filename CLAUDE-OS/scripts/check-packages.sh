@@ -29,6 +29,7 @@ fi
 rc=0
 for f in "${lists[@]}"; do
     while read -r pkg; do
+        pkg=${pkg%:i386}   # i386 builds are checked by name (same source package)
         if ! grep -qxF "$pkg" "$names"; then
             echo "MISSING: $pkg (in ${f#"$CLAUDEOS_ROOT"/})"; rc=1
         fi

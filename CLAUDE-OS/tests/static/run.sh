@@ -6,7 +6,9 @@ fail=0
 step() { printf '\n== %s\n' "$1"; }
 
 step "shellcheck"
-mapfile -t scripts < <(find scripts core/hooks -name '*.sh' -type f | sort; echo installer/cli/claude-os-install)
+mapfile -t scripts < <(find scripts core/hooks -name '*.sh' -type f | sort; echo installer/cli/claude-os-install
+                       find packages/*/build.sh packages/*/debian/post* packages/*/debian/pre* \
+                            packages/claude-system/files/usr/libexec/claude-os packages/claude-system/files/etc/grub.d -type f)
 shellcheck -x "${scripts[@]}" || fail=1
 
 step "hooks are executable and correctly named"
