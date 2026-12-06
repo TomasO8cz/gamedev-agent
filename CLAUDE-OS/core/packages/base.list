@@ -58,4 +58,6 @@ fdisk
 apparmor
 ufw
 libpam-pwquality
+# Dictionary for pam_pwquality; without it password changes fail ("error loading dictionary").
+cracklib-runtime
 unattended-upgrades

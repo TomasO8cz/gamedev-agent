@@ -4,31 +4,31 @@
 
 ```
 ┌───────────────────────────────────────────────────────────────────────┐
-│ CLAUDE apps (Qt6/QML): Settings · Store · Gaming Center · Monitor ·   │  applications/
-│ Update Manager · Welcome                                              │
+│ CLAUDE apps (Qt 6/QML): Settings · Welcome · Update Manager ·         │  applications/
+│ Gaming Center · System Monitor · AI Settings                          │
 ├───────────────────────────────────────────────────────────────────────┤
-│ CLAUDE desktop: Plasma 6 shell layout (centred taskbar, Start menu,   │  desktop/
-│ tray, notifications), Look-and-Feel, colour scheme, SDDM, Plymouth    │
+│ CLAUDE Desktop: Plasma 6 layout (centred taskbar, Start menu, tray,   │  desktop/
+│ notification centre, quick settings), themes, icons, SDDM, lock       │
+│ screen, Plymouth, sounds                                              │
 ├──────────────────────────────┬────────────────────────────────────────┤
-│ Gaming integration           │ CLAUDE AI integration (off by default) │  integrations/
-│ Steam · Proton · GameMode ·  │ claude-ai.service · D-Bus API ·        │
-│ MangoHud · Gamescope ·       │ polkit permissions · nftables block    │
-│ power profiles               │ when disabled                          │
+│ Gaming (optional component)  │ Claude AI (optional, off by default)   │  integrations/
+│ Steam · Proton · GameMode ·  │ claude-ai.service · D-Bus · polkit ·   │
+│ MangoHud · Vulkan · profiles │ KWallet keys · nftables block when off │
 ├──────────────────────────────┴────────────────────────────────────────┤
-│ KDE Plasma 6 · KWin (Wayland) · Qt 6 · PipeWire · NetworkManager ·    │  Kubuntu 26.04
-│ Flatpak · Discover · Bluetooth · CUPS                                 │  packages
+│ KDE Plasma 6 · KWin (Wayland) · Qt 6 · PipeWire · NetworkManager ·    │  Ubuntu/Kubuntu
+│ Flatpak · power-profiles-daemon · NVIDIA driver (if present)          │  26.04 packages
 ├───────────────────────────────────────────────────────────────────────┤
-│ Ubuntu 26.04 LTS base: Linux 7.0 (generic) · systemd · APT · AppArmor │  core/
-│ · ufw · unattended-upgrades · shim/GRUB (Secure Boot)                 │
+│ Ubuntu 26.04 LTS: Linux 7.0 generic · systemd · APT · AppArmor · ufw ·│  core/
+│ unattended-upgrades · signed shim + GRUB (Secure Boot)                │
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-The rule for every layer is to configure and integrate upstream components and
-to fork nothing. Upstream Ubuntu packages remain the source of the kernel,
-desktop and libraries, which keeps the system updateable through the normal
-Ubuntu archive. CLAUDE OS adds configuration, branding and its own
-applications on top. Later phases will ship these as `.deb` packages from a
-CLAUDE OS APT repository.
+**The core rule: integrate, don't fork.** The kernel, desktop and libraries
+come from the Ubuntu archive, so security updates flow through normal Ubuntu
+channels. CLAUDE OS adds configuration, branding and its own applications,
+moving into its own `.deb` packages (`packages/`) from Phase 3. Optional
+components (gaming, AI) are separate packages and can be removed without
+affecting the rest. Base selection is in decision 0001.
 
 ## 2. Image build pipeline
 
@@ -37,60 +37,101 @@ packaged in Ubuntu or Debian:
 
 | Stage | What it does | Main tool |
 |---|---|---|
-| `bootstrap` | Minimal Ubuntu `resolute` root filesystem (`minbase` + apt) from the archive, the `-updates` and `-security` pockets | mmdebstrap |
-| `configure` | Copy `core/overlay/rootfs`, run hooks `00–49`, install the profile's package lists, run hooks `50–98`, rebuild initramfs, record the manifest, run cleanup hook `99` | apt in chroot |
-| `squashfs` | Extract kernel and initrd, write `filesystem.manifest`, `filesystem.manifest-remove` and `filesystem.size`, compress the root | mksquashfs |
+| `bootstrap` | Minimal Ubuntu `resolute` root (`minbase` + apt) from the archive, `-updates` and `-security` | mmdebstrap |
+| `configure` | Overlay `core/overlay/rootfs`, hooks `00–49`, the profile's package lists, hooks `50–98`, docs and tools, initramfs, manifest, cleanup hook `99` | apt in chroot |
+| `squashfs` | Kernel and initrd, `filesystem.manifest(-remove)`, `filesystem.size`, compressed root | mksquashfs |
 | `isotree` | `.disk/` metadata, GRUB `grub.cfg` and `loopback.cfg` | — |
-| `bootloader` | UEFI: Microsoft‑signed **shim** → Canonical‑signed **GRUB** (`gcdx64.efi.signed`) in an appended EFI system partition. BIOS: GRUB El Torito image made by the target's own GRUB | mkfs.vfat, mtools, grub-mkimage |
-| `iso` | Hybrid ISO 9660 + GPT/MBR image that boots as a DVD or as a USB stick on both UEFI and BIOS, plus `md5sum.txt` and SHA‑256 | xorriso |
+| `bootloader` | UEFI: Microsoft‑signed **shim** → Canonical‑signed **GRUB** in an appended ESP. BIOS: El Torito GRUB built by the target's GRUB | mtools, grub-mkimage |
+| `iso` | Hybrid ISO 9660 + GPT/MBR (DVD or USB, UEFI or BIOS), md5sum.txt, SHA‑256 | xorriso |
 
-A **profile** (`core/profiles/*.profile`) selects package lists, the
-recommends policy and the compression. `minimal` validates the boot chain;
-later profiles (`desktop`, then the release profile) add layers.
+**Profiles** (`core/profiles/`) layer package lists: `minimal` (now), then
+`desktop` (Phase 3), then `release` (desktop + gaming + installer, Phase 8).
+Packages install without recommends where possible to meet the size target.
 
-### Live boot and installation model
+## 3. Live system and installation
 
-The live system uses **casper** (Ubuntu's live‑boot initramfs). The squashfs
-file is mounted read‑only with a tmpfs overlay on top. In Phase 7 the installer
-(**Calamares**, the installer Kubuntu itself uses) will copy the squashfs to
-the target disk. It will then remove the packages in
-`filesystem.manifest-remove` (casper, the installer) and install
-`shim`/`grub` to the EFI system partition. The installed system therefore
-contains exactly the package set that was tested live.
+* **Live boot.** casper (Ubuntu's live initramfs, decision 0002) mounts the
+  read‑only squashfs with a tmpfs overlay.
+* **Installation** copies that tested squashfs to disk, then purges the
+  live‑only packages (`filesystem.manifest-remove`) and configures the system.
+  Two front ends share these steps (decision 0005):
+  * `installer/cli/claude-os-install`: a scripted UEFI installer, used by
+    `tests/vm/install_test.py` and for recovery or expert installs. It refuses
+    to run without an explicit erase confirmation of the named disk.
+  * **Calamares** (Phase 8): the graphical installer, configured from Kubuntu's
+    `calamares-settings-ubuntu-common`, with CLAUDE OS branding.
+* **Disk layout** (automatic mode): GPT with a 512 MiB EFI system partition
+  and an ext4 root, plus a swap file (2 GiB by default).
+* **Boot chain on disk.** `grub-install --uefi-secure-boot` installs
+  shim + signed GRUB in `EFI/ubuntu` plus the removable fallback `EFI/BOOT`.
+  The signed GRUB's prefix is fixed to `/EFI/ubuntu`, so a drop‑in keeps
+  `grub-install` on that directory while menus read "CLAUDE OS"
+  (decision 0004).
 
-### Branding without forking base-files
+## 4. Planned components
 
-`/usr/lib/os-release`, `/etc/lsb-release` and `/etc/issue*` are replaced
-using **dpkg diversions** (`core/hooks/chroot/60-branding.sh`). When a
-`base-files` update arrives, the Ubuntu copies go to `*.ubuntu` and the
-CLAUDE OS identity stays in place. `ID=claudeos` and `ID_LIKE="ubuntu debian"`
-let software that supports Ubuntu derivatives work as on Ubuntu.
+### CLAUDE Desktop (Phase 3)
+A Plasma Look‑and‑Feel package `org.claudeos.desktop`. Visual direction:
+dark navy/graphite surfaces (`#0B0F17`, `#151B26`), a subtle blue accent
+(`#3B82F6` family), restrained transparency and short animations. It includes
+a centred icon task manager, a Start menu with search and pinned apps, system
+tray, notification centre, quick‑settings panel, light and dark colour schemes,
+an icon set, an SDDM theme that also serves as the lock screen, a Plymouth
+theme and a sound theme. Defaults live in `/etc/xdg` so users can still
+change everything. The desktop stays fully usable with animations and
+transparency turned off.
 
-## 3. Planned components (later phases)
+### Displays and graphics
+KWin on Wayland supports per‑monitor resolution and refresh rate (60, 120,
+144, 160 Hz and others), fractional scaling, VRR/Adaptive Sync and HDR where
+the driver supports them. All of this is exposed in CLAUDE Settings through
+KScreen. CLAUDE OS sets no frame limit of its own.
 
-* **Desktop (Phase 3).** A Plasma Look‑and‑Feel package (`org.claudeos.desktop`)
-  with a centred icon‑only task manager, Kickoff‑based Start menu with search
-  and pinning, system tray, notification centre and quick settings. It also
-  includes a dark colour scheme with an electric‑blue accent (`#0096FF`) and a
-  light variant, Kvantum‑free Breeze‑based styling, an SDDM theme, a Plymouth
-  theme and a sound theme. Defaults ship in `/etc/xdg` so users can still
-  override them.
-* **System applications (Phase 4).** Qt 6/QML applications with C++ back ends.
-  Privileged actions go through **polkit‑authorised D‑Bus helpers**, never
-  through running the GUI as root. The Store and Update Manager use
-  **PackageKit** for both APT and Flatpak.
-* **Gaming (Phase 5).** Steam (`steam-installer` from multiverse), Proton via
-  Steam, GameMode, MangoHud and Gamescope. `power-profiles-daemon` combined
-  with a GameMode configuration provides the Balanced, Performance and Gaming
-  profiles. `lm-sensors` and the GPU vendor tools supply hardware monitoring.
-* **AI integration (Phase 6).** `claude-ai.service` runs as a dedicated
-  unprivileged system user with a systemd sandbox. The `org.claudeos.AI1` D‑Bus
-  interface uses polkit actions for each capability. A master switch disables
-  and masks the unit and turns on an nftables rule that drops the service
-  user's network traffic. API keys are stored in the user's KWallet and never
-  in files. The assistant itself is out of scope.
-* **Installer and recovery (Phase 7).** Calamares with CLAUDE OS branding and
-  module configuration, plus a recovery boot entry and toolset (fsck, GRUB
-  repair, Timeshift snapshots, diagnostics bundle).
+### NVIDIA (Phase 6)
+Detection and installation use `ubuntu-drivers` with Ubuntu's pre‑built,
+signed kernel modules (`linux-modules-nvidia-*`). Those modules match the
+running kernel and work with Secure Boot without MOK enrolment. CUDA, NVENC
+and NVDEC come from the driver's libraries. Monitoring uses NVML
+(`nvidia-smi`). Recovery: a "safe graphics" boot entry, then a documented
+switch back to nouveau or Nova.
 
-Each major decision is recorded in `documentation/decisions/`.
+### Gaming and performance profiles (Phase 5)
+Steam (`steam-installer`, multiverse) provides Proton and Proton Experimental.
+GameMode, MangoHud, Gamescope, `vulkan-tools` and `steam-devices` (controller
+udev rules) complete the stack. The profiles combine `power-profiles-daemon`
+with GameMode and (Phase 9) scheduler and I/O settings:
+
+| Profile | Power profile | Other |
+|---|---|---|
+| Balanced (default) | balanced | — |
+| Performance | performance | — |
+| Gaming | performance | GameMode on, notifications muted, compositor bypass for full‑screen windows |
+| Power Saving | power-saver | reduced animations |
+
+### System applications (Phases 4–7)
+CLAUDE Settings, Welcome, Update Manager, Gaming Center, System Monitor and AI
+Settings: Qt 6/QML front ends with C++ back ends sharing one QML style
+module. Privileged work goes through **polkit‑authorised D‑Bus helpers** or
+**PackageKit** (APT + Flatpak), never a root GUI. Each application wraps
+reliable existing services (KScreen, NetworkManager, PackageKit, systemd) and
+doesn't duplicate them.
+
+### Claude AI (Phase 7, optional)
+* `claude-ai.service` runs as a dedicated unprivileged user with full systemd
+  sandboxing and is disabled by default.
+* The D‑Bus API `org.claudeos.AI1` is a narrow set of capabilities, each gated
+  by a polkit action. Sensitive actions always ask the user.
+* A connector abstraction sits between the service and the model API (HTTPS),
+  as an extension point for a future, separate JARVIS‑style project.
+* The API key lives in the user's KWallet / Secret Service. It is never in a
+  file, an environment variable or Git.
+* **Master switch.** Turning AI off stops, disables and masks the unit and
+  enables an nftables rule that drops all traffic of the AI service user.
+  Turning it back on reverses these steps.
+
+## 5. Performance principles
+Balanced first: no unnecessary services enabled. Phase 9 audits this with
+`systemd-analyze` and the boot time. There is no telemetry: Ubuntu's
+motd‑news and Pro adverts are disabled. Wayland direct scanout and
+compositor bypass for games. Measurements are recorded in TESTING.md, not
+assumed.

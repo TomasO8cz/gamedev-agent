@@ -10,8 +10,11 @@
 | Firewall | `ufw` enabled at boot: inbound **deny**, forwarding **deny**, outbound allow |
 | Root account | Locked. Administration goes through `sudo` (group `sudo`) |
 | Mandatory access control | AppArmor (Ubuntu profiles) |
-| Password quality | `libpam-pwquality` |
+| Password quality | `libpam-pwquality` with the cracklib dictionary (`cracklib-runtime`) |
 | Per‑install identity | `machine-id`, SSH host keys and random seed removed from the image and regenerated on first boot |
+
+| Installer safety | `claude-os-install` refuses to write without an explicit confirmation of the named disk. It refuses the live medium, mounted disks and non‑UEFI boots |
+| No telemetry or adverts | Ubuntu motd‑news (fetched from motd.ubuntu.com) and Ubuntu Pro login adverts disabled |
 
 ## Live session caveat
 

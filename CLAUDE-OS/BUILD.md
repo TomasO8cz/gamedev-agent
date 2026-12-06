@@ -17,6 +17,13 @@
 sudo scripts/setup-build-host.sh
 ```
 
+### On Windows 11 (WSL2)
+
+WSL2 Ubuntu meets these requirements. Keep the checkout on the WSL file
+system and see [DEVELOPMENT.md](DEVELOPMENT.md#windows-11--wsl2) for memory
+limits. Peak use: about 3 GB RAM for the minimal build and 6 GB for the desktop
+build.
+
 ## Building an ISO
 
 ```bash
@@ -67,7 +74,10 @@ tests/static/run.sh                                          # lint + package av
 sudo tests/vm/boot_iso.py build/out/<iso> --firmware uefi     # UEFI (OVMF) boot test
 sudo tests/vm/boot_iso.py build/out/<iso> --firmware uefi-secureboot  # Secure Boot enforced, Microsoft keys
 sudo tests/vm/boot_iso.py build/out/<iso> --firmware bios     # legacy BIOS boot test
+sudo tests/vm/install_test.py build/out/<iso>                 # install to a 60 GB QCOW2, boot it, check it
 ```
+
+Test plans, checks and results are in [TESTING.md](TESTING.md).
 
 The VM test boots the ISO headless, selects the *serial console* GRUB entry
 with its hotkey and logs in as the live user. It then runs the checks listed in

@@ -52,6 +52,7 @@ CHECKS = [
      r"URIs: http://security.ubuntu.com/ubuntu/"),
     ("login banner has no Ubuntu adverts", "run-parts --lsbsysinit /etc/update-motd.d 2>/dev/null | grep -c 'ubuntu.com'; true", r"^0$"),
     ("project docs installed", "ls /usr/share/doc/claude-os", r"KNOWN_ISSUES\.md"),
+    ("network up (DHCP address)", "ip -color=never -4 -o addr show scope global", r"inet \d+\.\d+\.\d+\.\d+"),
     ("signed shim present for installs", "ls /usr/lib/shim/", r"shimx64\.efi\.signed"),
 ]
 
@@ -104,21 +105,30 @@ class Console:
         return m.group(1).replace("\r", "").strip()
 
 
-def qemu_cmd(iso: Path, firmware: str, workdir: Path, memory: int, smp: int) -> list[str]:
+def qemu_cmd(iso: Path | None, firmware: str, workdir: Path, memory: int, smp: int,
+             disk: Path | None = None, fresh_vars: bool = True) -> list[str]:
+    """QEMU command line. The ISO and the virtual disk are both optional.
+    UEFI variables live in workdir/OVMF_VARS.fd; with fresh_vars=False an
+    existing file is reused (keeps boot entries written by an installer)."""
     machine = "q35,smm=on" if firmware == "uefi-secureboot" else "q35"
     cmd = [
         "qemu-system-x86_64", "-machine", machine, "-m", str(memory), "-smp", str(smp),
         "-display", "none", "-serial", "stdio", "-monitor", "none", "-no-reboot",
-        "-drive", f"file={iso},media=cdrom,readonly=on,if=none,id=cd0",
-        "-device", "virtio-scsi-pci", "-device", "scsi-cd,drive=cd0,bootindex=0",
         "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
     ]
+    if iso:
+        cmd += ["-drive", f"file={iso},media=cdrom,readonly=on,if=none,id=cd0",
+                "-device", "virtio-scsi-pci", "-device", "scsi-cd,drive=cd0,bootindex=0"]
+    if disk:
+        cmd += ["-drive", f"file={disk},format=qcow2,if=none,id=hd0,discard=unmap",
+                "-device", f"virtio-blk-pci,drive=hd0,bootindex={1 if iso else 0}"]
     cmd += ["-accel", "kvm"] if os.access("/dev/kvm", os.W_OK) else ["-accel", "tcg,thread=multi", "-cpu", "max"]
     if firmware.startswith("uefi"):
         sb = firmware == "uefi-secureboot"
         code, vars_src = (OVMF_CODE_SB, OVMF_VARS_SB) if sb else (OVMF_CODE, OVMF_VARS)
         vars_copy = workdir / "OVMF_VARS.fd"
-        shutil.copy(vars_src, vars_copy)
+        if fresh_vars or not vars_copy.exists():
+            shutil.copy(vars_src, vars_copy)
         if sb:
             cmd += ["-global", "driver=cfi.pflash01,property=secure,value=on"]
         cmd += ["-drive", f"if=pflash,format=raw,unit=0,readonly=on,file={code}",

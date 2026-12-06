@@ -1,27 +1,62 @@
-# Roadmap
+# Roadmap to CLAUDE OS 1.0
 
 Status key: ✅ done and tested · 🟡 in progress · ⬜ not started.
-A phase counts as done only when its milestone test has passed on a built image.
+A milestone counts as done only when its test has passed on a built image
+(see [TESTING.md](TESTING.md)).
 
 | Phase | Scope | Milestone test | Status |
 |---|---|---|---|
-| 1 | Environment inspection, repository, documentation, build infrastructure | Static checks pass. All package names verified in the 26.04 archive | ✅ |
-| 2 | Minimal base image (console live ISO, UEFI + BIOS, Secure Boot chain, branding, security baseline) | `boot_iso.py` passes on UEFI, UEFI+Secure Boot and BIOS | ✅ |
-| 3 | Desktop: Plasma 6 layout (centred taskbar, Start menu, tray, notifications, quick settings), dark/light themes, wallpapers, SDDM, lock screen, Plymouth, sounds | Live desktop session starts on Wayland in a VM. Screenshot tests of every surface | ⬜ |
-| 4 | CLAUDE Settings, Store, Gaming Center, System Monitor, Update Manager, Welcome. File manager (Dolphin) | Per‑app functional tests in the live VM | ⬜ |
-| 5 | Steam, Proton/Proton Experimental, GameMode, MangoHud, Gamescope, controllers, power profiles, hardware monitoring | Steam bootstrap runs. Profile switching changes the governor and power profile | ⬜ |
-| 6 | CLAUDE AI service interface: systemd unit, D‑Bus API, master switch, permissions, connector abstraction, monitoring, logging, network block when off | Enable/disable tests: unit state, D‑Bus, nftables block | ⬜ |
-| 7 | Calamares installer (UEFI/BIOS, auto and manual partitioning, encryption, users, locale), recovery environment, backup/restore | Automated install to a virtual disk | ⬜ |
-| 8 | Release ISO (desktop + gaming + installer + recovery) | ISO builds reproducibly from a snapshot | ⬜ |
-| 9 | Clean installation test in a VM: install, reboot, first‑boot, updates | Installed system boots independently, updates apply | ⬜ |
-| 10 | Hardware validation (AMD/Intel/NVIDIA, Wi‑Fi, Bluetooth, audio, controllers) and release | Hardware test matrix, release notes | ⬜ |
+| 1 | Environment inspection, base selection, repository, documentation | Static checks. Every package verified in the 26.04 archive. Host report from the Windows PC | 🟡 container inspected. **Windows host report pending** (`scripts/host/inspect-windows.ps1`) |
+| 2 | Bootable Linux foundation: minimal base, live environment, installation in a VM | `boot_iso.py` (UEFI, Secure Boot, BIOS) and `install_test.py` pass | ✅ (see test report) |
+| 3 | CLAUDE Desktop: visual identity, taskbar, Start menu, notifications, quick settings, themes, login/lock screen, icons, sounds | Plasma Wayland session starts in the VM. Screenshot checks. Size measured | ⬜ |
+| 4 | Essential apps: CLAUDE Settings, Welcome, Update Manager, System Monitor | Functional tests per app in the VM | ⬜ |
+| 5 | Gaming: Steam/Proton, GameMode, MangoHud, Vulkan tools, controllers, CLAUDE Gaming Center, 4 performance profiles | Steam installs and launches. Profile switching verified. `vulkaninfo` on the VM GPU | ⬜ |
+| 6 | NVIDIA: driver installation (`ubuntu-drivers`), Secure Boot MOK handling, driver recovery | Install and recovery tested in a VM. **RTX 4070 validated on physical hardware** | ⬜ |
+| 7 | Optional Claude AI service + CLAUDE AI Settings + global disable switch | Disable test: unit masked, network blocked, OS unaffected | ⬜ |
+| 8 | Calamares installer, final ISO, first boot, recovery | Graphical install to a virtual disk. First boot. Recovery procedure | ⬜ |
+| 9 | Optimisation and release: size (~20 GB), resource use, displays, security review, release docs | Size and performance reports. Display matrix. Release checklist | ⬜ |
 
-## Next steps (Phase 3)
+## Size budget (installed, without swap or user data)
 
-1. `desktop` profile: `kubuntu-desktop` package set, Wayland session as
-   default, Flatpak + Flathub, PipeWire.
-2. Look‑and‑Feel package `org.claudeos.desktop` (panel layout, colour schemes,
-   wallpaper, splash) shipped as a CLAUDE OS `.deb` built in this repository.
-3. SDDM and Plymouth themes. GRUB theme.
-4. Extend `boot_iso.py` with a graphical check: SDDM/autologin reaches a
-   Plasma Wayland session, then QEMU screendump comparison.
+Measured after every release build with `/usr/libexec/claude-os/size-report`.
+
+| Component | Budget | Measured |
+|---|---|---|
+| Base system (kernel, firmware, tools) | 2.5 GB | **2.0 GB** (0.2.0, minimal profile, after `apt-get update`) |
+| Desktop environment (Plasma 6, Wayland, Qt 6) | 5 GB | — |
+| Essential applications (incl. browser, CLAUDE apps) | 3 GB | — |
+| Gaming components (Steam runtime bootstrap, 32‑bit libs, Vulkan) | 4 GB | — |
+| NVIDIA driver (only when an NVIDIA GPU is present) | 1.5 GB | — |
+| Optional AI components | 0.2 GB | — |
+| Headroom (updates, logs, caches) | 3.8 GB | — |
+| **Total** | **≈ 20 GB** | |
+
+## Implementation plan for the next milestones
+
+1. **Phase 1 completion.** Run `scripts/host/inspect-windows.ps1` and
+   `scripts/host/inspect-wsl.sh` on the development PC. Record the results in
+   HARDWARE-COMPATIBILITY.md and pick VM settings and build parallelism to
+   match.
+2. **Phase 3.** A `desktop` profile layered on `minimal`: a Plasma 6 package
+   set chosen package by package rather than the full `kubuntu-desktop`
+   metapackage (size target), a Wayland session, Flatpak, PipeWire and SDDM.
+   CLAUDE Desktop look‑and‑feel as a `.deb` in `packages/`. The VM test is
+   extended to reach the graphical session.
+3. **Phases 4–7.** Each component is packaged separately so optional parts
+   (gaming, AI) stay removable.
+4. **Phase 8.** Calamares reuses exactly the install steps that
+   `claude-os-install` already proves in CI (decision 0005).
+
+## Technical risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| No KVM in the cloud build container. VM tests run under emulation (10–30× slower) and graphical tests will be slow | Longer test cycles | Run interactive and graphical testing on the Windows PC (VMware/VirtualBox, or KVM in WSL2 if nested virtualisation is enabled) |
+| Calamares cannot run unattended | Graphical installer tests are partly manual | The CLI installer covers the same install logic automatically. Calamares is tested manually per release with a checklist |
+| NVIDIA proprietary driver and Secure Boot (MOK enrolment), kernel/driver mismatches | Black screen after an update | `ubuntu-drivers` (Ubuntu‑signed modules), DKMS avoided where possible, documented recovery (Phase 6) |
+| NVIDIA cannot be validated in a VM (no GPU passthrough) | Late discovery of driver issues | Physical validation in Phase 6/9. Until then, document it as unverified |
+| 20 GB target versus Steam's 32‑bit stack and firmware | Size overrun | Curated package set without recommends where safe. Measure per component. Never drop essentials to hit the number |
+| Anti‑cheat / Proton compatibility | Some Windows games won't run | Documented clearly in HARDWARE-COMPATIBILITY.md. No game‑file modification |
+| Ubuntu derivative branding (`ID=claudeos`, GRUB, lsb-release) can confuse tools | Subtle breakages | Diversions and drop‑ins (decisions 0003, 0004), with tests for upgrade paths |
+| 16 GB RAM on the host | Builds and VMs compete for memory | Never build and run the 8 GB VM at the same time. Limit WSL2 memory in `.wslconfig` |
+| "Claude" trademark | Public release blocked | Owner decision before any public release |

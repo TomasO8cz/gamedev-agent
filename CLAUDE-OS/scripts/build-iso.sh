@@ -133,6 +133,9 @@ stage_configure() {
     install -d "$ROOTFS/usr/share/doc/claude-os"
     install -m 0644 "$CLAUDEOS_ROOT"/{README,INSTALLATION,SECURITY,CHANGELOG}.md \
         "$CLAUDEOS_ROOT/documentation/KNOWN_ISSUES.md" "$ROOTFS/usr/share/doc/claude-os/"
+    # Scripted installer (live session only; it deletes itself from the target).
+    install -m 0755 "$CLAUDEOS_ROOT/installer/cli/claude-os-install" "$ROOTFS/usr/sbin/claude-os-install"
+    install -D -m 0755 "$CLAUDEOS_ROOT/scripts/measure-size.sh" "$ROOTFS/usr/libexec/claude-os/size-report"
 
     run_hooks 0 49
 

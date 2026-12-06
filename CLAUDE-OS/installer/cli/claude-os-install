@@ -1,0 +1,230 @@
+#!/bin/bash
+# claude-os-install — scripted UEFI installer for CLAUDE OS live media.
+#
+# The graphical installer (Calamares, Phase 8) is the normal way to install.
+# This tool installs the same live image for automated VM tests, for recovery
+# re-installs and for experts. It performs exactly the steps the graphical
+# installer will: copy the live root filesystem, remove live-only packages,
+# configure the system, create the user and install the signed boot chain.
+#
+# SAFETY: the target disk is ERASED. The tool shows the disk and refuses to
+# continue unless the user types the disk path, or passes --confirm-erase with
+# the same path (non-interactive use). It refuses the live medium, disks with
+# mounted partitions and disks smaller than the minimum size.
+set -Eeuo pipefail
+
+PROG=claude-os-install
+LOG=/var/log/claude-os-install.log
+SQUASHFS=/cdrom/casper/filesystem.squashfs
+MANIFEST_REMOVE=/cdrom/casper/filesystem.manifest-remove
+MIN_DISK_GIB=20
+TARGET=/target
+SRC=/run/claude-os-install/src
+
+DISK="" USERNAME="" FULLNAME="" PASSWORD_FILE="" CONFIRM=""
+HOSTNAME_NEW=claude-os TIMEZONE=UTC LOCALE=en_US.UTF-8 KEYMAP=us
+SWAP_MIB=2048 SERIAL=0 ESP_MIB=512
+
+usage() {
+    cat <<EOF
+Usage: sudo $PROG --disk /dev/XXX --username NAME [options]
+
+Required:
+  --disk DEV            whole disk to ERASE and install to (e.g. /dev/nvme0n1, /dev/vda)
+  --username NAME       first user (administrator via sudo)
+
+Options:
+  --fullname "NAME"     user's full name
+  --password-file FILE  read the password from FILE (otherwise prompted)
+  --hostname NAME       default: $HOSTNAME_NEW
+  --timezone ZONE       e.g. Europe/Prague (default: $TIMEZONE)
+  --locale LOCALE       e.g. cs_CZ.UTF-8 (default: $LOCALE)
+  --keymap LAYOUT       X/console keyboard layout, e.g. cz (default: $KEYMAP)
+  --swap-mib N          swap file size in MiB, 0 = none (default: $SWAP_MIB)
+  --serial-console      also send kernel console to ttyS0 (headless VMs / tests)
+  --confirm-erase DEV   non-interactive confirmation; must equal --disk
+  -h, --help
+EOF
+}
+
+say()  { printf '\033[1;34m[%s]\033[0m %s\n' "$PROG" "$*" | tee -a "$LOG" >&2; }
+die()  { printf '\033[1;31m[%s] ERROR:\033[0m %s\n' "$PROG" "$*" | tee -a "$LOG" >&2; exit 1; }
+
+while (($#)); do
+    case $1 in
+        --disk) DISK=$2; shift 2 ;;
+        --username) USERNAME=$2; shift 2 ;;
+        --fullname) FULLNAME=$2; shift 2 ;;
+        --password-file) PASSWORD_FILE=$2; shift 2 ;;
+        --hostname) HOSTNAME_NEW=$2; shift 2 ;;
+        --timezone) TIMEZONE=$2; shift 2 ;;
+        --locale) LOCALE=$2; shift 2 ;;
+        --keymap) KEYMAP=$2; shift 2 ;;
+        --swap-mib) SWAP_MIB=$2; shift 2 ;;
+        --serial-console) SERIAL=1; shift ;;
+        --confirm-erase) CONFIRM=$2; shift 2 ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage >&2; die "unknown option: $1" ;;
+    esac
+done
+
+# --------------------------------------------------------------- validation --
+[[ $EUID -eq 0 ]] || die "run as root (sudo $PROG ...)"
+: > "$LOG"
+[[ -n $DISK && -n $USERNAME ]] || { usage >&2; die "--disk and --username are required"; }
+[[ -d /sys/firmware/efi ]] || die "this system was not booted in UEFI mode; only UEFI installs are supported"
+[[ -f $SQUASHFS ]] || die "live image not found at $SQUASHFS — run this from the CLAUDE OS live medium"
+[[ $USERNAME =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "invalid username '$USERNAME' (lowercase letters, digits, - and _)"
+[[ $USERNAME != root && $USERNAME != claude ]] || die "username '$USERNAME' is reserved"
+[[ $HOSTNAME_NEW =~ ^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$ ]] || die "invalid hostname '$HOSTNAME_NEW'"
+[[ -f /usr/share/zoneinfo/$TIMEZONE ]] || die "unknown time zone '$TIMEZONE'"
+grep -qE "^#? *${LOCALE//./\\.} " /usr/share/i18n/SUPPORTED || die "unsupported locale '$LOCALE'"
+[[ $SWAP_MIB =~ ^[0-9]+$ ]] || die "--swap-mib must be a number"
+
+DISK=$(readlink -f "$DISK")
+[[ -b $DISK ]] || die "$DISK is not a block device"
+[[ $(lsblk -dno TYPE "$DISK") == disk ]] || die "$DISK is not a whole disk (give e.g. /dev/sda, not /dev/sda1)"
+
+live_src=$(findmnt -no SOURCE /cdrom 2>/dev/null || true)
+if [[ -n $live_src ]]; then
+    live_disk=/dev/$(lsblk -no PKNAME "$live_src" 2>/dev/null | head -n1)
+    [[ $live_disk == /dev/ ]] && live_disk=$live_src
+    [[ $DISK != "$live_disk" && $DISK != "$live_src" ]] || die "$DISK holds the running live medium"
+fi
+if lsblk -nlo MOUNTPOINTS "$DISK" | grep -q .; then
+    die "$DISK has mounted partitions: $(lsblk -nlo NAME,MOUNTPOINTS "$DISK" | awk 'NF>1' | tr '\n' ' ')"
+fi
+size_b=$(lsblk -bdno SIZE "$DISK")
+((size_b >= MIN_DISK_GIB * 1024 * 1024 * 1024)) || die "$DISK is too small ($((size_b / 1024**3)) GiB < $MIN_DISK_GIB GiB)"
+
+if [[ -n $PASSWORD_FILE ]]; then
+    PASSWORD=$(head -n1 "$PASSWORD_FILE")
+else
+    read -rsp "Password for $USERNAME: " PASSWORD; echo
+    read -rsp "Repeat password: " p2; echo
+    [[ $PASSWORD == "$p2" ]] || die "passwords do not match"
+fi
+((${#PASSWORD} >= 8)) || die "password must have at least 8 characters"
+
+# ------------------------------------------------------------- confirmation --
+echo
+echo "================ TARGET DISK — ALL DATA WILL BE ERASED ================"
+lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MODEL "$DISK"
+echo "========================================================================"
+if [[ -n $CONFIRM ]]; then
+    [[ $(readlink -f "$CONFIRM") == "$DISK" ]] || die "--confirm-erase ($CONFIRM) does not match --disk ($DISK)"
+    say "erase confirmed non-interactively for $DISK"
+else
+    read -rp "Type the disk path ($DISK) to erase it and install CLAUDE OS: " answer
+    [[ $answer == "$DISK" ]] || die "not confirmed — nothing was changed"
+fi
+
+# ----------------------------------------------------------------- install --
+cleanup() {
+    local rc=$?
+    for m in "$TARGET"/{run,dev,sys,proc,boot/efi} "$TARGET" "$SRC"; do
+        mountpoint -q "$m" 2>/dev/null && umount -R "$m" 2>/dev/null
+    done
+    ((rc == 0)) || echo "[$PROG] FAILED (exit $rc). Log: $LOG. The disk may be partially written; re-run to start over." >&2
+}
+trap cleanup EXIT
+
+part() { if [[ $DISK =~ [0-9]$ ]]; then echo "${DISK}p$1"; else echo "${DISK}$1"; fi; }
+
+say "partitioning $DISK (GPT: ${ESP_MIB} MiB EFI system partition + root)"
+{
+    wipefs -a "$DISK"
+    sgdisk --zap-all "$DISK"
+    sgdisk -n1:0:+"${ESP_MIB}"M -t1:ef00 -c1:"EFI system partition" \
+           -n2:0:0 -t2:8304 -c2:"CLAUDE OS" "$DISK"
+} >>"$LOG" 2>&1
+partprobe "$DISK" 2>/dev/null || true
+udevadm settle
+ESP=$(part 1) ROOT=$(part 2)
+[[ -b $ESP && -b $ROOT ]] || die "partitions $ESP / $ROOT did not appear"
+
+say "creating file systems"
+mkfs.vfat -F32 -n EFI "$ESP" >>"$LOG" 2>&1
+mkfs.ext4 -F -q -L claude-os "$ROOT" >>"$LOG" 2>&1
+
+mkdir -p "$TARGET" "$SRC"
+mount "$ROOT" "$TARGET"
+mkdir -p "$TARGET/boot/efi"
+mount "$ESP" "$TARGET/boot/efi"
+
+say "copying the system ($(numfmt --to=iec "$(cat /cdrom/casper/filesystem.size)") uncompressed)"
+mount -o loop,ro "$SQUASHFS" "$SRC"
+cp -a "$SRC"/. "$TARGET"/
+umount "$SRC"
+
+say "writing fstab"
+cat > "$TARGET/etc/fstab" <<EOF
+# <file system>                           <mount point>  <type>  <options>          <dump> <pass>
+UUID=$(blkid -s UUID -o value "$ROOT")  /              ext4    errors=remount-ro  0      1
+UUID=$(blkid -s UUID -o value "$ESP")                         /boot/efi      vfat    umask=0077         0      1
+EOF
+if ((SWAP_MIB > 0)); then
+    say "creating ${SWAP_MIB} MiB swap file"
+    fallocate -l "${SWAP_MIB}M" "$TARGET/swapfile"
+    chmod 0600 "$TARGET/swapfile"
+    mkswap "$TARGET/swapfile" >>"$LOG"
+    echo "/swapfile                                 none           swap    sw                 0      0" >> "$TARGET/etc/fstab"
+fi
+
+mount -t proc proc "$TARGET/proc"
+mount --rbind /sys "$TARGET/sys"; mount --make-rslave "$TARGET/sys"
+mount --rbind /dev "$TARGET/dev"; mount --make-rslave "$TARGET/dev"
+mount -t tmpfs tmpfs "$TARGET/run"
+in_target() { LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive chroot "$TARGET" "$@" >>"$LOG" 2>&1; }
+
+say "removing live-session packages"
+mapfile -t live_pkgs < <(grep -v '^\s*$' "$MANIFEST_REMOVE")
+((${#live_pkgs[@]} == 0)) || in_target apt-get purge -y "${live_pkgs[@]}"
+in_target apt-get autoremove --purge -y
+rm -f "$TARGET/etc/casper.conf" "$TARGET/usr/sbin/$PROG"
+
+say "configuring hostname, locale ($LOCALE), time zone ($TIMEZONE), keyboard ($KEYMAP)"
+echo "$HOSTNAME_NEW" > "$TARGET/etc/hostname"
+sed -i "s/^127\.0\.1\.1.*/127.0.1.1\t$HOSTNAME_NEW/" "$TARGET/etc/hosts"
+sed -i "s/^# *\(${LOCALE//./\\.} \)/\1/" "$TARGET/etc/locale.gen"
+grep -q "^${LOCALE//./\\.} " "$TARGET/etc/locale.gen" || grep "^${LOCALE//./\\.} " /usr/share/i18n/SUPPORTED >> "$TARGET/etc/locale.gen"
+in_target locale-gen
+in_target update-locale LANG="$LOCALE"
+ln -sf "/usr/share/zoneinfo/$TIMEZONE" "$TARGET/etc/localtime"
+echo "$TIMEZONE" > "$TARGET/etc/timezone"
+sed -i "s/^XKBLAYOUT=.*/XKBLAYOUT=\"$KEYMAP\"/" "$TARGET/etc/default/keyboard"
+
+say "creating user $USERNAME"
+groups=()
+for g in sudo adm users plugdev netdev lpadmin video render audio input; do
+    if chroot "$TARGET" getent group "$g" >/dev/null 2>&1; then groups+=("$g"); fi
+done
+in_target useradd -m -s /bin/bash -c "$FULLNAME" -G "$(IFS=,; echo "${groups[*]}")" "$USERNAME"
+printf '%s:%s\n' "$USERNAME" "$PASSWORD" | chroot "$TARGET" chpasswd
+unset PASSWORD p2
+
+if ((SERIAL)); then
+    cat > "$TARGET/etc/default/grub.d/90-serial-console.cfg" <<'EOF'
+GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX console=tty0 console=ttyS0,115200n8"
+GRUB_TERMINAL="console serial"
+GRUB_SERIAL_COMMAND="serial --unit=0 --speed=115200"
+EOF
+fi
+
+say "generating initramfs"
+in_target update-initramfs -u -k all
+
+say "installing boot loader (signed shim + GRUB, Secure Boot capable)"
+in_target grub-install --target=x86_64-efi --efi-directory=/boot/efi --uefi-secure-boot
+in_target update-grub
+
+mkdir -p "$TARGET/etc/claude-os" "$TARGET/var/log/installer"
+{
+    echo "INSTALLED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "INSTALLER=$PROG"
+    cat /etc/claude-os/build-info 2>/dev/null || true
+} > "$TARGET/etc/claude-os/install-info"
+sync
+cp "$LOG" "$TARGET/var/log/installer/"
+
+say "INSTALLATION COMPLETE — remove the live medium and reboot"
