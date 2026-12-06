@@ -6,6 +6,7 @@ user's Plasma configuration written at first login), not just installed files.
 """
 from __future__ import annotations
 
+import re
 import threading
 import time
 from pathlib import Path
@@ -28,6 +29,12 @@ def desktop_checks(user: str, live: bool) -> list[tuple[str, str, str]]:
         ("Plasma shell running", f"pgrep -u {user} -x plasmashell >/dev/null && echo yes", r"^yes$"),
         ("CLAUDE global theme applied (kdedefaults)", "cat ~/.config/kdedefaults/kdeglobals", r"ColorScheme=ClaudeDark"),
         ("CLAUDE icon theme active", "cat ~/.config/kdedefaults/kdeglobals", r"Theme=ClaudeOS"),
+        ("light/dark switch offers the CLAUDE themes",
+         SESSION_CONFIG + "kreadconfig6 --file kdeglobals --group KDE --key DefaultLightLookAndFeel; " +
+         SESSION_CONFIG + "kreadconfig6 --file kdeglobals --group KDE --key DefaultDarkLookAndFeel",
+         r"^org\.claudeos\.desktop\.light\norg\.claudeos\.desktop$"),
+        ("no crashed processes (segfaults) in the session", "journalctl -b --no-pager | grep -c 'plasmashell.*SEGV\\|segfault'; true",
+         r"^0$"),
         ("Windows-style taskbar: Start, task bar, tray",
          f"grep -cE 'plugin=org.kde.plasma.(kickoff|icontasks|systemtray)$' {APPLETSRC}", r"^[3-9]$"),
         ("taskbar centred (two flexible spacers)",
@@ -45,6 +52,13 @@ def desktop_checks(user: str, live: bool) -> list[tuple[str, str, str]]:
         ("no telemetry packages", "dpkg -l apport whoopsie popularity-contest 2>/dev/null | grep -c '^ii'; true", r"^0$"),
         ("Flathub configured", "flatpak remotes --system --columns=name", r"^flathub$"),
     ]
+    if live:
+        checks.append(("live session: no automatic screen lock",
+                       "grep -A3 '^\\[Daemon\\]' /etc/xdg/kscreenlockerrc", r"Autolock=false"))
+    else:
+        checks.append(("installed system keeps normal screen locking",
+                       "grep -c '^Autolock=false' /etc/xdg/kscreenlockerrc; "
+                       "ls /usr/share/initramfs-tools/scripts/casper-bottom 2>/dev/null | wc -l", r"^0\n0$"))
     initrd = "/cdrom/casper/initrd" if live else "/boot/initrd.img"
     checks.append(("boot splash inside the initramfs",
                    f"lsinitramfs {initrd} 2>/dev/null | grep -c 'plymouth/themes/claude-os/'", r"^[1-9]"))
@@ -85,9 +99,29 @@ class ScreenRecorder(threading.Thread):
         self.stop_event.set()
 
 
+# Same configuration lookup as inside the Plasma session (startplasma puts the
+# applied global theme's kdedefaults first).
+SESSION_CONFIG = "XDG_CONFIG_DIRS=$HOME/.config/kdedefaults:/etc/xdg "
+
+
+def check(report: dict, name: str, ok: bool, output: str = "") -> None:
+    report["checks"].append({"name": name, "ok": ok, "output": output[-500:]})
+    print(f"  {'PASS' if ok else 'FAIL'}  {name}", flush=True)
+
+
+def wake(rec: ScreenRecorder) -> None:
+    """Wake the display if power management turned it off."""
+    with rec.lock:
+        rec.qmp.key("shift")
+    time.sleep(5)
+
+
 def visual_tour(con, rec: ScreenRecorder, report: dict, light_theme: bool) -> None:
     """Screenshots of the main surfaces; also proves the light theme switch works."""
+    # Keep the screen on and unlocked for the duration of the tour.
+    con.run(SESSION_ENV + "(setsid kde-inhibit --power --screenSaver sleep 3600 >/dev/null 2>&1 &)")
     time.sleep(45)  # let the desktop settle (software rendering)
+    wake(rec)
     rec.shot("desktop-dark")
     with rec.lock:
         rec.qmp.key("meta_l")                   # open the Start menu
@@ -96,14 +130,21 @@ def visual_tour(con, rec: ScreenRecorder, report: dict, light_theme: bool) -> No
     with rec.lock:
         rec.qmp.key("esc")
     time.sleep(5)
-    con.run(SESSION_ENV + "notify-send -a 'CLAUDE OS' 'Welcome to CLAUDE OS' 'Notifications work.'")
+    con.run(SESSION_ENV + "notify-send -t 60000 -i dialog-information -a 'CLAUDE OS' "
+            "'Welcome to CLAUDE OS' 'Notifications work.'")
     time.sleep(15)
     rec.shot("notification")
     if light_theme:
-        out = con.run(SESSION_ENV + "plasma-apply-lookandfeel -a org.claudeos.desktop.light 2>&1; sleep 30; "
-                      "kreadconfig6 --file kdeglobals --group General --key ColorScheme", timeout=300)
-        report["checks"].append({"name": "light theme can be applied (CLAUDE Light)",
-                                 "ok": out.strip().endswith("ClaudeLight"), "output": out[-300:]})
-        print(f"  {'PASS' if out.strip().endswith('ClaudeLight') else 'FAIL'}  light theme can be applied", flush=True)
+        # --resetLayout also applies the theme's desktop layout (light wallpaper).
+        out = con.run(SESSION_ENV + "plasma-apply-lookandfeel -a org.claudeos.desktop.light --resetLayout "
+                      ">/dev/null 2>&1; sleep 60; " + SESSION_CONFIG +
+                      "kreadconfig6 --file kdeglobals --group General --key ColorScheme; "
+                      f"grep -c 'wallpapers/ClaudeOS-Light/' {APPLETSRC}", timeout=400)
+        check(report, "light theme can be applied (CLAUDE Light colours and wallpaper)",
+              re.search(r"ClaudeLight\n[1-9]", out) is not None, out)
+        wake(rec)
         rec.shot("desktop-light")
-        con.run(SESSION_ENV + "plasma-apply-lookandfeel -a org.claudeos.desktop 2>&1; sleep 20", timeout=300)
+        out = con.run(SESSION_ENV + "plasma-apply-lookandfeel -a org.claudeos.desktop --resetLayout "
+                      ">/dev/null 2>&1; sleep 60; " + SESSION_CONFIG +
+                      "kreadconfig6 --file kdeglobals --group General --key ColorScheme", timeout=400)
+        check(report, "switching back to CLAUDE Dark", out.strip().endswith("ClaudeDark"), out)

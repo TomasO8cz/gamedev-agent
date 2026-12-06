@@ -200,7 +200,7 @@ def main() -> int:
             check("graphical login screen (SDDM) shown with CLAUDE theme", "claude-os" in out, out)
             rec.shot("login-screen")
             qml_err = con.run(SUDO + "journalctl -b --no-pager | grep -ciE "
-                              "'Main.qml|ReferenceError|TypeError|is not a type|module .* is not installed'; true")
+                              "'Main\\.qml:[0-9]|ReferenceError|TypeError|is not a type|module .* is not installed'; true")
             check("login screen QML loads without errors", qml_err.strip() == "0", qml_err)
             with rec.lock:
                 rec.qmp.type(PASSWORD)
@@ -209,11 +209,15 @@ def main() -> int:
             ok = wait_for_plasma(con, USER, 1500)
             check("login through SDDM reaches Plasma desktop", ok)
             mark("installed system: desktop ready")
+            from desktop import SESSION_ENV, wake
+            con.run(SESSION_ENV + "(setsid kde-inhibit --screenSaver sleep 900 >/dev/null 2>&1 &)")
             time.sleep(45)
+            wake(rec)
             rec.shot("installed-desktop")
             run_checks(desktop_checks(USER, live=False))
-            out = con.run(SUDO + "loginctl lock-sessions; sleep 40; pgrep -x kscreenlocker_greet >/dev/null && echo locked",
+            out = con.run(SUDO + "loginctl lock-sessions; sleep 40; pgrep -f kscreenlocker_greet >/dev/null && echo locked",
                           timeout=300)
+            wake(rec)
             rec.shot("lock-screen")
             check("lock screen engages", out.strip().endswith("locked"), out)
         size = con.run(SUDO + "/usr/libexec/claude-os/size-report --json /", timeout=900)

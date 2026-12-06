@@ -127,7 +127,16 @@ def qemu_cmd(iso: Path | None, firmware: str, workdir: Path, memory: int, smp: i
     if disk:
         cmd += ["-drive", f"file={disk},format=qcow2,if=none,id=hd0,discard=unmap",
                 "-device", f"virtio-blk-pci,drive=hd0,bootindex={1 if iso else 0}"]
-    cmd += ["-accel", "kvm"] if os.access("/dev/kvm", os.W_OK) else ["-accel", "tcg,thread=multi", "-cpu", "max"]
+    if os.access("/dev/kvm", os.W_OK):
+        cmd += ["-accel", "kvm", "-cpu", "host"]
+    else:
+        # Without KVM: emulated CPU. Mesa's llvmpipe (software OpenGL used by
+        # KWin and Qt Quick in a VM without 3D) JIT-compiles AVX2 code, which
+        # QEMU 8.2 TCG mis-executes (plasmashell crashes in vpgatherdd, the
+        # screen stays black). Graphical tests therefore emulate a CPU without
+        # AVX; llvmpipe then uses SSE4. Real hardware and KVM are not affected.
+        cpu = "max,avx=off,avx2=off,fma=off,f16c=off" if graphics else "max"
+        cmd += ["-accel", "tcg,thread=multi", "-cpu", cpu]
     if firmware.startswith("uefi"):
         sb = firmware == "uefi-secureboot"
         code, vars_src = (OVMF_CODE_SB, OVMF_VARS_SB) if sb else (OVMF_CODE, OVMF_VARS)

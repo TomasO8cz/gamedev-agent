@@ -1,0 +1,31 @@
+#!/bin/sh
+# CLAUDE OS live session only: no automatic screen lock (the live user has no
+# password) and no file indexing on the read-only medium. Runs from the casper
+# initramfs and writes only to the live overlay; the installer removes this
+# script, so installed systems keep the normal Plasma defaults.
+
+PREREQ=""
+DESCRIPTION="Applying CLAUDE OS live session settings..."
+
+prereqs()
+{
+	echo "$PREREQ"
+}
+
+case $1 in
+prereqs)
+	prereqs
+	exit 0
+	;;
+esac
+
+. /scripts/casper-functions
+
+log_begin_msg "$DESCRIPTION"
+
+if [ -x /root/usr/bin/plasmashell ]; then
+	printf "\n[Daemon]\nAutolock=false\nLockOnResume=false\nTimeout=0\n" >> /root/etc/xdg/kscreenlockerrc
+	printf "[Basic Settings]\nIndexing-Enabled=false\n" >> /root/etc/xdg/baloofilerc
+fi
+
+log_end_msg

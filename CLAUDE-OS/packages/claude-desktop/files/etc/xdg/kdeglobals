@@ -1,6 +1,9 @@
 # CLAUDE OS system-wide KDE defaults. Users' own settings always take precedence.
 [KDE]
 LookAndFeelPackage=org.claudeos.desktop
+# Themes offered by the light/dark/automatic switch (System Settings > Quick Settings).
+DefaultLightLookAndFeel=org.claudeos.desktop.light
+DefaultDarkLookAndFeel=org.claudeos.desktop
 # Short, unobtrusive animations (1.0 = Plasma default; 0 disables them).
 AnimationDurationFactor=0.75
 

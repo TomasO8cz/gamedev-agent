@@ -159,7 +159,7 @@ stage_configure() {
         local debs=()
         for p in "${LOCAL_PACKAGES[@]}"; do debs+=("/tmp/claudeos-debs/${p}_${CLAUDEOS_VERSION}_all.deb"); done
         log "installing CLAUDE OS packages: ${LOCAL_PACKAGES[*]}"
-        chroot_run "$ROOTFS" apt-get "${apt_opts[@]}" install "${debs[@]}"
+        chroot_run "$ROOTFS" apt-get "${apt_opts[@]}" install --reinstall "${debs[@]}"
         rm -rf "$ROOTFS/tmp/claudeos-debs"
     fi
 

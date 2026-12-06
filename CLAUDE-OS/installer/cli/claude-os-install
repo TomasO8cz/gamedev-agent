@@ -181,7 +181,9 @@ say "removing live-session packages"
 mapfile -t live_pkgs < <(grep -v '^\s*$' "$MANIFEST_REMOVE")
 ((${#live_pkgs[@]} == 0)) || in_target apt-get purge -y "${live_pkgs[@]}"
 in_target apt-get autoremove --purge -y
-rm -f "$TARGET/etc/casper.conf" "$TARGET/usr/sbin/$PROG"
+rm -f "$TARGET/etc/casper.conf" "$TARGET/usr/sbin/$PROG" \
+    "$TARGET/usr/share/initramfs-tools/scripts/casper-bottom/35claude_live_settings"
+rmdir --ignore-fail-on-non-empty -p "$TARGET/usr/share/initramfs-tools/scripts/casper-bottom" 2>/dev/null || true
 
 say "configuring hostname, locale ($LOCALE), time zone ($TIMEZONE), keyboard ($KEYMAP)"
 echo "$HOSTNAME_NEW" > "$TARGET/etc/hostname"
