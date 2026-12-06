@@ -11,6 +11,8 @@ image. Every test run that backs a milestone is recorded in
 | Static | `tests/static/run.sh` | none (network for the package check) | < 1 min |
 | Live boot | `sudo tests/vm/boot_iso.py <iso> --firmware {uefi,uefi-secureboot,bios}` | QEMU, OVMF | 1 min (KVM) / 5 min (TCG) |
 | Installation | `sudo tests/vm/install_test.py <iso> [--firmware uefi\|uefi-secureboot]` | QEMU, OVMF, 3 GB disk space | 5 min (KVM) / 25 min (TCG) |
+| Desktop (live) | `sudo tests/vm/boot_iso.py <desktop iso> --desktop --firmware uefi-secureboot --memory 8192` | + python3-pil | 12 min (TCG) |
+| Desktop (installed) | `sudo tests/vm/install_test.py <desktop iso> --desktop` | + python3-pil, 7 GB disk space | 45 min (TCG) |
 | Manual VM | VMware / VirtualBox checklist below | Windows host | 15 min |
 | Physical | hardware matrix in HARDWARE-COMPATIBILITY.md | spare disk / PC | — (Phase 9) |
 
@@ -54,6 +56,55 @@ installer wrote. On the installed system it checks:
 
 The test also records the installed size (`size-report --json`) and the
 number of upgradable packages.
+
+### Desktop checks (`--desktop`)
+The VM gets a virtio GPU at 1920×1080. A QMP connection takes a screenshot
+every 20–30 s and drives the keyboard. Under TCG the emulated CPU has AVX
+turned off (KI‑13). The checks:
+
+* **Session:** a Plasma session on Wayland (`loginctl`), with KWin and
+  `plasmashell` running and no segfaults in the journal.
+* **Configuration actually applied for the user:**
+  * the CLAUDE global theme, colours and icons (`kdedefaults`);
+  * the panel layout: Start, task manager and tray, two spacers that centre
+    the taskbar, the bottom edge, the CLAUDE Start icon and the CLAUDE
+    wallpaper;
+  * the CLAUDE themes offered by the light/dark switch.
+* **Visual:** the taskbar is actually drawn on screen. Screenshot contrast in
+  the taskbar area is about 220, against about 10 for bare wallpaper.
+* **Services:** the notification service (D‑Bus), PipeWire and WirePlumber,
+  and the Flathub remote. Telemetry packages are absent.
+* **Boot and login artwork:** the SDDM theme, the Plymouth theme (selected,
+  and present in the initramfs) and the sound theme.
+* **Live medium:**
+  * autologin reaches Plasma, and the session has no automatic screen lock;
+  * a screenshot tour: dark desktop, Start menu (Meta key), notification
+    (`notify-send`), then CLAUDE Light with its wallpaper (verified through
+    the configuration) and back to CLAUDE Dark.
+* **Installed system:**
+  * the SDDM login screen with the CLAUDE theme and no QML errors;
+  * login by typing the password into the greeter (keyboard layout `us`);
+  * Plasma starts, and the desktop checks above pass;
+  * the lock screen engages (`loginctl lock-sessions`);
+  * the installed system keeps normal screen locking.
+
+Screenshots are saved next to the JSON report in `*.screens/`.
+
+## Manual desktop checklist (Windows host VM or PC, per release)
+1. The boot splash shows the CLAUDE OS logo (normal boot entry, not the
+   serial one).
+2. Log in on the CLAUDE login screen. A wrong password shows an error.
+   Caps Lock shows a warning.
+3. Click each tray icon (network, volume, Bluetooth, brightness, battery,
+   notifications) and confirm its quick‑settings pop‑up opens.
+4. Change the volume and confirm the CLAUDE sound plays. Plug in a USB
+   device and confirm the device sound plays.
+5. Switch Settings › Quick Settings to Light, Dark and Automatic.
+6. Turn animations off (speed: Instant) and turn transparency/blur off.
+   Confirm the panel, Start menu and notifications stay readable.
+7. Lock the screen (Meta+L) and unlock it.
+8. Displays: at 1080p, 1440p and 4K, and at each available refresh rate,
+   set the resolution, scaling and VRR in Display & Monitor.
 
 ## Manual VM checklist (VMware / VirtualBox on Windows 11)
 1. Create the VM as in INSTALLATION.md. Snapshot it as "empty".

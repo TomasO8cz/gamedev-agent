@@ -19,21 +19,25 @@ traced in [documentation/REQUIREMENTS.md](documentation/REQUIREMENTS.md).
 The project produces a real bootable, installable **x86‑64 ISO image**. It is
 not a theme, an app running inside another distribution, or a mock‑up.
 
-> **Status: 0.2.0, Phase 2 (bootable Linux foundation).** The `minimal` console
-> ISO boots on UEFI (with and without Secure Boot) and BIOS VMs, and installs
-> onto a virtual disk with the scripted installer. The installed system boots
-> on its own. The desktop, applications, gaming, NVIDIA, AI and the graphical
-> installer are not built yet. See [ROADMAP.md](ROADMAP.md) and
-> [TESTING.md](TESTING.md).
+> **Status: 0.3.0, Phase 3 (CLAUDE Desktop).** Two ISOs are built: `minimal`
+> (console) and `desktop`, which is Plasma 6 on Wayland with the CLAUDE look,
+> login, lock and boot screens. Both boot in UEFI VMs (with and without
+> Secure Boot) and install onto a virtual disk with the scripted installer.
+> The installed desktop logs in through the graphical login screen. So far
+> this is tested only in QEMU VMs with software rendering. CLAUDE apps, gaming,
+> NVIDIA, AI and the graphical installer are not built yet. See
+> [ROADMAP.md](ROADMAP.md) and [TESTING.md](TESTING.md).
 
 ## Quick start (Ubuntu or WSL2 Ubuntu)
 
 ```bash
 sudo scripts/setup-build-host.sh                 # once
 sudo scripts/build-iso.sh --profile minimal      # -> build/out/claude-os-<ver>-minimal-amd64.iso
+sudo scripts/build-iso.sh --profile desktop      # -> build/out/claude-os-<ver>-desktop-amd64.iso
 tests/static/run.sh                              # fast checks
 sudo tests/vm/boot_iso.py build/out/<iso> --firmware uefi-secureboot
 sudo tests/vm/install_test.py build/out/<iso>    # full install into a throw-away 60 GB QCOW2
+#   add --desktop for the desktop ISO (graphical login, screenshots)
 ```
 
 Windows 11 + WSL2 setup: see [DEVELOPMENT.md](DEVELOPMENT.md#windows-11--wsl2).
@@ -43,7 +47,7 @@ Windows 11 + WSL2 setup: see [DEVELOPMENT.md](DEVELOPMENT.md#windows-11--wsl2).
 | Path | Contents |
 |---|---|
 | `core/` | Image definition: package lists, build profiles, chroot hooks, rootfs overlay, live boot menu |
-| `desktop/` | CLAUDE Desktop: Plasma layout, themes, icons, SDDM, lock screen, Plymouth, sounds (Phase 3) |
+| `desktop/` | CLAUDE Desktop: Plasma layout, themes, icons, SDDM, lock screen, Plymouth, sounds. See desktop/README.md. The package is in `packages/claude-desktop/` |
 | `applications/` | CLAUDE Settings, Welcome, Update Manager, Gaming Center, System Monitor, AI Settings (Phase 4+) |
 | `integrations/steam/` | Gaming stack and performance profiles (Phase 5) |
 | `integrations/claude-ai/` | Optional Claude AI service (Phase 7) |

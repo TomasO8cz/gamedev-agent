@@ -209,10 +209,10 @@ def main() -> int:
             ok = wait_for_plasma(con, USER, 1500)
             check("login through SDDM reaches Plasma desktop", ok)
             mark("installed system: desktop ready")
-            from desktop import SESSION_ENV, wake
-            con.run(SESSION_ENV + "(setsid kde-inhibit --screenSaver sleep 900 >/dev/null 2>&1 &)")
-            time.sleep(45)
-            wake(rec)
+            from desktop import SESSION_ENV, wait_for_taskbar, wake
+            con.run(SESSION_ENV + "(setsid kde-inhibit --screenSaver sleep 1800 >/dev/null 2>&1 &)")
+            wait_for_taskbar(rec, report, "installed-desktop")
+            time.sleep(30)
             rec.shot("installed-desktop")
             run_checks(desktop_checks(USER, live=False))
             out = con.run(SUDO + "loginctl lock-sessions; sleep 40; pgrep -f kscreenlocker_greet >/dev/null && echo locked",

@@ -8,7 +8,7 @@ A milestone counts as done only when its test has passed on a built image
 |---|---|---|---|
 | 1 | Environment inspection, base selection, repository, documentation | Static checks. Every package verified in the 26.04 archive. Host report from the Windows PC | 🟡 container inspected. **Windows host report pending** (`scripts/host/inspect-windows.ps1`) |
 | 2 | Bootable Linux foundation: minimal base, live environment, installation in a VM | `boot_iso.py` (UEFI, Secure Boot, BIOS) and `install_test.py` pass | ✅ (see test report) |
-| 3 | CLAUDE Desktop: visual identity, taskbar, Start menu, notifications, quick settings, themes, login/lock screen, icons, sounds | Plasma Wayland session starts in the VM. Screenshot checks. Size measured | ⬜ |
+| 3 | CLAUDE Desktop: visual identity, taskbar, Start menu, notifications, quick settings, themes, login/lock screen, icons, sounds | Plasma Wayland session starts in the VM. Screenshot checks. Size measured | ✅ in the VM (0.3.0 test report). 🟡 not yet on the Windows host / physical hardware (KI‑13 to KI‑16) |
 | 4 | Essential apps: CLAUDE Settings, Welcome, Update Manager, System Monitor | Functional tests per app in the VM | ⬜ |
 | 5 | Gaming: Steam/Proton, GameMode, MangoHud, Vulkan tools, controllers, CLAUDE Gaming Center, 4 performance profiles | Steam installs and launches. Profile switching verified. `vulkaninfo` on the VM GPU | ⬜ |
 | 6 | NVIDIA: driver installation (`ubuntu-drivers`), Secure Boot MOK handling, driver recovery | Install and recovery tested in a VM. **RTX 4070 validated on physical hardware** | ⬜ |
@@ -23,7 +23,7 @@ Measured after every release build with `/usr/libexec/claude-os/size-report`.
 | Component | Budget | Measured |
 |---|---|---|
 | Base system (kernel, firmware, tools) | 2.5 GB | **2.0 GB** (0.2.0, minimal profile, after `apt-get update`) |
-| Desktop environment (Plasma 6, Wayland, Qt 6) | 5 GB | — |
+| Desktop environment (Plasma 6, Wayland, Qt 6) | 5 GB | **2.3 GB** (0.3.0: desktop image 4.29 GB minus base 2.01 GB) |
 | Essential applications (incl. browser, CLAUDE apps) | 3 GB | — |
 | Gaming components (Steam runtime bootstrap, 32‑bit libs, Vulkan) | 4 GB | — |
 | NVIDIA driver (only when an NVIDIA GPU is present) | 1.5 GB | — |
@@ -37,11 +37,9 @@ Measured after every release build with `/usr/libexec/claude-os/size-report`.
    `scripts/host/inspect-wsl.sh` on the development PC. Record the results in
    HARDWARE-COMPATIBILITY.md and pick VM settings and build parallelism to
    match.
-2. **Phase 3.** A `desktop` profile layered on `minimal`: a Plasma 6 package
-   set chosen package by package rather than the full `kubuntu-desktop`
-   metapackage (size target), a Wayland session, Flatpak, PipeWire and SDDM.
-   CLAUDE Desktop look‑and‑feel as a `.deb` in `packages/`. The VM test is
-   extended to reach the graphical session.
+2. **Phase 3 follow‑up.** Run the desktop ISO on the Windows host
+   (VMware/VirtualBox, with 3D acceleration) to confirm KI‑13 and KI‑14, and
+   go through the manual desktop checklist in TESTING.md.
 3. **Phases 4–7.** Each component is packaged separately so optional parts
    (gaming, AI) stay removable.
 4. **Phase 8.** Calamares reuses exactly the install steps that

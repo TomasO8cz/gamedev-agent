@@ -70,16 +70,26 @@ Packages install without recommends where possible to meet the size target.
 
 ## 4. Planned components
 
-### CLAUDE Desktop (Phase 3)
-A Plasma Look‑and‑Feel package `org.claudeos.desktop`. Visual direction:
-dark navy/graphite surfaces (`#0B0F17`, `#151B26`), a subtle blue accent
-(`#3B82F6` family), restrained transparency and short animations. It includes
-a centred icon task manager, a Start menu with search and pinned apps, system
-tray, notification centre, quick‑settings panel, light and dark colour schemes,
-an icon set, an SDDM theme that also serves as the lock screen, a Plymouth
-theme and a sound theme. Defaults live in `/etc/xdg` so users can still
-change everything. The desktop stays fully usable with animations and
-transparency turned off.
+### CLAUDE Desktop (Phase 3, implemented in 0.3.0)
+Plasma 6 on Wayland (KWin, SDDM on Wayland, PipeWire, XWayland for X11 apps).
+A curated package set without recommends (`core/packages/desktop.list`) and
+one branding package, `claude-desktop` (decision 0007, details in
+`desktop/README.md`). Visual direction: dark navy/graphite surfaces
+(`#0B0F17`, `#121826`), a subtle blue accent (`#3B82F6`), restrained
+transparency and short animations (factor 0.75). All colours come from
+`branding/palette.json`. It includes:
+* the global themes CLAUDE Dark and CLAUDE Light, wired to Plasma's
+  light/dark/automatic switch;
+* a bottom panel with a centred Start menu and task manager, the system
+  tray (quick settings, notifications), and the clock;
+* the colour schemes, wallpapers (also on the lock screen), and the SDDM
+  login theme;
+* the Plymouth and Plasma splash screens, the icon theme (Breeze plus the
+  CLAUDE OS logo) and the sound theme.
+
+Defaults live in `/etc/xdg` and `/etc/sddm.conf.d`, so users can still change
+everything. The desktop stays usable with animations and transparency turned
+off.
 
 ### Displays and graphics
 KWin on Wayland supports per‑monitor resolution and refresh rate (60, 120,

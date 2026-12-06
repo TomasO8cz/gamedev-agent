@@ -87,7 +87,7 @@ class ScreenRecorder(threading.Thread):
         with self.lock:
             try:
                 return self.qmp.screenshot(self.outdir / f"{name}.png")
-            except (OSError, RuntimeError):
+            except (OSError, RuntimeError, ValueError):
                 return None
 
     def run(self) -> None:
@@ -97,6 +97,9 @@ class ScreenRecorder(threading.Thread):
 
     def stop(self) -> None:
         self.stop_event.set()
+        self.join(timeout=30)
+        with self.lock:
+            self.qmp.close()
 
 
 # Same configuration lookup as inside the Plasma session (startplasma puts the
@@ -116,12 +119,38 @@ def wake(rec: ScreenRecorder) -> None:
     time.sleep(5)
 
 
+def taskbar_contrast(png: Path) -> int:
+    """Brightness range in the middle of the bottom strip of a 1920x1080 screen.
+    The centred taskbar icons give ~220; a bare wallpaper gives ~10."""
+    from PIL import Image  # python3-pil, see scripts/setup-build-host.sh
+    im = Image.open(png).convert("L")
+    lo, hi = im.crop((760, 1036, 1160, 1080)).getextrema()
+    return hi - lo
+
+
+def wait_for_taskbar(rec: ScreenRecorder, report: dict, name: str, timeout: int = 900) -> bool:
+    """Visual check: the taskbar is actually drawn on screen (not only configured)."""
+    deadline = time.monotonic() + timeout
+    score = 0
+    while time.monotonic() < deadline:
+        wake(rec)
+        png = rec.shot(name)
+        if png and png.exists():
+            score = taskbar_contrast(png)
+            if score > 100:
+                break
+        time.sleep(20)
+    ok = score > 100
+    check(report, "taskbar visible on screen (screenshot)", ok, f"contrast={score}")
+    return ok
+
+
 def visual_tour(con, rec: ScreenRecorder, report: dict, light_theme: bool) -> None:
     """Screenshots of the main surfaces; also proves the light theme switch works."""
     # Keep the screen on and unlocked for the duration of the tour.
     con.run(SESSION_ENV + "(setsid kde-inhibit --power --screenSaver sleep 3600 >/dev/null 2>&1 &)")
-    time.sleep(120)  # let the desktop settle (software rendering under emulation is slow)
-    wake(rec)
+    wait_for_taskbar(rec, report, "desktop-dark")
+    time.sleep(30)  # let the remaining tray icons settle
     rec.shot("desktop-dark")
     with rec.lock:
         rec.qmp.key("meta_l")                   # open the Start menu

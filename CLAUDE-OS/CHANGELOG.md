@@ -2,6 +2,44 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer.
 
+## [0.3.0] — 2026-12-06
+
+Phase 3: CLAUDE Desktop (decision 0007).
+
+### Added
+- `desktop` profile: Plasma 6 on Wayland, chosen package by package and
+  installed without recommends. It includes SDDM (Wayland greeter), PipeWire,
+  NetworkManager, Bluetooth and power applets, Discover with Flatpak (Flathub)
+  and fwupd, Dolphin, Konsole, KWrite, Ark and Spectacle.
+- `claude-desktop` package, built from `packages/` during the image build:
+  - CLAUDE Dark and CLAUDE Light global themes, wired to the light/dark/
+    automatic switch;
+  - a bottom panel with a centred Start menu and taskbar, the system tray,
+    notifications and the clock;
+  - colour schemes generated from `branding/palette.json`;
+  - wallpapers, also used on the lock screen;
+  - the SDDM login theme, Plymouth and Plasma splash screens, icon theme and
+    sound theme;
+  - system defaults in `/etc/xdg`.
+
+  All artwork is original and generated from sources in the repository.
+- Original logo and wallpapers (`branding/`).
+- Telemetry packages (apport, whoopsie, popularity-contest, ubuntu-report)
+  are pinned out.
+- Live session only: no automatic screen lock and no file indexing.
+- Desktop VM tests (`--desktop` for `boot_iso.py` and `install_test.py`):
+  - QMP screenshots and keyboard input;
+  - graphical login through SDDM;
+  - checks for the lock screen, the panel layout and the visible taskbar;
+  - the light/dark switch.
+- `scripts/build-packages.sh`. Local packages are installed (or reinstalled)
+  into the image.
+
+### Fixed
+- Graphical VM tests under emulation: QEMU 8.2 TCG mis‑executes llvmpipe's
+  AVX2 code, which crashed `plasmashell` and left the screen black. The tests
+  now emulate a CPU without AVX (KI‑13).
+
 ## [0.2.0] — 2026-12-06
 
 Adopts the *CLAUDE OS Compact 1.0* specification on top of 0.1.0 (decision 0006).

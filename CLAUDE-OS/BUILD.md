@@ -6,8 +6,10 @@
   A container also works if it is privileged enough to run `mount`, `chroot`
   and loop devices.
 * Root access. The build uses chroot, bind mounts and loop devices.
-* About 15 GB of free disk for the minimal profile and 40 GB for the desktop
-  profile.
+* About 15 GB of free disk for the minimal profile and 20 GB for the desktop
+  profile. A desktop build measured 5.4 GB of work directory plus a 1.8 GB
+  ISO (0.3.0). The desktop install test needs another 7 GB for its
+  virtual disk.
 * Network access to `archive.ubuntu.com`, `security.ubuntu.com` (or the
   mirror you choose) and, from Phase 5, `repo.steampowered.com`.
 * For VM tests, `/dev/kvm` strongly recommended. Without it QEMU falls back to

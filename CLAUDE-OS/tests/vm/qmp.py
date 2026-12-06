@@ -68,7 +68,8 @@ class QMP:
             self.key(qcode, shift)
 
     def close(self) -> None:
-        try:
-            self.sock.close()
-        except OSError:
-            pass
+        for f in (self.file, self.sock):  # the VM may already be gone
+            try:
+                f.close()
+            except OSError:
+                pass
