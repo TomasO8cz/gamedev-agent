@@ -55,6 +55,8 @@ while (($#)); do
 done
 
 LOCAL_PACKAGES=()
+REMOVE_AFTER_INSTALL_LISTS=(live)
+REMOVE_AFTER_INSTALL_PACKAGES=()
 PROFILE_FILE=$CLAUDEOS_ROOT/core/profiles/$PROFILE.profile
 [[ -f $PROFILE_FILE ]] || die "no such profile: $PROFILE"
 # shellcheck source=/dev/null
@@ -80,7 +82,7 @@ fi
 export SOURCE_DATE_EPOCH
 
 require_root
-require_cmds mmdebstrap mksquashfs xorriso mkfs.vfat mcopy mmd chroot
+require_cmds mmdebstrap mksquashfs xorriso mkfs.vfat mcopy mmd chroot gpg
 
 cleanup() {
     local rc=$?
@@ -138,7 +140,17 @@ stage_configure() {
     install -m 0755 "$CLAUDEOS_ROOT/installer/cli/claude-os-install" "$ROOTFS/usr/sbin/claude-os-install"
     install -D -m 0755 "$CLAUDEOS_ROOT/scripts/measure-size.sh" "$ROOTFS/usr/libexec/claude-os/size-report"
 
+    # Public signing keys of extra APT repositories, for the hooks (core/keys).
+    # Each must match its committed fingerprint file.
+    local key fpr
+    for key in "$CLAUDEOS_ROOT"/core/keys/*.gpg; do
+        fpr=$(gpg --show-keys --with-colons "$key" 2>/dev/null | awk -F: '/^fpr:/ {print $10; exit}')
+        [[ $fpr == "$(tr -d '[:space:]' < "${key%.gpg}.fingerprint")" ]] || die "fingerprint mismatch: $key"
+    done
+    rm -rf "$ROOTFS/tmp/claudeos-keys"
+    cp -r "$CLAUDEOS_ROOT/core/keys" "$ROOTFS/tmp/claudeos-keys"
     run_hooks 0 49
+    rm -rf "$ROOTFS/tmp/claudeos-keys"
 
     local apt_opts=(-y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
     ((INSTALL_RECOMMENDS)) || apt_opts+=(--no-install-recommends)
@@ -192,7 +204,9 @@ stage_squashfs() {
     cp "$ROOTFS/boot/initrd.img-$kver" "$ISOTREE/casper/initrd"
 
     cp "$W/filesystem.manifest" "$ISOTREE/casper/filesystem.manifest"
-    read_package_list "$CLAUDEOS_ROOT/core/packages/live.list" > "$ISOTREE/casper/filesystem.manifest-remove"
+    local l
+    { for l in "${REMOVE_AFTER_INSTALL_LISTS[@]}"; do read_package_list "$CLAUDEOS_ROOT/core/packages/$l.list"; done
+      printf '%s\n' "${REMOVE_AFTER_INSTALL_PACKAGES[@]}"; } | sed '/^$/d' > "$ISOTREE/casper/filesystem.manifest-remove"
     du -sx --block-size=1 "$ROOTFS" | cut -f1 > "$ISOTREE/casper/filesystem.size"
 
     rm -f "$ISOTREE/casper/filesystem.squashfs"

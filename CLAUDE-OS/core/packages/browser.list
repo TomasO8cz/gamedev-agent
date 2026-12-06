@@ -1,0 +1,4 @@
+# Web browser: Firefox as a regular .deb from Mozilla's own APT repository
+# (hook 30-mozilla-repo.sh). Ubuntu's "firefox" package only installs the snap,
+# and CLAUDE OS ships no snapd.
+firefox

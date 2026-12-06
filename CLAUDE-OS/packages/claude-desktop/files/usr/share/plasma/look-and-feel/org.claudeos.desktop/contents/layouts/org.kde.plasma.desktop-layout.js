@@ -37,11 +37,15 @@ kickoff.writeConfig("favoritesPortedToKAstats", false);
 
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
+// Launchers whose application is not installed (e.g. in smaller profiles) are
+// not shown by the task manager.
 tasks.writeConfig("launchers", [
+    "applications:firefox.desktop",
     "applications:org.kde.dolphin.desktop",
     "applications:org.kde.konsole.desktop",
     "applications:org.kde.discover.desktop",
-    "applications:systemsettings.desktop"
+    "applications:org.claudeos.gaming.desktop",
+    "applications:org.claudeos.settings.desktop"
 ]);
 tasks.writeConfig("indicateAudioStreams", true);
 

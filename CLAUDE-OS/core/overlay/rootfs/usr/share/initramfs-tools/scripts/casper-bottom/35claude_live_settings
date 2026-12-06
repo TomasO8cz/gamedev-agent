@@ -27,5 +27,16 @@ if [ -x /root/usr/bin/plasmashell ]; then
 	printf "\n[Daemon]\nAutolock=false\nLockOnResume=false\nTimeout=0\n" >> /root/etc/xdg/kscreenlockerrc
 	printf "[Basic Settings]\nIndexing-Enabled=false\n" >> /root/etc/xdg/baloofilerc
 fi
+# "Install CLAUDE OS" icon on the live desktop.
+if [ -x /root/usr/bin/claude-installer ]; then
+	cat > /root/etc/xdg/autostart/claude-installer-icon.desktop <<EOF
+[Desktop Entry]
+Type=Application
+Name=Install CLAUDE OS desktop icon
+Exec=/usr/libexec/claude-os/live-installer-icon
+NoDisplay=true
+X-KDE-autostart-phase=1
+EOF
+fi
 
 log_end_msg

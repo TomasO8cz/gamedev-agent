@@ -87,7 +87,9 @@ class Assistant:
             sys.path.append("/usr/lib/claude-ai/compat")
         import anthropic  # python3-anthropic
         self.anthropic = anthropic
-        self.client = anthropic.Anthropic(api_key=api_key(), max_retries=2, timeout=600)
+        # Long answers may take minutes; a missing network should fail fast.
+        self.client = anthropic.Anthropic(api_key=api_key(), max_retries=2,
+                                          timeout=anthropic.Timeout(600.0, connect=15.0))
 
     def ask(self, prompt: str, cfg: dict) -> str:
         a = self.anthropic

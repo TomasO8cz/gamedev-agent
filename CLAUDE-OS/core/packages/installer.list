@@ -1,0 +1,5 @@
+# Graphical installer for the live session (configured by the local package
+# claude-installer). Removed from installed systems: listed in
+# REMOVE_AFTER_INSTALL_LISTS of the profile, so it ends up in
+# casper/filesystem.manifest-remove.
+calamares

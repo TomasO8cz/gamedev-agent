@@ -89,7 +89,15 @@ Kirigami.ApplicationWindow {
                         Layout.fillWidth: true
                         visible: root.st.live === true
                         type: Kirigami.MessageType.Information
-                        text: qsTr("You are trying CLAUDE OS from the USB stick. Nothing is saved after a restart. Use “Install CLAUDE OS” on the desktop to install it.")
+                        text: qsTr("You are trying CLAUDE OS from the USB stick. Nothing is saved after a restart.")
+                    }
+                    QQC2.Button {
+                        Layout.alignment: Qt.AlignHCenter
+                        visible: root.st.live === true
+                        highlighted: true
+                        text: qsTr("Install CLAUDE OS…")
+                        icon.name: "system-software-install"
+                        onClicked: api.call("launch", { app: "claude-installer" })
                     }
                 }
                 // 1: theme

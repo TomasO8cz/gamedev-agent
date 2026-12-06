@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Install CLAUDE OS
+GenericName=System installer
+Comment=Install CLAUDE OS on this computer
+Exec=claude-installer
+Icon=claude-os
+Terminal=false
+StartupNotify=true
+Categories=Qt;System;
+Keywords=installer;calamares;install;

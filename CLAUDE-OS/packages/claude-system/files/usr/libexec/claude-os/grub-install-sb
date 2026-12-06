@@ -1,0 +1,7 @@
+#!/bin/sh
+# grub-install for the graphical installer: on UEFI always install Ubuntu's
+# signed shim + GRUB (Secure Boot), as claude-os-install does.
+case " $* " in
+    *" --target=x86_64-efi "*) exec grub-install --uefi-secure-boot "$@" ;;
+    *) exec grub-install "$@" ;;
+esac

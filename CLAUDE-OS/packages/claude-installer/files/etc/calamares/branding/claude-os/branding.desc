@@ -1,0 +1,32 @@
+---
+componentName: claude-os
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1024px,680px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName:         CLAUDE OS
+    shortProductName:    CLAUDE OS
+    version:             "@VERSION@"
+    shortVersion:        "@VERSION@"
+    versionedName:       CLAUDE OS @VERSION@
+    shortVersionedName:  CLAUDE OS @VERSION@
+    bootloaderEntryName: CLAUDE OS
+    productUrl:          ""
+    supportUrl:          ""
+    knownIssuesUrl:      ""
+    releaseNotesUrl:     ""
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+slideshow:               "show.qml"
+slideshowAPI:            1
+style:
+    SidebarBackground:        "#121826"
+    SidebarText:              "#E5E9F0"
+    SidebarTextCurrent:       "#60A5FA"
+    SidebarBackgroundCurrent: "#1E293B"

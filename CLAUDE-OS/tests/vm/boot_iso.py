@@ -160,7 +160,10 @@ def main() -> int:
     ap.add_argument("--report", type=Path, help="JSON report path (default: next to the ISO)")
     ap.add_argument("--desktop", action="store_true",
                     help="desktop image: virtio GPU, wait for Plasma, desktop checks and screenshots")
+    ap.add_argument("--full", action="store_true",
+                    help="full image (implies --desktop): apps, profiles, gaming, drivers, AI and installer checks")
     args = ap.parse_args()
+    args.desktop = args.desktop or args.full
 
     iso = args.iso.resolve()
     report_path = args.report or iso.with_name(f"{iso.stem}.boot-{args.firmware}.json")
@@ -220,9 +223,15 @@ def main() -> int:
                 ok = re.search(rx, out, re.M) is not None
                 report["checks"].append({"name": name, "ok": ok, "output": out[-500:]})
                 print(f"  {'PASS' if ok else 'FAIL'}  {name}" + ("" if ok else f"\n        output: {out[-300:]!r}"), flush=True)
+            if args.full:
+                from full import full_checks, run_checks
+                run_checks(con, report, full_checks(LIVE_USER, live=True))
             if rec:
                 from desktop import visual_tour
                 visual_tour(con, rec, report, light_theme=True)
+                if args.full:
+                    from full import apps_tour
+                    apps_tour(con, rec, report, live=True)
                 rec.stop()
             mark("checks done")
             con.send("sudo -n systemctl poweroff\r")

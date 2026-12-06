@@ -1,0 +1,12 @@
+Package: claude-installer
+Version: @VERSION@
+Architecture: all
+Maintainer: CLAUDE OS project <noreply@claude-os.invalid>
+Section: admin
+Priority: optional
+Depends: calamares, claude-system, sudo
+Installed-Size: @SIZE@
+Description: CLAUDE OS graphical installer (Calamares settings and branding)
+ Configuration and branding of the Calamares installer for the CLAUDE OS live
+ session: GPT with a 512 MiB EFI system partition, ext4, swap file, Ubuntu's
+ signed shim + GRUB for Secure Boot. Removed from the installed system.

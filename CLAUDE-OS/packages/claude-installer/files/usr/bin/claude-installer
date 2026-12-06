@@ -1,0 +1,9 @@
+#!/bin/sh
+# Start the graphical installer (live session). The live user may use sudo
+# without a password; the Wayland session environment is passed through.
+if [ ! -e /cdrom/casper/filesystem.squashfs ]; then
+    echo "claude-installer: run this from the CLAUDE OS live USB stick" >&2
+    exit 1
+fi
+exec sudo --preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR,XDG_SESSION_TYPE,DISPLAY,XAUTHORITY,QT_QPA_PLATFORM \
+    calamares -d "$@"

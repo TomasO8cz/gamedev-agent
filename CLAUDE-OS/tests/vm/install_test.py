@@ -106,9 +106,12 @@ def main() -> int:
     ap.add_argument("--workdir", type=Path, help="where the QCOW2 disk and UEFI vars go (default: build/vm)")
     ap.add_argument("--desktop", action="store_true",
                     help="desktop image: graphical login through SDDM, desktop and lock screen checks, screenshots")
+    ap.add_argument("--full", action="store_true",
+                    help="full image (implies --desktop): apps, profiles, gaming, drivers, AI and installer checks")
     ap.add_argument("--keymap", help="keyboard layout to install (default: cz; us with --desktop so that "
                                      "the test can type the password on the login screen)")
     args = ap.parse_args()
+    args.desktop = args.desktop or args.full
     keymap = args.keymap or ("us" if args.desktop else "cz")
 
     iso = args.iso.resolve()
@@ -220,6 +223,17 @@ def main() -> int:
             wake(rec)
             rec.shot("lock-screen")
             check("lock screen engages", out.strip().endswith("locked"), out)
+            if args.full:
+                from full import apps_tour, full_checks
+                # Unlock again for the app screenshots (the session was locked above).
+                con.run(SUDO + "loginctl unlock-sessions; true")
+                # The checks call root helpers through sudo (and pipe a key into one):
+                # passwordless sudo for the test user, only while they run.
+                con.run(SUDO + f"sh -c 'echo \"{USER} ALL=(ALL) NOPASSWD:ALL\" > /etc/sudoers.d/90-vm-test'")
+                run_checks(full_checks(USER, live=False))
+                apps_tour(con, rec, report, live=False)
+                con.run("sudo rm -f /etc/sudoers.d/90-vm-test")
+                mark("installed system: full checks done")
         size = con.run(SUDO + "/usr/libexec/claude-os/size-report --json /", timeout=900)
         try:
             report["size"] = json.loads(size)

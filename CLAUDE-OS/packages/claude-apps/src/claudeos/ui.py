@@ -40,7 +40,7 @@ APPS = {
 # Applications the UI may open (desktop file ids), nothing else.
 LAUNCHABLE = {"org.claudeos.settings", "org.claudeos.updates", "org.claudeos.monitor", "org.claudeos.gaming",
               "org.claudeos.ai", "org.kde.discover", "systemsettings", "org.kde.konsole", "org.kde.dolphin",
-              "steam", "org.mozilla.firefox", "firefox"}
+              "steam", "org.mozilla.firefox", "firefox", "claude-installer"}
 SETTINGS_MODULES = {"kcm_kscreen", "kcm_lookandfeel", "kcm_networkmanagement", "kcm_pulseaudio", "kcm_bluetooth",
                     "kcm_users", "kcm_firewall", "kcm_regionandlang", "kcm_powerdevilprofilesconfig",
                     "kcm_mouse", "kcm_keyboard", "kcm_notifications", "kcm_screenlocker", "kcm_wallpaper"}
