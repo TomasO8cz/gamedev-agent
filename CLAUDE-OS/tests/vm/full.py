@@ -52,8 +52,12 @@ def full_checks(user: str, live: bool) -> list[tuple[str, str, str]]:
          "a.set_transparency(True)['transparency'])\"", r"^False True$"),
         ("Firefox is a real deb from Mozilla (no snap)",
          "readlink -f /usr/bin/firefox; dpkg -l snapd 2>/dev/null | grep -c '^ii'; "
-         "apt-cache policy firefox | grep -c 'packages.mozilla.org'",
-         r"^/usr/lib/firefox/firefox(-bin)?\n0\n[1-9]"),
+         # The image ships without package indexes, so check the origin by the
+         # maintainer field, the repository entry and the pin.
+         "dpkg-query -W -f='${Maintainer}\\n' firefox; "
+         "grep -c packages.mozilla.org /etc/apt/sources.list.d/mozilla.sources; "
+         "grep -c 'Pin: origin packages.mozilla.org' /etc/apt/preferences.d/mozilla-firefox",
+         r"^/usr/lib/firefox/firefox(-bin)?\n0\nMozilla <release@mozilla.com>\n[1-9]\n1$"),
         # --- Phase 5: gaming and profiles ----------------------------------------------
         ("i386 architecture enabled", "dpkg --print-foreign-architectures", r"^i386$"),
         ("Steam installed (64- and 32-bit libraries)",
