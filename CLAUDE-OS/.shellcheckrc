@@ -1,0 +1,4 @@
+# Literal ${...} in single quotes is intended (dpkg-query formats, GRUB vars).
+disable=SC2016,SC2094
+source-path=SCRIPTDIR
+external-sources=true

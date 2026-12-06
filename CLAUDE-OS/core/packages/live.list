@@ -1,0 +1,3 @@
+# Live-session only. These are listed in casper/filesystem.manifest-remove so
+# the installer removes them from the installed system.
+casper

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Fast checks that need no root and no VM. Run before every commit / in CI.
+set -Eeuo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+fail=0
+step() { printf '\n== %s\n' "$1"; }
+
+step "shellcheck"
+mapfile -t scripts < <(find scripts core/hooks -name '*.sh' -type f | sort)
+shellcheck -x "${scripts[@]}" || fail=1
+
+step "hooks are executable and correctly named"
+for h in core/hooks/chroot/*.sh; do
+    [[ -x $h ]] || { echo "not executable: $h"; fail=1; }
+    [[ $(basename "$h") =~ ^[0-9]{2}-[a-z0-9-]+\.sh$ ]] || { echo "bad hook name: $h"; fail=1; }
+done
+
+step "profiles reference existing package lists"
+for p in core/profiles/*.profile; do
+    # shellcheck source=/dev/null
+    ( source "$p"; for l in "${PACKAGE_LISTS[@]}"; do
+        [[ -f core/packages/$l.list ]] || { echo "$p: missing list $l"; exit 1; }; done ) || fail=1
+done
+
+step "python syntax"
+python3 -m py_compile tests/vm/*.py || fail=1
+
+step "package availability in the Ubuntu archive (network)"
+if [[ ${SKIP_NETWORK:-0} == 1 ]]; then echo "skipped (SKIP_NETWORK=1)"; else scripts/check-packages.sh || fail=1; fi
+
+((fail == 0)) && echo -e "\nALL STATIC CHECKS PASSED" || echo -e "\nSTATIC CHECKS FAILED"
+exit "$fail"

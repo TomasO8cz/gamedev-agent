@@ -1,0 +1,61 @@
+# CLAUDE OS base system — present in every profile and in the installed OS.
+# One package per line. Verified against Ubuntu 26.04 (resolute) with
+# scripts/check-packages.sh.
+ubuntu-minimal
+systemd-sysv
+systemd-resolved
+systemd-timesyncd
+sudo
+locales
+tzdata
+keyboard-configuration
+console-setup
+apt-utils
+ca-certificates
+gnupg
+less
+nano
+bash-completion
+iproute2
+iputils-ping
+network-manager
+openssh-client
+curl
+pciutils
+usbutils
+lshw
+
+# Kernel, firmware and CPU microcode (generic x86-64 hardware)
+# casper (live boot) is built on initramfs-tools; 26.04 otherwise defaults to dracut.
+initramfs-tools
+linux-generic
+linux-firmware
+intel-microcode
+amd64-microcode
+
+# Boot loaders: signed shim + GRUB for UEFI (incl. Secure Boot), GRUB for legacy BIOS
+shim-signed
+grub-efi-amd64-signed
+grub-efi-amd64-bin
+grub-pc-bin
+efibootmgr
+os-prober
+
+# Storage and filesystems (needed by the installer and recovery)
+e2fsprogs
+dosfstools
+btrfs-progs
+xfsprogs
+ntfs-3g
+cryptsetup
+lvm2
+mdadm
+parted
+gdisk
+fdisk
+
+# Security baseline
+apparmor
+ufw
+libpam-pwquality
+unattended-upgrades
