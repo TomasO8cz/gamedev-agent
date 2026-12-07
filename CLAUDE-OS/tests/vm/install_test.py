@@ -28,6 +28,7 @@ from boot_iso import Console, qemu_cmd, EFI_SB_VAR  # noqa: E402
 
 USER, PASSWORD, HOST = "tester", "Claude-Test-2026", "claude-test"
 TZ, LOCALE = "Europe/Prague", "cs_CZ.UTF-8"
+LOGIN_PROMPTS: list[str] = []  # password prompts seen at console logins
 SUDO = f"echo '{PASSWORD}' | sudo -S -p '' "
 
 
@@ -50,6 +51,9 @@ def installed_checks(secure_boot: bool, keymap: str) -> list[tuple[str, str, str
         ("hostname", "hostname", rf"^{HOST}$"),
         ("time zone", "timedatectl show -p Timezone --value", rf"^{TZ}$"),
         ("locale", "cat /etc/default/locale", rf"LANG={re.escape(LOCALE)}"),
+        ("system messages in the install language (Czech)",
+         "env -i $(grep -E '^(LANG|LANGUAGE)=' /etc/default/locale | tr -d '\"') grep x /nonexistent 2>&1",
+         r"neexistuje"),
         ("keyboard layout", "grep XKBLAYOUT /etc/default/keyboard", rf'"{keymap}"'),
         ("user is administrator (sudo group)", "id -nG", r"\bsudo\b"),
         ("sudo requires the password", "sudo -K; sudo -n true 2>/dev/null; echo rc=$?", r"^rc=1$"),
@@ -74,11 +78,16 @@ def installed_checks(secure_boot: bool, keymap: str) -> list[tuple[str, str, str
 def login(con: Console, user: str, password: str | None, host: str, timeout: float) -> None:
     con.expect([rf"{host} login:"], timeout)
     con.send(user + "\r")
-    i, _ = con.expect([r"[Pp]assword:", r"\$ $"], 120)
+    # The installed system speaks its install language: with the Czech
+    # language pack the prompt is "Heslo:".
+    i, m = con.expect([r"[Pp]assword:|Heslo:", r"\$ $"], 120)
     if i == 0:
+        LOGIN_PROMPTS.append(m.group(0))
         con.send((password or "") + "\r")
         con.expect([r"\$ $"], 120)
-    con.run("export TERM=dumb PAGER=cat SYSTEMD_PAGER=cat; stty -echo cols 250")
+    # The checks parse English messages; Czech is checked explicitly
+    # (LANGUAGE=cs:en_US), so the test shell itself uses English messages.
+    con.run("export TERM=dumb PAGER=cat SYSTEMD_PAGER=cat LC_MESSAGES=en_US.UTF-8 LANGUAGE=en_US; stty -echo cols 250")
 
 
 def poweroff(con: Console, proc: subprocess.Popen, live: bool) -> bool:
