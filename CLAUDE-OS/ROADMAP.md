@@ -29,7 +29,7 @@ Measured after every release build with `/usr/libexec/claude-os/size-report`. Co
 | NVIDIA driver (only when an NVIDIA GPU is present) | 1.5 GB | not measured (no NVIDIA GPU in the VM, KI‑21) |
 | Optional AI components | 0.2 GB | **0.02 GB** (0.9.0: SDK and its Python dependencies) |
 | Headroom (updates, logs, caches) | 3.8 GB | — |
-| **Total** | **≈ 20 GB** | |
+| **Total** | **≈ 20 GB** | **5.58 GB** installed (0.9.0 full image, install test, without swap). Steam and Proton add ≈ 1.5 GB at first use |
 
 ## Implementation plan for the next milestones
 
