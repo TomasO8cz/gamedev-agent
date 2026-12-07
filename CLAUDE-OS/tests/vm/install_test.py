@@ -67,7 +67,11 @@ def installed_checks(secure_boot: bool, keymap: str) -> list[tuple[str, str, str
         ("wired network up (DHCP address)", "ip -color=never -4 -o addr show scope global", r"inet \d+\.\d+\.\d+\.\d+"),
         ("password change policy works (cracklib dictionary)", "ls /var/cache/cracklib/", r"cracklib_dict\.pwd"),
         ("APT updates reach the Ubuntu archive",
-         SUDO + "env LC_ALL=C apt-get update 2>&1 | grep -cE '^(W|E|Err):'; true", r"^0$"),
+         # Only the Ubuntu archive: the test network intercepts HTTPS with its
+         # own CA, which the VM rightly does not trust, so Mozilla's HTTPS
+         # repository cannot be verified here (see the 0.9.0 test report).
+         SUDO + "env LC_ALL=C apt-get update 2>&1 | grep -E '^(W|E|Err):' | grep -v -e packages.mozilla.org -e 'Some index files failed' | grep -c .; true",
+         r"^0$"),
         ("package database consistent", "dpkg --audit | wc -l", r"^0$"),
     ]
     if secure_boot:
