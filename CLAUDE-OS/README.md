@@ -19,14 +19,17 @@ traced in [documentation/REQUIREMENTS.md](documentation/REQUIREMENTS.md).
 The project produces a real bootable, installable **x86‑64 ISO image**. It is
 not a theme, an app running inside another distribution, or a mock‑up.
 
-> **Status: 0.3.0, Phase 3 (CLAUDE Desktop).** Two ISOs are built: `minimal`
-> (console) and `desktop`, which is Plasma 6 on Wayland with the CLAUDE look,
-> login, lock and boot screens. Both boot in UEFI VMs (with and without
-> Secure Boot) and install onto a virtual disk with the scripted installer.
-> The installed desktop logs in through the graphical login screen. So far
-> this is tested only in QEMU VMs with software rendering. CLAUDE apps, gaming,
-> NVIDIA, AI and the graphical installer are not built yet. See
-> [ROADMAP.md](ROADMAP.md) and [TESTING.md](TESTING.md).
+> **Status: 0.9.0, release candidate (Phases 4–9).** The `full` ISO
+> (2.1 GB) adds the CLAUDE apps (Settings, Welcome, Update Manager, System
+> Monitor, Gaming Center, AI Settings), gaming (Steam, GameMode, MangoHud,
+> gamescope, four performance profiles), NVIDIA driver management with
+> recovery, the optional Claude AI service (off and firewalled by default),
+> the Calamares installer with dual boot next to Windows, and English and
+> Czech. **Tested only in QEMU VMs with software rendering**; not yet on
+> physical hardware, with an NVIDIA GPU, next to a real Windows, or in
+> VirtualBox. Install guide (Czech): [INSTALACE.md](INSTALACE.md). Results:
+> [the 0.9.0 test report](documentation/test-reports/2026-12-07-0.9.0.md),
+> [ROADMAP.md](ROADMAP.md), [KNOWN_ISSUES](documentation/KNOWN_ISSUES.md).
 
 ## Quick start (Ubuntu or WSL2 Ubuntu)
 
@@ -34,10 +37,11 @@ not a theme, an app running inside another distribution, or a mock‑up.
 sudo scripts/setup-build-host.sh                 # once
 sudo scripts/build-iso.sh --profile minimal      # -> build/out/claude-os-<ver>-minimal-amd64.iso
 sudo scripts/build-iso.sh --profile desktop      # -> build/out/claude-os-<ver>-desktop-amd64.iso
+sudo scripts/build-iso.sh --profile full         # -> build/out/claude-os-<ver>-full-amd64.iso (everything)
 tests/static/run.sh                              # fast checks
 sudo tests/vm/boot_iso.py build/out/<iso> --firmware uefi-secureboot
 sudo tests/vm/install_test.py build/out/<iso>    # full install into a throw-away 60 GB QCOW2
-#   add --desktop for the desktop ISO (graphical login, screenshots)
+#   add --desktop for the desktop ISO (graphical login, screenshots), --full for the full ISO
 ```
 
 Windows 11 + WSL2 setup: see [DEVELOPMENT.md](DEVELOPMENT.md#windows-11--wsl2).
