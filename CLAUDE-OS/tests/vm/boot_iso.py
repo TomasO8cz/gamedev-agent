@@ -13,6 +13,7 @@ are written next to each other (see --report).
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
 import os
 import re
@@ -71,7 +72,11 @@ class Console:
         if r:
             data = self.proc.stdout.read()
             if data:
-                text = data.decode("utf-8", "replace")
+                # Incremental: a UTF-8 character split across two reads
+                # (e.g. Czech "á") must not turn into two replacement marks.
+                if not hasattr(self, "_dec"):
+                    self._dec = codecs.getincrementaldecoder("utf-8")("replace")
+                text = self._dec.decode(data)
                 self.buf += text
                 self.log.write(text)
                 self.log.flush()
