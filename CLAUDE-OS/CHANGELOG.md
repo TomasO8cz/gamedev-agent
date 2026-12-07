@@ -37,6 +37,19 @@ Compact 1.0 specification (decisions 0008–0011).
 - The taskbar launchers are Firefox, Files, Konsole, Discover, Gaming Center
   and Settings.
 
+### Fixed (found by the 0.9.0 VM tests)
+- Gaming and Performance profiles: a refused power-profile switch (polkit,
+  outside the active session) no longer stops GameMode and indexing.
+- AI service: the SDK loads on the first question, so the socket appears at
+  once; a failed load is retried.
+- Gaming Center: a slow `vulkaninfo` no longer breaks the overview.
+- Image: only the newest kernel is kept (`95-old-kernels.sh`).
+
+### Tested
+- Live (UEFI + Secure Boot): 87/87. Install: 102/102, 5.59 GB installed.
+  Report: `documentation/test-reports/2026-12-07-0.9.0.md`. Not yet tested on
+  physical hardware, with an NVIDIA GPU, next to Windows or in VirtualBox.
+
 ## [0.3.0] — 2026-12-06
 
 Phase 3: CLAUDE Desktop (decision 0007).
