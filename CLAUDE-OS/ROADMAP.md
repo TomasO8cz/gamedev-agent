@@ -13,7 +13,7 @@ A milestone counts as done only when its test has passed on a built image
 | 5 | Gaming: Steam/Proton, GameMode, MangoHud, Vulkan tools, controllers, Gaming Center, 4 performance profiles | Steam installs and launches. Profile switching verified. `vulkaninfo` on the VM GPU | ✅ in the VM (0.9.0). Steam client download and games not run (no 3D in the VM) |
 | 6 | NVIDIA: driver installation (`ubuntu-drivers`), Secure Boot MOK handling, driver recovery | Install and recovery tested in a VM. **RTX 4060 validated on physical hardware** | 🟡 helper, refusals and recovery tested in the VM. **No NVIDIA GPU tested yet** (KI‑21) |
 | 7 | Optional Claude AI service + AI Settings + global disable switch | Disable test: unit masked, network blocked, OS unaffected | ✅ in the VM (0.9.0), with a fake key. Real API key not tested |
-| 8 | Calamares installer, final ISO, first boot, recovery | Graphical install to a virtual disk. First boot. Recovery procedure | 🟡 scripted install test pending for 0.9.0. Calamares starts and loads all modules. Dual boot next to Windows prepared, not tested on hardware (KI‑25) |
+| 8 | Calamares installer, final ISO, first boot, recovery | Graphical install to a virtual disk. First boot. Recovery procedure | ✅ scripted install in the VM, 102/102 (0.9.0), installed in Czech, graphical login, EFI fallback boot. 🟡 Calamares starts and loads all modules. Dual boot next to Windows prepared, not tested on hardware (KI‑25) |
 | 9 | Optimisation and release: size (~20 GB), resource use, displays, security review, release docs | Size and performance reports. Display matrix. Release checklist | 🟡 sizes measured, release docs and test report written. Display matrix needs real monitors |
 
 ## Size budget (installed, without swap or user data)
